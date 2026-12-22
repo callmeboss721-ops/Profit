@@ -1,0 +1,622 @@
+/* ============================================================================
+ * CE MONEY TRACKER PRO — UNIFIED EDITORIAL + MANIFEST DESIGN SYSTEM (v27)
+ * Blends executive Manifest power seamlessly into CE Money Tracker Pro's
+ * signature Dual-Mode aesthetic (Daylight Alabaster/Sapphire & Slate Dark),
+ * keeping ONLY the top Hero in signature Deep Navy / Azure / Crypto / Glass
+ * while all cards below harmonize 100% with `var(--surface)` & `var(--accent)`.
+ * ========================================================================== */
+
+.mf-stage {
+  --mf-gold-ink: #b45309;
+  --mf-gold-pill-bg: rgba(217, 119, 6, 0.1);
+  --mf-gold-pill-bd: rgba(217, 119, 6, 0.24);
+  --mf-gold-bar: linear-gradient(90deg, var(--accent) 0%, #3b82f6 65%, #d97706 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text);
+}
+
+:root[data-theme='slate'] .mf-stage {
+  --mf-gold-ink: #f0d77b;
+  --mf-gold-pill-bg: rgba(212, 175, 55, 0.14);
+  --mf-gold-pill-bd: rgba(240, 215, 123, 0.28);
+  --mf-gold-bar: linear-gradient(90deg, #b38f22 0%, #d4af37 58%, #f0d77b 100%);
+}
+
+/* Native Editorial Card Container (matches .card in index.css) */
+.mf-editorial-card {
+  position: relative;
+  border-radius: var(--r-lg, 16px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+  overflow: hidden;
+}
+
+.mf-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mf-eyebrow {
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--accent);
+}
+
+.mf-sec-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.mf-sec-sub {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+/* ============================================================================
+ * 1. UNIFIED HERO CARD (Matches Overview .bento-hero skins + Cobe Globe + Momentum)
+ * ========================================================================== */
+
+.mf-unified-hero {
+  position: relative;
+  border-radius: var(--r-lg, 22px);
+  padding: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mf-unified-hero--themed {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.mf-unified-hero--classic {
+  background: var(--hero-bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.mf-hero-globe-wrap {
+  position: absolute;
+  right: -44px;
+  top: 4px;
+  z-index: 1;
+  opacity: 0.85;
+  pointer-events: auto;
+  -webkit-mask-image: radial-gradient(circle at 58% 50%, #000 48%, rgba(0, 0, 0, 0.45) 68%, transparent 82%);
+  mask-image: radial-gradient(circle at 58% 50%, #000 48%, rgba(0, 0, 0, 0.45) 68%, transparent 82%);
+}
+
+.mf-globe-touch {
+  position: relative;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.mf-globe-touch:active {
+  cursor: grabbing;
+}
+
+.mf-hero-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mf-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mf-unified-hero--themed .mf-hero-pill {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+  backdrop-filter: blur(10px);
+}
+
+.mf-unified-hero--classic .mf-hero-pill {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+
+.mf-confidence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 5px;
+  border-radius: 999px;
+}
+
+.mf-unified-hero--themed .mf-confidence-pill {
+  background: rgba(6, 14, 30, 0.52);
+  border: 1px solid rgba(243, 229, 171, 0.32);
+  backdrop-filter: blur(10px);
+}
+
+.mf-unified-hero--classic .mf-confidence-pill {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+
+.mf-hero-body {
+  position: relative;
+  z-index: 3;
+  max-width: 74%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mf-affirmation-quote {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.44;
+  letter-spacing: -0.01em;
+}
+
+.mf-unified-hero--themed .mf-affirmation-quote {
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+.mf-unified-hero--classic .mf-affirmation-quote {
+  color: var(--text);
+}
+
+.mf-hero-actions {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mf-hero-cta {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mf-unified-hero--themed .mf-hero-cta {
+  background: #ffffff;
+  color: #0a1a36;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.mf-unified-hero--themed .mf-hero-cta--locked {
+  background: rgba(16, 185, 129, 0.22);
+  color: #a7f3d0;
+  border: 1px solid rgba(167, 243, 208, 0.4);
+  box-shadow: none;
+}
+
+.mf-unified-hero--classic .mf-hero-cta {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.mf-unified-hero--classic .mf-hero-cta--locked {
+  background: var(--income-soft);
+  color: var(--income);
+  border: 1px solid rgba(5, 150, 105, 0.25);
+}
+
+.mf-hero-subbtn {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mf-unified-hero--themed .mf-hero-subbtn {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f1f5f9;
+}
+
+.mf-unified-hero--classic .mf-hero-subbtn {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+/* Integrated Original 3-Column LifeOS Momentum Strip inside Hero */
+.mf-hero-momentum-strip {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.mf-unified-hero--themed .mf-hero-momentum-strip {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.mf-unified-hero--classic .mf-hero-momentum-strip {
+  border-top: 1px solid var(--line-2);
+}
+
+.mf-momentum-lbl {
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+.mf-momentum-val {
+  font-family: var(--f-num);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mf-shockwave {
+  pointer-events: none;
+  position: absolute;
+  left: 48px;
+  top: 110px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(243, 229, 171, 0.85);
+  z-index: 2;
+}
+
+/* ============================================================================
+ * 2. VISION CARD SHUFFLE DECK (Dual-Mode Editorial Cards)
+ * ========================================================================== */
+
+.mf-deck-stage {
+  position: relative;
+  height: 204px;
+  margin-top: 4px;
+  margin-bottom: 10px;
+  perspective: 1100px;
+  user-select: none;
+}
+
+.mf-vision-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: grab;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+
+.mf-vision-card--accent {
+  background-image:
+    radial-gradient(120% 95% at 0% 0%, var(--accent-soft) 0%, transparent 60%),
+    radial-gradient(90% 90% at 100% 100%, var(--mf-gold-pill-bg) 0%, transparent 55%);
+}
+
+.mf-vision-card:active {
+  cursor: grabbing;
+}
+
+.mf-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.mf-gold-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--mf-gold-pill-bg);
+  border: 1px solid var(--mf-gold-pill-bd);
+  color: var(--mf-gold-ink);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mf-vision-title {
+  margin: 1px 0 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mf-vision-quote {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.mf-vision-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-2);
+}
+
+.mf-vision-metric {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.mf-vision-hint {
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.mf-autoplay-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--mf-gold-bar);
+}
+
+.mf-deck-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mf-deck-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background: var(--line);
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.mf-deck-dot--active {
+  width: 20px;
+  background: var(--accent);
+}
+
+/* ============================================================================
+ * 3. EXECUTIVE MOOD PICKER (Native Dual-Mode Segmented Pills)
+ * ========================================================================== */
+
+.mf-mood-track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 380px) {
+  .mf-mood-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mf-mood-btn {
+  position: relative;
+  width: 100%;
+  min-height: 54px;
+  padding: 7px 5px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.mf-mood-btn--active {
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.mf-mood-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 65%, var(--accent-3) 100%);
+  z-index: 0;
+}
+
+.mf-mood-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mf-mood-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.mf-mood-boost {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.88;
+}
+
+.mf-mood-insight {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--text-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* ============================================================================
+ * 4. DAILY DISCIPLINE NOTIFICATION STACK (Native Dual-Mode Cards)
+ * ========================================================================== */
+
+.mf-stack-viewport {
+  position: relative;
+  min-height: 174px;
+}
+
+.mf-notif-card {
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mf-notif-card--top {
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--accent-soft) 0%, transparent 55%);
+}
+
+.mf-notif-cat {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mf-notif-points {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--income);
+  white-space: nowrap;
+}
+
+.mf-notif-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.mf-notif-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  line-height: 1.44;
+}
+
+.mf-notif-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-2);
+  flex-wrap: wrap;
+}
+
+/* ============================================================================
+ * 5. LIFE AREA PROGRESS (3 Core Dimensions in Dual-Mode Cards)
+ * ========================================================================== */
+
+.mf-area-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mf-area-row {
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mf-area-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.mf-area-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mf-gold-bar);
+}

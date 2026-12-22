@@ -1,0 +1,10 @@
+node_modules
+dist
+data
+.env
+.env.*
+!.env.example
+.vercel
+results.json
+.env*
+base44/.app.jsonc
