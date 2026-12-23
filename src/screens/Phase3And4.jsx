@@ -322,21 +322,21 @@ function RecurringForm({ initial, onClose }) {
               </button>
             </div>
           )}
-          <div className="merchant-strip">
+          <div className="merchant-strip ce-tile-grid">
             {quickMerchants.map((m) => {
               const isOn = effectiveMerchant === m.code;
               return (
                 <button
                   key={m.code}
                   type="button"
-                  className={`m-chip ${isOn ? 'on' : ''}`}
+                  className={`m-chip ce-glass-tile ${isOn ? 'on' : ''}`.trim()}
                   onClick={() => {
                     setMerchantCode(isOn ? '__NONE__' : m.code);
                     if (!isOn && !note.trim()) setNote(m.name);
                   }}
                 >
                   <MerchantLogo code={m.code} size={42} rounded={12} optical />
-                  <span>{m.name}</span>
+                  <span className="ce-tile-label">{m.name}</span>
                 </button>
               );
             })}

@@ -5,40 +5,81 @@
    2. Brand cards (7-Eleven, Grab, …): Dark Glass Tile, transparent brand mark,
       object-fit: contain, no filter over the logo.
    3. Long labels clamp to two lines and never widen their grid track.
+   4. Shared tile utilities (.ce-tile-grid · .ce-glass-tile · .ce-tile-label ·
+      .ce-brand-mark) so the category and brand blocks below keep only deltas.
    --------------------------------------------------------------------------- */
 
-/* ---------- 1. Category grid ---------- */
+/* ---------- Shared tile utilities ---------- */
 
-.grid-cats {
+.ce-tile-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 8px;
   width: 100%;
 }
 
-.grid-cats > button {
+/* Dark Glass tile. Per-list tint arrives through --tile-bg / --tile-border /
+   --tile-on-border / --tile-ink, so one chrome serves both grids. */
+.ce-glass-tile {
   min-width: 0;
   width: 100%;
-  min-height: 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, var(--tile-border, 0.1));
+  background: rgba(13, 28, 49, var(--tile-bg, 0.8));
+  color: var(--tile-ink, var(--text-2));
+  text-align: center;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.ce-glass-tile.on {
+  border-color: rgba(212, 175, 55, var(--tile-on-border, 0.52));
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--accent-2);
+}
+
+/* Two-line label clamp for a tile. */
+.ce-tile-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  min-width: 0;
+  width: 100%;
+}
+
+/* De-matted brand mark on a Dark Glass tile: no plate, border or filter. */
+.ce-brand-mark {
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+}
+
+.ce-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+}
+
+/* ---------- 1. Category grid ---------- */
+
+.grid-cats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-cats > button {
+  --tile-bg: 0.72;
+  --tile-border: 0.08;
+  --tile-on-border: 0.52;
+  min-height: 48px;
   justify-content: flex-start;
   gap: 6px;
   padding: 10px 6px 9px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(13, 28, 49, 0.72);
-  color: var(--text-2);
-  text-align: center;
   transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
-}
-
-.grid-cats > button.on {
-  border-color: rgba(212, 175, 55, 0.52);
-  background: rgba(212, 175, 55, 0.14);
-  color: var(--accent-2);
 }
 
 .grid-cats > button > .cat-ic,
@@ -46,16 +87,8 @@
   flex: 0 0 auto;
 }
 
-.grid-cats .gc-name,
-.grid-cats > button > span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.grid-cats > button > .ce-tile-label {
   text-overflow: ellipsis;
-  word-break: break-word;
-  min-width: 0;
-  width: 100%;
   font-size: 11.5px;
   line-height: 1.28;
   font-weight: 600;
@@ -70,11 +103,7 @@
 /* ---------- 2. Brand cards → Dark Glass Tile ---------- */
 
 .merchant-strip {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 8px;
-  width: 100%;
 }
 
 @media (min-width: 430px) {
@@ -84,79 +113,32 @@
 }
 
 .merchant-strip .m-chip {
-  min-width: 0;
-  width: 100%;
+  --tile-bg: 0.85;
+  --tile-border: 0.12;
+  --tile-on-border: 0.55;
+  --tile-ink: var(--text);
   min-height: 92px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
   gap: 8px;
   padding: 10px;
-  border-radius: 16px;
-  background: rgba(13, 28, 49, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.25;
-  text-align: center;
-  transition: border-color 180ms ease, background 180ms ease;
-}
-
-.merchant-strip .m-chip.on {
-  border-color: rgba(212, 175, 55, 0.55);
-  background: rgba(212, 175, 55, 0.14);
-  color: var(--accent-2);
 }
 
 /* Brand name: two lines max, with breathing room above the tile's bottom edge
    so the descender is never clipped. */
-.merchant-strip .m-chip > span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  word-break: break-word;
-  min-width: 0;
-  width: 100%;
+.merchant-strip .m-chip > .ce-tile-label {
   padding: 0 2px 2px;
 }
 
-/* Brand mark: transparent PNG/WebP inside the dark glass tile. */
-.merchant-strip .m-chip .merchant-box,
-.merchant-strip .m-chip .logo-box,
-.merchant-strip .m-chip .logo-fallback {
+/* 42px mark plate inside the tile; the mark itself carries .ce-brand-mark. */
+.merchant-strip .m-chip .merchant-box {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: transparent !important;
-  border: 0;
-  box-shadow: none;
   padding: 2px;
   overflow: visible;
-}
-
-.merchant-strip .m-chip .merchant-box img,
-.merchant-strip .m-chip .logo-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: none;
-}
-
-/* Selected brand row + picker sheet rows keep the same de-matted mark. */
-.brand-row .merchant-box {
-  background: transparent !important;
-  border: 0;
-  box-shadow: none;
-}
-
-.brand-row .merchant-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: none;
 }
 
 /* ---------- 3. Optical category mark inside the 3D art plate ---------- */

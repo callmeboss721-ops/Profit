@@ -830,21 +830,21 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                 </div>
               )}
 
-              <div className="merchant-strip" role="region" aria-label="เลือกร้านค้าหรือแบรนด์ของจริง">
+              <div className="merchant-strip ce-tile-grid" role="region" aria-label="เลือกร้านค้าหรือแบรนด์ของจริง">
                 {quickMerchants.map((m) => {
                   const isOn = effectiveMerchantCode === m.code;
                   return (
                     <button
                       key={m.code}
                       type="button"
-                      className={`m-chip ${isOn ? 'on' : ''}`}
+                      className={`m-chip ce-glass-tile ${isOn ? 'on' : ''}`.trim()}
                       onClick={() => {
                         setMerchantCode(isOn ? '__NONE__' : m.code);
                         if (!isOn && !note.trim()) setNote(m.name);
                       }}
                     >
                       <MerchantLogo code={m.code} size={42} rounded={12} optical />
-                      <span>{m.name}</span>
+                      <span className="ce-tile-label">{m.name}</span>
                     </button>
                   );
                 })}
@@ -1561,11 +1561,16 @@ export function BudgetForm({ initial, onClose }) {
           {initial ? (
             <div className="pick-btn"><CategoryIcon cat={categories.find((c) => c.id === categoryId)} /><span>{categories.find((c) => c.id === categoryId)?.name}</span></div>
           ) : options.length ? (
-            <div className="grid-cats">
+            <div className="grid-cats ce-tile-grid">
               {options.map((c) => (
-                <button key={c.id} type="button" className={categoryId === c.id ? 'on' : ''} onClick={() => setCategoryId(c.id)}>
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`ce-glass-tile ${categoryId === c.id ? 'on' : ''}`.trim()}
+                  onClick={() => setCategoryId(c.id)}
+                >
                   <CategoryIcon cat={c} />
-                  <span>{c.name}</span>
+                  <span className="ce-tile-label">{c.name}</span>
                 </button>
               ))}
             </div>

@@ -409,7 +409,7 @@ export function MerchantLogo({ code, size = 42, rounded = 12, optical = false })
   const src = optical && !markFailed ? opticalLogoUrl(m.file) || m.url : m.url;
   return (
     <span
-      className={`merchant-box ${padBg ? 'pad-mark' : ''}`}
+      className={`merchant-box ${padBg ? 'pad-mark' : ''} ${optical ? 'ce-brand-mark' : ''}`.replace(/\s+/g, ' ').trim()}
       style={{
         width: size,
         height: size,
