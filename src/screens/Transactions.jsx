@@ -24,7 +24,8 @@ import {
 } from '../lib/format';
 import { CHANNELS, channelInfo, inferChannelFromWallet } from '../lib/channels';
 import { resolveTxMerchant, findMerchant } from '../lib/merchants';
-import { CategoryIcon, WalletLogo, MerchantLogo, TxRealAvatar, EmptyVisual, Sheet, PngIcon, Menu26Icon, useUi } from '../components/ui';
+import { CategoryIcon, WalletLogo, MerchantLogo, TxRealAvatar, Sheet, PngIcon, Menu26Icon, useUi } from '../components/ui';
+import OpticalEmptyState from '../components/OpticalEmptyState';
 import DataTableView from '../components/DataTableView';
 import InteractiveDonut from '../components/InteractiveDonut';
 
@@ -668,9 +669,8 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
 
       {/* Main Content: NameThatUI Sortable Data Table OR Grouped Daily Cards */}
       {filteredTx.length === 0 ? (
-        <EmptyVisual
-          kind={activeTx.length === 0 ? 'transactions' : 'ledger'}
-          compact={activeTx.length > 0}
+        <OpticalEmptyState
+          iconId="badge-sovereign-crest"
           title={activeTx.length === 0 ? 'ยังไม่มีรายการ' : activeFilterCount > 0 ? 'ไม่พบรายการที่ตรงกับตัวกรอง' : `ไม่มีรายการในช่วง ${periodLabel}`}
           subtitle={activeTx.length === 0 ? 'เพิ่มรายรับหรือรายจ่ายแรกได้เลย' : 'ลองเปลี่ยนช่วงเวลาหรือล้างตัวกรอง'}
         >
@@ -685,7 +685,7 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
               ล้างตัวกรองทั้งหมด
             </button>
           )}
-        </EmptyVisual>
+        </OpticalEmptyState>
       ) : viewMode === 'table' ? (
         <DataTableView
           rows={filteredTx}

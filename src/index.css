@@ -4,6 +4,7 @@
 @import "./styles/jaguar-asset-fx-v4.css";
 @import "./styles/jaguar-spk-motion-fx-v2.4.css";
 @import "./styles/ce-v191-entry-modal.css";
+@import "./styles/ce-v191-empty-dashboard.css";
 :root,:root[data-theme="slate"]{
   --bg:#061020;--bg-1:#0a1223;--bg-2:#0a1628;--surface:#0d1c31;--surface-soft:#132540;
   --bg-card:#0d1c31;--navy:#0a1628;--accent:#d4af37;--accent-2:#f0d77b;--accent-3:#3fe0ff;

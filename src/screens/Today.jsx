@@ -34,7 +34,7 @@ export default function Today({ go, openTx, onQuickAdd, openMenu, openNotificati
   const todayLabel = `${TH_DAYS[now.getDay()]} ${now.getDate()} ${TH_MONTHS_SHORT[now.getMonth()]} ${yearOf(now.getFullYear(), settings?.yearFormat)}`;
 
   return (
-    <main className="c-screen">
+    <main className="c-screen ce-dash">
       <header className="c-top">
         <div className="col" style={{ gap: 2 }}>
           <h1 className="c-title">{greetingFor(now.getHours())}</h1>
