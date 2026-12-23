@@ -61,8 +61,9 @@ const OPTICAL = {
 };
 
 /**
- * Resolve a category's visual: `{ kind, src, tone }`, or `null` when the
- * category should fall back to its own line glyph.
+ * Resolve a category's visual: `{ kind, src, tone }` for 3D / Optical art,
+ * `{ tone }` when the category shows its own line glyph, or `null` when it
+ * needs no accent tone at all.
  */
 export function categoryArt(cat) {
   const icon = cat?.icon;
@@ -73,7 +74,7 @@ export function categoryArt(cat) {
   }
 
   const tone = TONE[icon];
-  if (tone) return { kind: 'glyph', tone };
+  if (tone) return { tone };
 
   const entry = ART[icon];
   if (!entry) return null;

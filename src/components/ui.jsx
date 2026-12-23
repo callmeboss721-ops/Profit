@@ -66,8 +66,8 @@ export function Menu26Icon({ name, size = 42, className = '', style, alt = '' })
  * `public/assets/ui/icons-manifest.json` (`actions` · `badges` · `categories` ·
  * `nav` · `wallets`). Sits inside `.jv41-tile` for the Dark Glass tile look.
  */
-export function OpticalIcon({ id, size = 28, className = '', style, alt = '', png = false }) {
-  const src = opticalIconUrl(id, png ? 'png' : 'webp');
+export function OpticalIcon({ id, size = 28, className = '', style, alt = '' }) {
+  const src = opticalIconUrl(id);
   if (!src) return null;
   return (
     <img
@@ -419,7 +419,7 @@ export function CategoryIcon({ cat, transfer, size = 40 }) {
           decoding="async"
         />
       ) : (
-        <PngIcon name={art?.glyph || cat?.icon || 'ellipsis'} size={icSz} />
+        <PngIcon name={cat?.icon || 'ellipsis'} size={icSz} />
       )}
     </span>
   );
