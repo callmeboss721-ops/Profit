@@ -156,3 +156,63 @@
   height: 82%;
   object-fit: contain;
 }
+
+/* ---------- 4. Per-surface deltas for the shared tile utilities ----------
+   Every dashboard card grid below keeps only what differs from the shared
+   chrome: its column count, its padding and its inner alignment. Spacing
+   (10px rhythm), the Dark Glass fill, the hairline border, the gold selected
+   state and the two-line label clamp all come from the utilities above. */
+
+/* Wealth dashboard bento: two-up glass cards, hero cards span the row. */
+.summary-bento {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 0;
+}
+.summary-bento > .ce-glass-tile {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+}
+.summary-bento > .bento-span-2,
+.summary-bento > .bento-hero {
+  grid-column: 1 / -1;
+}
+
+/* Live price board: horizontal brand tiles inside the bento card. */
+.summary-tickers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+.summary-tickers > .ce-glass-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  text-align: left;
+  border-radius: 14px;
+}
+.summary-tickers .ce-tile-label {
+  -webkit-line-clamp: 1;
+}
+
+/* LifeOS deck: three-up habit tiles, left aligned, gold when done. */
+.deck-habits {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+.deck-habits > .ce-glass-tile {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 10px 8px;
+  text-align: left;
+  border-radius: 13px;
+}
+.deck-habits .ce-tile-label {
+  -webkit-line-clamp: 1;
+}

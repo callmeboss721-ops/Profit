@@ -315,7 +315,7 @@ const PAD_MARK_BG = {
   LINEPAY: '#ffffff',
 };
 
-export function WalletLogo({ code, mini = false, size }) {
+export function WalletLogo({ code, mini = false, size, className = '' }) {
   const p = findProvider(code);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [code]);
@@ -327,7 +327,7 @@ export function WalletLogo({ code, mini = false, size }) {
   if (url && !failed) {
     inner = (
       <div
-        className={`logo-box ${padBg ? 'pad-mark' : ''}`}
+        className={`logo-box ${padBg ? 'pad-mark' : ''} ${className}`.replace(/\s+/g, ' ').trim()}
         style={dimStyle || padBg ? { ...dimStyle, ...(padBg ? { background: padBg } : null) } : undefined}
       >
         <img src={url} alt={p.en} loading="lazy" onError={() => setFailed(true)} />
@@ -337,7 +337,7 @@ export function WalletLogo({ code, mini = false, size }) {
     const icName = p?.icon || GROUP_GLYPH[p?.group] || 'wallet';
     const icSz = mini ? 12 : size ? Math.round(size * 0.58) : 22;
     inner = (
-      <div className="logo-fallback" aria-label={p?.th || code} style={dimStyle}>
+      <div className={`logo-fallback ${className}`.trim()} aria-label={p?.th || code} style={dimStyle}>
         <PngIcon name={icName} size={icSz} />
       </div>
     );
