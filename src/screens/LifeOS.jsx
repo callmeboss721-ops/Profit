@@ -7,7 +7,6 @@ import SovereignCommandDeck from '../components/SovereignCommandDeck';
 import {
   Sheet,
   MerchantLogo,
-  HeroCaustics,
   EmptyVisual,
   Icon,
   PngBadge,

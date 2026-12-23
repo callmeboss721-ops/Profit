@@ -3,14 +3,11 @@ import { createPortal } from 'react-dom';
 import { logoUrl, ceBrandUrl, findProvider } from '../lib/logos';
 import { findMerchant, resolveTxMerchant } from '../lib/merchants';
 import {
-  uiAssetUrl,
   pngBadgeUrl,
-  pngMenu26Url,
   pngGlyphUrl,
   pngSpaceUrl,
   opticalIconUrl,
   opticalLogoUrl,
-  UI_ASSETS,
 } from '../lib/uiAssets';
 import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
 import { ICON_MAP } from '../lib/iconSet';
@@ -174,10 +171,6 @@ export function BrandMark({ size = 40, rounded = 12 }) {
   );
 }
 
-export function HeroCaustics() {
-  return null;
-}
-
 /** CE EMPIRE 3D Nocturne Isometric Diorama (`public/assets/ui/png/space/*.png`). */
 export function SpaceDiorama({ name, size = 108, className = '', style, alt = '' }) {
   const [failed, setFailed] = useState(false);
@@ -262,8 +255,6 @@ export function EmptyVisual({ kind = 'ledger', title, subtitle, compact = false,
     </div>
   );
 }
-
-export const EmptyState3D = EmptyVisual;
 
 const PROVIDER_ACCENTS = {
   KBANK: '#00A950',
@@ -350,21 +341,6 @@ export function ExecutiveWalletCard({ wallet, balance, balanceThb, hide, onClick
         )}
       </div>
     </button>
-  );
-}
-
-export function TitaniumCrest({ size = 24 }) {
-  const src = uiAssetUrl(UI_ASSETS.titaniumBadge);
-  if (!src) return null;
-  return (
-    <img
-      src={src}
-      alt=""
-      width={size}
-      height={size}
-      aria-hidden="true"
-      style={{ width: size, height: size, objectFit: 'contain', flexShrink: 0 }}
-    />
   );
 }
 
@@ -491,10 +467,6 @@ export function CategoryIcon({ cat, transfer, walletCode, size = 40 }) {
 
 // Persistent session cache for real transaction photos/slips so scrolling never flickers
 const slipThumbCache = new Map();
-
-export function invalidateSlipThumb(slipId) {
-  if (slipId) slipThumbCache.delete(slipId);
-}
 
 /**
  * Real Transaction Visual (`TxRealAvatar`) — STRICT "ภาพของจริงของรายการนั้น ห้ามใช้ภาพมั่ว"

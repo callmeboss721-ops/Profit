@@ -33,11 +33,6 @@ export function pngBadgeUrl(name) {
   return uiAssetUrl(`png/badge/${name}.png`);
 }
 
-export function pngMenu26Url(name) {
-  if (!name) return null;
-  return uiAssetUrl(`png/menu26/${name}.png`);
-}
-
 export function pngGlyphUrl(name) {
   if (!name) return null;
   const clean = GLYPH_ALIASES[name] || name;
@@ -75,12 +70,3 @@ export function opticalLogoUrl(relPath) {
   if (!relPath) return null;
   return uiAssetUrl(`brand-optical/${String(relPath).replace(/\.png$/i, '.webp')}`);
 }
-
-export const UI_ASSETS = {
-  emvChip: 'svg/emv-chip.svg',
-  contactless: 'svg/contactless-nfc.svg',
-  guilloche: 'svg/guilloche-pattern.svg',
-  noiseFilm: 'svg/noise-film.svg',
-  specularArc: 'svg/specular-arc.svg',
-  titaniumBadge: 'svg/titanium-badge.svg',
-};
