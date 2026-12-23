@@ -799,7 +799,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
 
               {activeMerchantObj && (
                 <div
-                  className="between"
+                  className="between brand-row"
                   style={{
                     padding: '8px 11px',
                     borderRadius: 13,
@@ -808,7 +808,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                   }}
                 >
                   <div className="row" style={{ gap: 9, minWidth: 0 }}>
-                    <MerchantLogo code={activeMerchantObj.code} size={30} rounded={8} />
+                    <MerchantLogo code={activeMerchantObj.code} size={30} rounded={8} optical />
                     <div className="col" style={{ gap: 0, minWidth: 0 }}>
                       <span className="truncate" style={{ fontWeight: 600, fontSize: 14 }}>
                         {activeMerchantObj.name}
@@ -843,7 +843,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                         if (!isOn && !note.trim()) setNote(m.name);
                       }}
                     >
-                      <MerchantLogo code={m.code} size={24} rounded={7} />
+                      <MerchantLogo code={m.code} size={42} rounded={12} optical />
                       <span>{m.name}</span>
                     </button>
                   );
@@ -1103,7 +1103,7 @@ function MerchantPickerSheet({ categoryId, value, onClose, onSelect }) {
           </button>
           {list.map((m) => (
             <button key={m.code} type="button" className="item" onClick={() => onSelect(m)}>
-              <MerchantLogo code={m.code} size={38} rounded={10} />
+              <MerchantLogo code={m.code} size={38} rounded={10} optical />
               <div className="col grow" style={{ gap: 0 }}>
                 <span style={{ fontWeight: 500 }}>{m.name}</span>
                 <span className="label-xs num">{m.code}</span>

@@ -75,16 +75,33 @@ export function WalletSelect({ value, excludeId, title = 'เลือกวอ�
   );
 }
 
-/** Grid of categories (circle icon + name). */
+/**
+ * Fixed 3-column grid of categories (icon + 2-line label).
+ * Deduplicates by id AND by name so an older seeded duplicate (e.g. a second
+ * "พนัน" row) can never spill out of the grid.
+ */
 export function CategoryGrid({ type, value, onPick }) {
   const { categories } = useStore();
-  const list = categories.filter((c) => c.type === type && !c.deletedAt);
+  const list = useMemo(() => {
+    const seenIds = new Set();
+    const seenNames = new Set();
+    const out = [];
+    for (const c of categories) {
+      if (c.deletedAt || c.type !== type) continue;
+      const nameKey = String(c.name || '').trim().toLowerCase();
+      if (seenIds.has(c.id) || (nameKey && seenNames.has(nameKey))) continue;
+      seenIds.add(c.id);
+      if (nameKey) seenNames.add(nameKey);
+      out.push(c);
+    }
+    return out;
+  }, [categories, type]);
   return (
     <div className="grid-cats">
       {list.map((c) => (
         <button key={c.id} type="button" className={value === c.id ? 'on' : ''} onClick={() => onPick(c)} aria-pressed={value === c.id}>
           <CategoryIcon cat={c} />
-          <span>{c.name}</span>
+          <span className="gc-name">{c.name}</span>
         </button>
       ))}
     </div>

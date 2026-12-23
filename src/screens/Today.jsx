@@ -51,8 +51,10 @@ export default function Today({ go, openTx, onQuickAdd, openMenu, openNotificati
         </div>
       </header>
 
-      {/* เดือนนี้ */}
-      <section className="c-card ce-hero">
+      {/* เดือนนี้ — single Optical FX v4.1 focal point for this screen */}
+      <section className="c-card ce-hero jv41-fx-stage">
+        <div className="jv41-fx jv41-fx--gold-crown-foil-burst jspk-fx-focal" aria-hidden="true" />
+        <div className="jv41-fx-content">
         <div className="between">
           <span className="c-label">เดือนนี้ใช้ไป</span>
           <button type="button" className="c-link" onClick={onOpenBudget}>
@@ -86,6 +88,7 @@ export default function Today({ go, openTx, onQuickAdd, openMenu, openNotificati
             </span>
           </div>
         )}
+        </div>
       </section>
 
       {/* วันนี้มีอะไร */}

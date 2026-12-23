@@ -2,7 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { createPortal } from 'react-dom';
 import { logoUrl, ceBrandUrl, findProvider } from '../lib/logos';
 import { findMerchant, resolveTxMerchant } from '../lib/merchants';
-import { uiAssetUrl, pngBadgeUrl, pngMenu26Url, pngGlyphUrl, pngSpaceUrl, UI_ASSETS } from '../lib/uiAssets';
+import {
+  uiAssetUrl,
+  pngBadgeUrl,
+  pngMenu26Url,
+  pngGlyphUrl,
+  pngSpaceUrl,
+  opticalIconUrl,
+  opticalLogoUrl,
+  UI_ASSETS,
+} from '../lib/uiAssets';
 import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
 import { ICON_MAP } from '../lib/iconSet';
 import { useStore } from '../lib/store';
@@ -72,6 +81,28 @@ export function Menu26Icon({ name, size = 42, className = '', style, alt = '' })
       aria-hidden={alt ? undefined : 'true'}
       draggable={false}
       className={`menu26-ic ${className}`.trim()}
+      style={{ width: size, height: size, ...style }}
+    />
+  );
+}
+
+/**
+ * Optical Icon Set v4.1 — one of the 32 transparent marks registered in
+ * `public/assets/ui/icons-manifest.json` (`actions` · `badges` · `categories` ·
+ * `nav` · `wallets`). Sits inside `.jv41-tile` for the Dark Glass tile look.
+ */
+export function OpticalIcon({ id, size = 28, className = '', style, alt = '', png = false }) {
+  const src = opticalIconUrl(id, png ? 'png' : 'webp');
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={size}
+      height={size}
+      aria-hidden={alt ? undefined : 'true'}
+      draggable={false}
+      className={`jv41-ic ${className}`.trim()}
       style={{ width: size, height: size, ...style }}
     />
   );
@@ -383,13 +414,23 @@ export function WalletLogo({ code, mini = false, size }) {
   return mini ? <span className="mini-logo">{inner}</span> : inner;
 }
 
-/** 100% Genuine Official Merchant / Brand Logo (`public/assets/logos/merchants/*` or provider). */
-export function MerchantLogo({ code, size = 42, rounded = 12 }) {
+/**
+ * 100% Genuine Official Merchant / Brand Logo (`public/assets/logos/merchants/*` or provider).
+ * `optical` swaps in the de-matted transparent copy from `public/assets/ui/brand-optical/`
+ * so the mark can sit on a Dark Glass Tile without a solid white plate (the original
+ * logo files are never modified; if no de-matted copy exists we fall back to them).
+ */
+export function MerchantLogo({ code, size = 42, rounded = 12, optical = false }) {
   const m = findMerchant(code);
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [code]);
+  const [markFailed, setMarkFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+    setMarkFailed(false);
+  }, [code]);
   if (!m?.url || failed) return null;
-  const padBg = PAD_MARK_BG[m.code];
+  const padBg = optical ? null : PAD_MARK_BG[m.code];
+  const src = optical && !markFailed ? opticalLogoUrl(m.file) || m.url : m.url;
   return (
     <span
       className={`merchant-box ${padBg ? 'pad-mark' : ''}`}
@@ -400,28 +441,48 @@ export function MerchantLogo({ code, size = 42, rounded = 12 }) {
         ...(padBg ? { background: padBg } : null),
       }}
     >
-      <img src={m.url} alt={m.name} loading="lazy" onError={() => setFailed(true)} />
+      <img
+        src={src}
+        alt={m.name}
+        loading="lazy"
+        onError={() => {
+          if (optical && !markFailed) setMarkFailed(true);
+          else setFailed(true);
+        }}
+      />
     </span>
   );
 }
 
 export function CategoryIcon({ cat, transfer, walletCode, size = 40 }) {
   const art = transfer ? null : categoryArt(cat);
+  const isOptical = art?.kind === 'optical';
+  const isArt = art?.kind === 'art';
   const style = {
     width: size,
     height: size,
-    background: transfer || art ? undefined : cat?.color || '#7A8497',
+    background: transfer || isArt || isOptical ? undefined : cat?.color || '#7A8497',
     '--lux-tone': art?.tone,
   };
   const icSz = Math.round(size * 0.56);
   return (
-    <span className={`cat-ic ${transfer ? 'repeat' : ''} ${art ? 'cat-ic-art' : ''}`} style={style}>
+    <span
+      className={`cat-ic ${transfer ? 'repeat' : ''} ${isArt || isOptical ? 'cat-ic-art' : ''} ${isOptical ? 'cat-ic-opt' : ''}`}
+      style={style}
+    >
       {transfer ? (
         <PngIcon name="repeat" size={icSz} />
-      ) : art ? (
-        <img className="cat-ic-3d" src={art.src} alt="" draggable={false} loading="lazy" decoding="async" />
+      ) : isArt || isOptical ? (
+        <img
+          className={isOptical ? 'cat-ic-opt-img' : 'cat-ic-3d'}
+          src={art.src}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
-        <PngIcon name={cat?.icon || 'ellipsis'} size={icSz} />
+        <PngIcon name={art?.glyph || cat?.icon || 'ellipsis'} size={icSz} />
       )}
       {walletCode && <WalletLogo code={walletCode} mini />}
     </span>

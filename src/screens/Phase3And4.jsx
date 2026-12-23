@@ -335,7 +335,7 @@ function RecurringForm({ initial, onClose }) {
                     if (!isOn && !note.trim()) setNote(m.name);
                   }}
                 >
-                  <MerchantLogo code={m.code} size={22} rounded={6} />
+                  <MerchantLogo code={m.code} size={42} rounded={12} optical />
                   <span>{m.name}</span>
                 </button>
               );

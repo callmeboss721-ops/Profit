@@ -162,3 +162,68 @@ export const CE_EXTENDED_V19_ASSETS = {
 export function toCeWebp(assetPath: string): string {
   return assetPath.replace(/\.(png|jpe?g)$/i, '.webp');
 }
+
+/**
+ * v19.1 Optical Icon Set v4.1 — 32 transparent optical icons
+ * (`public/assets/ui/optical-v41/<group>/<id>.png|webp`, listed in
+ * `public/assets/ui/icons-manifest.json`). Additive registry: the v19.1 canonical
+ * and extended maps above stay untouched.
+ */
+export const CE_OPTICAL_V41_ASSETS = {
+  // actions (8)
+  'act-add-plus': '/assets/ui/optical-v41/actions/act-add-plus.webp',
+  'act-income-in': '/assets/ui/optical-v41/actions/act-income-in.webp',
+  'act-expense-out': '/assets/ui/optical-v41/actions/act-expense-out.webp',
+  'act-scan-slip': '/assets/ui/optical-v41/actions/act-scan-slip.webp',
+  'act-transfer': '/assets/ui/optical-v41/actions/act-transfer.webp',
+  'act-voice-mic': '/assets/ui/optical-v41/actions/act-voice-mic.webp',
+  'act-budget-target': '/assets/ui/optical-v41/actions/act-budget-target.webp',
+  'act-cloud-sync': '/assets/ui/optical-v41/actions/act-cloud-sync.webp',
+  // badges (6)
+  'badge-streak-flame': '/assets/ui/optical-v41/badges/badge-streak-flame.webp',
+  'badge-goal-diamond': '/assets/ui/optical-v41/badges/badge-goal-diamond.webp',
+  'badge-sovereign-crest': '/assets/ui/optical-v41/badges/badge-sovereign-crest.webp',
+  'badge-ai-spark': '/assets/ui/optical-v41/badges/badge-ai-spark.webp',
+  'badge-shield-lock': '/assets/ui/optical-v41/badges/badge-shield-lock.webp',
+  'badge-star-verified': '/assets/ui/optical-v41/badges/badge-star-verified.webp',
+  // categories (8)
+  'cat-food-meal': '/assets/ui/optical-v41/categories/cat-food-meal.webp',
+  'cat-coffee-cup': '/assets/ui/optical-v41/categories/cat-coffee-cup.webp',
+  'cat-fuel-pump': '/assets/ui/optical-v41/categories/cat-fuel-pump.webp',
+  'cat-transport-cyan': '/assets/ui/optical-v41/categories/cat-transport-cyan.webp',
+  'cat-bills-utility': '/assets/ui/optical-v41/categories/cat-bills-utility.webp',
+  'cat-shopping-magenta': '/assets/ui/optical-v41/categories/cat-shopping-magenta.webp',
+  'cat-health-mint': '/assets/ui/optical-v41/categories/cat-health-mint.webp',
+  'cat-salary-emerald': '/assets/ui/optical-v41/categories/cat-salary-emerald.webp',
+  // nav (6)
+  'nav-overview-chart': '/assets/ui/optical-v41/nav/nav-overview-chart.webp',
+  'nav-portfolio-emerald': '/assets/ui/optical-v41/nav/nav-portfolio-emerald.webp',
+  'nav-goals-trophy': '/assets/ui/optical-v41/nav/nav-goals-trophy.webp',
+  'nav-ai-robot': '/assets/ui/optical-v41/nav/nav-ai-robot.webp',
+  'nav-bills-calendar': '/assets/ui/optical-v41/nav/nav-bills-calendar.webp',
+  'nav-settings-gear': '/assets/ui/optical-v41/nav/nav-settings-gear.webp',
+  // wallets (4)
+  'wallet-bank-cobalt': '/assets/ui/optical-v41/wallets/wallet-bank-cobalt.webp',
+  'wallet-credit-obsidian': '/assets/ui/optical-v41/wallets/wallet-credit-obsidian.webp',
+  'wallet-promptpay-qr': '/assets/ui/optical-v41/wallets/wallet-promptpay-qr.webp',
+  'wallet-crypto-cyan': '/assets/ui/optical-v41/wallets/wallet-crypto-cyan.webp',
+} as const;
+
+export type CeOpticalV41Key = keyof typeof CE_OPTICAL_V41_ASSETS;
+
+/** Resolve an Optical v4.1 icon id to its WebP (falls back to PNG when asked). */
+export function resolveOpticalV41(id: string, format: 'webp' | 'png' = 'webp'): string | null {
+  const src = CE_OPTICAL_V41_ASSETS[id as CeOpticalV41Key];
+  if (!src) return null;
+  return format === 'png' ? src.replace(/\.webp$/, '.png') : src;
+}
+
+/** Optical FX v4.1 light layers in `public/assets/fx/`. */
+export const CE_OPTICAL_FX_V41 = {
+  amberIceCaustic: '/assets/fx/fx-amber-ice-caustic.webp',
+  coralAlertPulse: '/assets/fx/fx-coral-alert-pulse.webp',
+  cyanLaserPrism: '/assets/fx/fx-cyan-laser-prism.webp',
+  emeraldPlasmaRing: '/assets/fx/fx-emerald-plasma-ring.webp',
+  goldCrownFoilBurst: '/assets/fx/fx-gold-crown-foil-burst.webp',
+  violetPrismAura: '/assets/fx/fx-violet-prism-aura.webp',
+} as const;
