@@ -39,13 +39,13 @@ const ART = {
 };
 
 /**
- * Meaning-first line glyphs for icons that have no 3D art and no PNG glyph of the
- * same name (avoids a 404 + fallback flicker inside the picker).
+ * Accent glow for categories that show their own line glyph
+ * (public/assets/ui/png/glyph/<cat.icon>.png) without a 3D / Optical render.
  */
-const GLYPH = {
-  dices: ['sparkles', '#E879F9'],
-  boxes: ['package', '#19B5FF'],
-  'hand-coins': ['coins', '#F5C542'],
+const TONE = {
+  dices: '#E879F9',
+  boxes: '#19B5FF',
+  'hand-coins': '#F5C542',
 };
 
 /** Category icons rendered with the Optical v4.1 set (public/assets/ui/optical-v41/categories). */
@@ -72,8 +72,8 @@ export function categoryArt(cat) {
     return { kind: 'optical', src: `${OPTICAL_BASE}/${optical[0]}.webp`, tone: optical[1] };
   }
 
-  const glyph = GLYPH[icon];
-  if (glyph) return { kind: 'glyph', glyph: glyph[0], tone: glyph[1] };
+  const tone = TONE[icon];
+  if (tone) return { kind: 'glyph', tone };
 
   const entry = ART[icon];
   if (!entry) return null;
