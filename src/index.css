@@ -81,8 +81,7 @@ button{cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inhe
   padding:2px 16px 10px;
 }
 .exec-deck::-webkit-scrollbar{display:none;width:0;height:0}
-.wallet-card-modern,
-.exec-card{
+.wallet-card-modern{
   position:relative;
   scroll-snap-align:start;
   scroll-snap-stop:always;
@@ -102,8 +101,7 @@ button{cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inhe
   box-shadow:var(--shadow-card);
   overflow:hidden;
 }
-.wallet-card-modern:active,
-.exec-card:active{transform:scale(.98)}
+.wallet-card-modern:active{transform:scale(.98)}
 .wallet-accent-bar{position:absolute;top:0;left:0;right:0;height:4px}
 .logo-box{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;flex-shrink:0;overflow:hidden;box-shadow:0 2px 6px #0f172a1f,inset 0 0 0 1px #0f172a14}
 .logo-box img{width:100%;height:100%;object-fit:cover;display:block}
@@ -118,7 +116,6 @@ button{cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inhe
 .seg,.period-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;gap:4px;border-radius:999px;background:var(--bg-2);border:1px solid var(--line-2)}
 .seg button,.period-seg button{min-height:36px;padding:0 12px;border-radius:999px;font-size:13.5px;color:var(--text-2);font-weight:500}
 .seg button.on,.period-seg button.on{background:var(--surface);color:var(--text);font-weight:700}
-.action-pill{min-height:52px;padding:8px 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:14px}
 .inset-row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 2px;text-align:left}
 .inset-row+.inset-row{border-top:1px solid var(--line-2)}
 .item+.item{border-top:1px solid var(--line-2)}

@@ -1,42 +1,14 @@
 /* CE EMPIRE v19.1 — Jaguar SPK Motion FX v2.4
    ---------------------------------------------------------------------------
    Motion budget: ONE continuously rotating focal point per screen.
-   `.jspk-fx-focal` is that point; any further `.jspk-fx-focal` inside the same
-   `.jspk-fx-stage` is muted below, so a screen can never run two idles at once.
-   Everything here collapses under `prefers-reduced-motion: reduce`.
+   `.jspk-fx-focal` is that point (Today hero). Everything here collapses
+   under `prefers-reduced-motion: reduce`.
    --------------------------------------------------------------------------- */
-
-@property --jspk-sweep {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
 
 @keyframes jspkFocalSpinV24 {
   from { transform: rotate(0deg) scale(0.97); }
   50% { transform: rotate(180deg) scale(1.03); }
   to { transform: rotate(360deg) scale(0.97); }
-}
-
-@keyframes jspkFocalBreatheV24 {
-  0%, 100% { opacity: 0.6; transform: scale(0.97); }
-  50% { opacity: 0.92; transform: scale(1.04); }
-}
-
-@keyframes jspkShimmerSweepV24 {
-  from { --jspk-sweep: 0deg; }
-  to { --jspk-sweep: 360deg; }
-}
-
-@keyframes jspkSparkleV24 {
-  0%, 100% { opacity: 0; transform: scale(0.6); }
-  45% { opacity: 0.9; transform: scale(1.15); }
-  70% { opacity: 0; transform: scale(1); }
-}
-
-@keyframes jspkEnterV24 {
-  from { opacity: 0; transform: translateY(6px) scale(0.99); }
-  to { opacity: 1; transform: none; }
 }
 
 /* The single rotating focal point of a screen. */
@@ -46,32 +18,9 @@
   will-change: transform;
 }
 
-/* Only the FIRST focal point in a stage keeps the idle rotation. */
-.jspk-fx-stage > .jspk-fx-focal ~ .jspk-fx-focal {
-  animation: none;
-}
-
-/* Softer alternative idle for a focal point that should breathe, not rotate. */
-.jspk-fx-breathe {
-  animation: jspkFocalBreatheV24 4.6s var(--fx-spring, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
-}
-
-.jspk-shimmer {
-  animation: jspkShimmerSweepV24 8s linear infinite;
-}
-
-.jspk-sparkle {
-  animation: jspkSparkleV24 3.2s ease-in-out infinite;
-}
-
-.jspk-enter {
-  animation: jspkEnterV24 420ms var(--fx-spring, cubic-bezier(0.22, 1, 0.36, 1)) both;
-}
-
 /* Gold hover lift for 24K surfaces (pointer devices only). */
 @media (hover: hover) {
-  .jv41-tile:hover,
-  .jv41-brand-tile:hover {
+  .jv41-tile:hover {
     transform: translateY(-1px);
     transition: transform 220ms var(--fx-spring, cubic-bezier(0.22, 1, 0.36, 1));
   }
@@ -79,12 +28,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .jspk-fx-focal,
-  .jspk-fx-breathe,
-  .jspk-shimmer,
-  .jspk-sparkle,
-  .jspk-enter,
-  .jv41-tile:hover,
-  .jv41-brand-tile:hover {
+  .jv41-tile:hover {
     animation: none !important;
     transition: none !important;
     transform: none !important;

@@ -475,6 +475,14 @@
   border-color: var(--accent);
 }
 
+/* Selected mood: 24K gold fill with dark ink. Moved here from the retired
+   v8/v9 UI kits, which were the only place this rule lived. */
+.mf-mood-btn--active {
+  background: linear-gradient(135deg, #f3dc8a 0%, #d4af37 100%) !important;
+  color: #061020 !important;
+  font-weight: 700 !important;
+}
+
 .mf-mood-pill-bg {
   position: absolute;
   inset: 0;

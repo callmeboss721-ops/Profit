@@ -86,28 +86,9 @@
   animation: ceTelemetryFocalV182 3.4s var(--ce-fx-spring) infinite;
 }
 
-/* Safe-to-Spend Rotary Dial focal halo container */
+/* Safe-to-Spend Rotary Dial container */
 .ce-rotary-box {
   position: relative;
-}
-.ce-rotary-halo-img {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 126%;
-  height: 126%;
-  max-width: none;
-  transform: translate(-50%, -50%);
-  object-fit: contain;
-  pointer-events: none;
-  z-index: 0;
-  mix-blend-mode: screen;
-  opacity: 0.84;
-  animation: ceFocalDialHaloV182 5.4s ease-in-out infinite;
-}
-@keyframes ceFocalDialHaloV182 {
-  0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(0.96); opacity: 0.74; }
-  50% { transform: translate(-50%, -50%) rotate(5deg) scale(1.05); opacity: 0.94; }
 }
 
 /* Responsive Flex/Grid Containment */
@@ -118,8 +99,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ce-fx-overlay,
-  .ce-rotary-halo-img {
+  .ce-fx-overlay {
     animation: none !important;
     transition: none !important;
   }
