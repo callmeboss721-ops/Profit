@@ -645,7 +645,7 @@ export function ProfileStudioSheet({ onClose }) {
         </section>
 
         <button id="btn-save-profile" type="button" className="btn-gold" onClick={handleSave}>
-          <PngIcon name="check" size={17} className="keep-tone" /> บันทึกโปรไฟล์ของฉัน
+          <PngIcon name="check" size={17} /> บันทึกโปรไฟล์ของฉัน
         </button>
       </div>
     </Sheet>

@@ -4,7 +4,7 @@ import { inMonth, monthTotals, txTHB, walletBalance, walletBalanceTHB, scopeBala
 import { fmtTHB, fmtCurrency, HIDDEN, maskLast4, monthLabel, monthKey, round2, daysInMonth, TH_MONTHS_SHORT } from '../lib/format';
 import { GROUPS } from '../lib/logos';
 import { CHANNELS, inferChannelFromWallet } from '../lib/channels';
-import { CategoryIcon, WalletLogo, ExecutiveWalletCard, EmptyVisual, useUi, Icon, PngIcon, Menu26Icon } from '../components/ui';
+import { CategoryIcon, WalletLogo, ExecutiveWalletCard, EmptyVisual, useUi, PngIcon, Menu26Icon } from '../components/ui';
 import { WalletForm } from '../components/forms';
 import InteractiveDonut from '../components/InteractiveDonut';
 import Budgets from './Budgets';
@@ -542,7 +542,7 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
               <div className="list">
                 {channelRows.map((ch) => (
                   <div key={ch.code} className="item" style={{ cursor: 'default' }}>
-                    <span className="icon-btn" style={{ color: 'var(--gold)' }}><Icon name={ch.icon} size={18} /></span>
+                    <span className="icon-btn" style={{ color: 'var(--gold)' }}><PngIcon name={ch.icon} size={18} /></span>
                     <span className="grow">{ch.label}</span>
                     <div className="col" style={{ alignItems: 'flex-end', gap: 0 }}>
                       {ch.income > 0 && <span className="num-md income">{hide ? '••••' : `+ ${fmtTHB(ch.income)}`}</span>}

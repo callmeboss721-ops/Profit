@@ -666,7 +666,7 @@ export function ExecutiveBriefSheet({ onClose }) {
             disabled={exporting}
             onClick={downloadExecutivePng}
           >
-            <PngIcon name="download-dark" size={17} className="keep-tone" />
+            <PngIcon name="download-dark" size={17} />
             {exporting ? 'กำลังสร้างรูป...' : 'บันทึกรูปการ์ด (PNG)'}
           </button>
           <button

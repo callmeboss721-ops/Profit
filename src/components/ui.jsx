@@ -12,29 +12,11 @@ import {
 import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
 import { ICON_MAP } from '../lib/iconSet';
 import { useStore } from '../lib/store';
+import { resolveCeAsset } from '../lib/asset-map';
+import { categoryArt } from '../lib/categoryArt';
 
-export const ICON_SIZE = 20;
-export const STROKE = 1.75;
-
-const KEEP_TONE_GLYPHS = new Set([
-  'sun',
-  'moon',
-  'flame-orange',
-  'check',
-  'check-circle',
-  'alert',
-  'alert-danger',
-  'trash',
-  'play',
-  'file-spreadsheet',
-  'send',
-  'bell-ring-ok',
-  'nav-pie-on',
-  'nav-list-on',
-  'nav-life-ic-on',
-  'nav-wallet-on',
-  'nav-settings-on',
-]);
+const ICON_SIZE = 20;
+const STROKE = 1.75;
 
 /** Precision PNG Glyph (`public/assets/ui/png/glyph/*.png`) with automatic Daylight/Slate contrast. */
 export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '' }) {
@@ -42,7 +24,6 @@ export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '
   useEffect(() => setFailed(false), [name]);
   const key = name || 'ellipsis';
   const src = pngGlyphUrl(key);
-  const keepTone = KEEP_TONE_GLYPHS.has(key) ? 'keep-tone' : '';
   if (src && !failed) {
     return (
       <img
@@ -53,7 +34,7 @@ export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '
         aria-hidden={alt ? undefined : 'true'}
         draggable={false}
         onError={() => setFailed(true)}
-        className={`png-ic ${keepTone} ${className}`.replace(/\s+/g, ' ').trim()}
+        className={`png-ic ${className}`.replace(/\s+/g, ' ').trim()}
         style={{ width: size, height: size, ...style }}
       />
     );
@@ -61,9 +42,6 @@ export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '
   const FallbackCmp = ICON_MAP[name] || ICON_MAP.ellipsis;
   return <FallbackCmp size={size} strokeWidth={STROKE} aria-hidden="true" className={className} style={style} />;
 }
-
-import { resolveCeAsset } from '../lib/asset-map';
-import { categoryArt } from '../lib/categoryArt';
 
 /** 2026 Glass-Jewel & Duotone Menu PNG (`resolveCeAsset`). */
 export function Menu26Icon({ name, size = 42, className = '', style, alt = '' }) {
@@ -121,11 +99,6 @@ export function PngBadge({ name, size = 40, className = '', style, alt = '' }) {
       style={{ width: size, height: size, ...style }}
     />
   );
-}
-
-/** Category / Habit / Picker Icon — renders PNG glyph by kebab-case name. */
-export function Icon({ name, size = ICON_SIZE, className = '', style }) {
-  return <PngIcon name={name} size={size} className={className} style={style} />;
 }
 
 export function BrandMark({ size = 40, rounded = 12 }) {
@@ -216,20 +189,8 @@ export function EmptyVisual({ kind = 'ledger', title, subtitle, compact = false,
       </div>
     );
   }
-  const spaceName =
-    kind === 'budget'
-      ? 'space-milestone-compass'
-      : kind === 'shield'
-        ? 'space-vault-monolith'
-        : kind === 'life'
-          ? 'space-command-desk'
-          : 'space-treasury-citadel';
-  const glyphName =
-    kind === 'budget'
-      ? 'target'
-      : kind === 'shield'
-        ? 'shield-check'
-        : 'receipt';
+  const spaceName = kind === 'shield' ? 'space-vault-monolith' : 'space-treasury-citadel';
+  const glyphName = kind === 'shield' ? 'shield-check' : 'receipt';
   const spaceSrc = pngSpaceUrl(spaceName);
   return (
     <div className={`empty-3d ${compact ? 'compact' : ''}`}>
@@ -430,7 +391,7 @@ export function MerchantLogo({ code, size = 42, rounded = 12, optical = false })
   );
 }
 
-export function CategoryIcon({ cat, transfer, walletCode, size = 40 }) {
+export function CategoryIcon({ cat, transfer, size = 40 }) {
   const art = transfer ? null : categoryArt(cat);
   const isOptical = art?.kind === 'optical';
   const isArt = art?.kind === 'art';
@@ -460,7 +421,6 @@ export function CategoryIcon({ cat, transfer, walletCode, size = 40 }) {
       ) : (
         <PngIcon name={art?.glyph || cat?.icon || 'ellipsis'} size={icSz} />
       )}
-      {walletCode && <WalletLogo code={walletCode} mini />}
     </span>
   );
 }
@@ -604,7 +564,7 @@ export function TxRealAvatar({ tx, size = 44, interactivePhoto = false }) {
 
 let sheetSeq = 60;
 
-export function Sheet({ title, onClose, children, full = false, left, right }) {
+export function Sheet({ title, onClose, children, full = false, right }) {
   const [zBase] = useState(() => {
     sheetSeq += 2;
     return sheetSeq;
@@ -634,11 +594,9 @@ export function Sheet({ title, onClose, children, full = false, left, right }) {
       <section className={`sheet ${full ? 'full' : ''}`} style={{ zIndex: zBase + 1 }} role="dialog" aria-modal="true" aria-label={title}>
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
-          {left || (
-            <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
-              <PngIcon name={full ? 'chevron-left' : 'x'} size={22} />
-            </button>
-          )}
+          <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
+            <PngIcon name={full ? 'chevron-left' : 'x'} size={22} />
+          </button>
           <h2 className="h1">{title}</h2>
           {right || <span style={{ width: 44 }} />}
         </header>

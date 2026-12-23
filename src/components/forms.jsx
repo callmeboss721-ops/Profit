@@ -9,7 +9,7 @@ import { parseBankNotification } from '../lib/bankParser';
 import { haptic } from '../lib/telegram';
 import { sfx } from '../lib/soundFx';
 import { WALLET_CURRENCIES, fetchPublicAddressBalance, DEFAULT_MARKET_RATES_THB } from '../lib/cryptoHub';
-import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, TxRealAvatar, useUi, Icon, PngIcon, Steps, NumericStepper } from './ui';
+import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, TxRealAvatar, useUi, PngIcon, Steps, NumericStepper } from './ui';
 import { CategoryGrid, WalletSelect, ProviderPicker, IconPicker, ColorPicker } from './pickers';
 
 const MAX_SLIP = 5 * 1024 * 1024;
@@ -864,7 +864,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                     className={`ch-btn ${channel === ch.code ? 'on' : ''}`}
                     onClick={() => selectChannel(ch.code)}
                   >
-                    <Icon name={ch.icon} size={18} />
+                    <PngIcon name={ch.icon} size={18} />
                     <span>{ch.label}</span>
                   </button>
                 ))}

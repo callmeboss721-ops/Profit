@@ -8,7 +8,6 @@ import {
   Sheet,
   MerchantLogo,
   EmptyVisual,
-  Icon,
   PngBadge,
   PngIcon,
   Menu26Icon,
@@ -877,7 +876,7 @@ export default function LifeOS({ go }) {
                   >
                     <div className="row" style={{ gap: 10 }}>
                       <span className="cat-ic" style={{ width: 36, height: 36, background: sh.color }}>
-                        <Icon name={sh.icon} size={19} />
+                        <PngIcon name={sh.icon} size={19} />
                       </span>
                       <span style={{ fontWeight: 500, fontSize: 14 }}>{sh.title}</span>
                     </div>
@@ -903,7 +902,7 @@ export default function LifeOS({ go }) {
                         onClick={() => setHabitModal(h)}
                       >
                         <span className="cat-ic" style={{ width: 38, height: 38, background: h.color || '#E4C98B' }}>
-                          <Icon name={h.icon || 'sparkles'} size={20} />
+                          <PngIcon name={h.icon || 'sparkles'} size={20} />
                         </span>
                         <div className="col" style={{ gap: 1, minWidth: 0 }}>
                           <span className="truncate" style={{ fontWeight: 600, fontSize: 15 }}>{h.title}</span>
@@ -1448,7 +1447,7 @@ function HabitFormSheet({ initial, onClose, onSave, onDelete }) {
           <div className="icon-grid">
             {ICONS.map((ic) => (
               <button key={ic} type="button" className={icon === ic ? 'on' : ''} onClick={() => setIcon(ic)}>
-                <Icon name={ic} size={22} />
+                <PngIcon name={ic} size={22} />
               </button>
             ))}
           </div>

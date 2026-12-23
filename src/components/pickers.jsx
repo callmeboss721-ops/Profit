@@ -5,7 +5,7 @@ import { ICON_NAMES } from '../lib/iconSet';
 import { useStore } from '../lib/store';
 import { walletBalance } from '../lib/calc';
 import { fmtCurrency, maskLast4, HIDDEN } from '../lib/format';
-import { Sheet, WalletLogo, CategoryIcon, Icon, PngIcon } from './ui';
+import { Sheet, WalletLogo, CategoryIcon, PngIcon } from './ui';
 
 /** Choose a provider (bank / e-wallet / crypto / cash) from logos.json. */
 export function ProviderPicker({ value, onPick, onClose }) {
@@ -126,7 +126,7 @@ export function IconPicker({ value, onPick }) {
       <div className="icon-grid">
         {shown.map((n) => (
           <button key={n} type="button" className={value === n ? 'on' : ''} onClick={() => onPick(n)} aria-label={n} title={n}>
-            <Icon name={n} />
+            <PngIcon name={n} />
           </button>
         ))}
       </div>
