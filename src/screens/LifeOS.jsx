@@ -4,6 +4,7 @@ import { fmtTHB, fmtCurrency, HIDDEN } from '../lib/format';
 import { detectMerchantCode } from '../lib/merchantRules';
 import { sfx } from '../lib/soundFx';
 import SovereignCommandDeck from '../components/SovereignCommandDeck';
+import { IconPicker } from '../components/pickers';
 import {
   Sheet,
   MerchantLogo,
@@ -1396,6 +1397,7 @@ function HabitFormSheet({ initial, onClose, onSave, onDelete }) {
   const [title, setTitle] = useState(initial?.title || '');
   const [icon, setIcon] = useState(initial?.icon || 'sparkles');
   const [color, setColor] = useState(initial?.color || '#E4C98B');
+  const [designerOpen, setDesignerOpen] = useState(false);
 
   const ICONS = ['sparkles', 'heart-pulse', 'wallet', 'briefcase', 'graduation-cap', 'coffee', 'dumbbell', 'shield'];
   const COLORS = ['#E4C98B', '#34D399', '#60A5FA', '#C4AEFF', '#F59E42', '#FF6472'];
@@ -1451,6 +1453,15 @@ function HabitFormSheet({ initial, onClose, onSave, onDelete }) {
               </button>
             ))}
           </div>
+          <button
+            id="btn-design-habit-icon"
+            type="button"
+            className="btn-ghost"
+            style={{ width: '100%', marginTop: 10 }}
+            onClick={() => setDesignerOpen(true)}
+          >
+            <PngIcon name="sparkles" size={16} /> ออกแบบไอคอน
+          </button>
         </div>
 
         <button id="btn-save-habit" type="submit" className="btn-gold">บันทึกกิจวัตร</button>
@@ -1468,6 +1479,26 @@ function HabitFormSheet({ initial, onClose, onSave, onDelete }) {
           </button>
         )}
       </form>
+
+      {designerOpen && (
+        <Sheet title="ออกแบบไอคอนกิจวัตร" onClose={() => setDesignerOpen(false)}>
+          <div className="stack" style={{ gap: 12 }}>
+            <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+              <span className="cat-ic" style={{ width: 46, height: 46, background: color }}>
+                <PngIcon name={icon} size={25} />
+              </span>
+              <span className="col" style={{ gap: 1, minWidth: 0 }}>
+                <span style={{ fontWeight: 600, fontSize: 14 }}>ไอคอนที่เลือก</span>
+                <span className="label-xs truncate">{icon}</span>
+              </span>
+            </div>
+            <IconPicker value={icon} onPick={setIcon} />
+            <button type="button" className="btn-gold" onClick={() => setDesignerOpen(false)}>
+              ใช้ไอคอนนี้
+            </button>
+          </div>
+        </Sheet>
+      )}
     </Sheet>
   );
 }
