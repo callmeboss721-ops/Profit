@@ -197,11 +197,6 @@
   --divider-line: rgba(212, 175, 55, 0.16);
 }
 
-.font-cinzel {
-  font-family: 'Cinzel', 'Bricolage Grotesque', Georgia, serif;
-  letter-spacing: 0.06em;
-}
-
 /* Sticky frosted-glass header & bottom dock with 1px gold hairline */
 :root[data-theme="slate"] .nt-tabbar {
   background: var(--nav-bg);

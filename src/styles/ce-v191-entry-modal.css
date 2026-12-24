@@ -1,0 +1,218 @@
+/* CE Money Tracker v19.1 — "บันทึกรายการ" entry modal fixes
+   ---------------------------------------------------------------------------
+   1. Category picker: fixed CSS grid (3 columns on a 390px phone) instead of the
+      old inline/flex-wrap flow that let labels collide and items escape the grid.
+   2. Brand cards (7-Eleven, Grab, …): Dark Glass Tile, transparent brand mark,
+      object-fit: contain, no filter over the logo.
+   3. Long labels clamp to two lines and never widen their grid track.
+   4. Shared tile utilities (.ce-tile-grid · .ce-glass-tile · .ce-tile-label ·
+      .ce-brand-mark) so the category and brand blocks below keep only deltas.
+   --------------------------------------------------------------------------- */
+
+/* ---------- Shared tile utilities ---------- */
+
+.ce-tile-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+/* Dark Glass tile. Per-list tint arrives through --tile-bg / --tile-border /
+   --tile-on-border / --tile-ink, so one chrome serves both grids. */
+.ce-glass-tile {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, var(--tile-border, 0.1));
+  background: rgba(13, 28, 49, var(--tile-bg, 0.8));
+  color: var(--tile-ink, var(--text-2));
+  text-align: center;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.ce-glass-tile.on {
+  border-color: rgba(212, 175, 55, var(--tile-on-border, 0.52));
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--accent-2);
+}
+
+/* Two-line label clamp for a tile. */
+.ce-tile-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  min-width: 0;
+  width: 100%;
+}
+
+/* De-matted brand mark on a Dark Glass tile: no plate, border or filter. */
+.ce-brand-mark {
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+}
+
+.ce-brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+}
+
+/* ---------- 1. Category grid ---------- */
+
+.grid-cats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-cats > button {
+  --tile-bg: 0.72;
+  --tile-border: 0.08;
+  --tile-on-border: 0.52;
+  min-height: 48px;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 10px 6px 9px;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.grid-cats > button > .cat-ic,
+.grid-cats > button > img {
+  flex: 0 0 auto;
+}
+
+.grid-cats > button > .ce-tile-label {
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  line-height: 1.28;
+  font-weight: 600;
+}
+
+@media (min-width: 430px) {
+  .grid-cats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 2. Brand cards → Dark Glass Tile ---------- */
+
+.merchant-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 430px) {
+  .merchant-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.merchant-strip .m-chip {
+  --tile-bg: 0.85;
+  --tile-border: 0.12;
+  --tile-on-border: 0.55;
+  --tile-ink: var(--text);
+  min-height: 92px;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Brand name: two lines max, with breathing room above the tile's bottom edge
+   so the descender is never clipped. */
+.merchant-strip .m-chip > .ce-tile-label {
+  padding: 0 2px 2px;
+}
+
+/* 42px mark plate inside the tile; the mark itself carries .ce-brand-mark. */
+.merchant-strip .m-chip .merchant-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  padding: 2px;
+  overflow: visible;
+}
+
+/* ---------- 3. Optical category mark inside the 3D art plate ---------- */
+
+.cat-ic.cat-ic-opt {
+  background:
+    radial-gradient(circle at 50% 68%, color-mix(in srgb, var(--lux-tone, #9ab0cc) 30%, transparent) 0%, transparent 68%),
+    radial-gradient(circle at 32% 18%, rgba(255, 255, 255, 0.08), transparent 62%);
+  border: 1px solid color-mix(in srgb, var(--lux-tone, #9ab0cc) 26%, transparent);
+  border-radius: 34%;
+}
+
+.cat-ic.cat-ic-opt > img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+/* ---------- 4. Per-surface deltas for the shared tile utilities ----------
+   Every dashboard card grid below keeps only what differs from the shared
+   chrome: its column count, its padding and its inner alignment. Spacing
+   (10px rhythm), the Dark Glass fill, the hairline border, the gold selected
+   state and the two-line label clamp all come from the utilities above. */
+
+/* Wealth dashboard bento: two-up glass cards, hero cards span the row. */
+.summary-bento {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 0;
+}
+.summary-bento > .ce-glass-tile {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 14px;
+  text-align: left;
+}
+.summary-bento > .bento-span-2,
+.summary-bento > .bento-hero {
+  grid-column: 1 / -1;
+}
+
+/* Live price board: horizontal brand tiles inside the bento card. */
+.summary-tickers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+.summary-tickers > .ce-glass-tile {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  text-align: left;
+  border-radius: 14px;
+}
+.summary-tickers .ce-tile-label {
+  -webkit-line-clamp: 1;
+}
+
+/* LifeOS deck: three-up habit tiles, left aligned, gold when done. */
+.deck-habits {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+.deck-habits > .ce-glass-tile {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 10px 8px;
+  text-align: left;
+  border-radius: 13px;
+}
+.deck-habits .ce-tile-label {
+  -webkit-line-clamp: 1;
+}

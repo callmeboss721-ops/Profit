@@ -1,0 +1,36 @@
+/* CE EMPIRE v19.1 — Jaguar SPK Motion FX v2.4
+   ---------------------------------------------------------------------------
+   Motion budget: ONE continuously rotating focal point per screen.
+   `.jspk-fx-focal` is that point (Today hero). Everything here collapses
+   under `prefers-reduced-motion: reduce`.
+   --------------------------------------------------------------------------- */
+
+@keyframes jspkFocalSpinV24 {
+  from { transform: rotate(0deg) scale(0.97); }
+  50% { transform: rotate(180deg) scale(1.03); }
+  to { transform: rotate(360deg) scale(0.97); }
+}
+
+/* The single rotating focal point of a screen. */
+.jspk-fx-focal {
+  animation: jspkFocalSpinV24 26s linear infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* Gold hover lift for 24K surfaces (pointer devices only). */
+@media (hover: hover) {
+  .jv41-tile:hover {
+    transform: translateY(-1px);
+    transition: transform 220ms var(--fx-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jspk-fx-focal,
+  .jv41-tile:hover {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

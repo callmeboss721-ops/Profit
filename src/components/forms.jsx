@@ -9,7 +9,7 @@ import { parseBankNotification } from '../lib/bankParser';
 import { haptic } from '../lib/telegram';
 import { sfx } from '../lib/soundFx';
 import { WALLET_CURRENCIES, fetchPublicAddressBalance, DEFAULT_MARKET_RATES_THB } from '../lib/cryptoHub';
-import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, TxRealAvatar, useUi, Icon, PngIcon, Steps, NumericStepper } from './ui';
+import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, TxRealAvatar, useUi, PngIcon, Steps, NumericStepper } from './ui';
 import { CategoryGrid, WalletSelect, ProviderPicker, IconPicker, ColorPicker } from './pickers';
 
 const MAX_SLIP = 5 * 1024 * 1024;
@@ -799,7 +799,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
 
               {activeMerchantObj && (
                 <div
-                  className="between"
+                  className="between brand-row"
                   style={{
                     padding: '8px 11px',
                     borderRadius: 13,
@@ -808,7 +808,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                   }}
                 >
                   <div className="row" style={{ gap: 9, minWidth: 0 }}>
-                    <MerchantLogo code={activeMerchantObj.code} size={30} rounded={8} />
+                    <MerchantLogo code={activeMerchantObj.code} size={30} rounded={8} optical />
                     <div className="col" style={{ gap: 0, minWidth: 0 }}>
                       <span className="truncate" style={{ fontWeight: 600, fontSize: 14 }}>
                         {activeMerchantObj.name}
@@ -830,21 +830,21 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                 </div>
               )}
 
-              <div className="merchant-strip" role="region" aria-label="เลือกร้านค้าหรือแบรนด์ของจริง">
+              <div className="merchant-strip ce-tile-grid" role="region" aria-label="เลือกร้านค้าหรือแบรนด์ของจริง">
                 {quickMerchants.map((m) => {
                   const isOn = effectiveMerchantCode === m.code;
                   return (
                     <button
                       key={m.code}
                       type="button"
-                      className={`m-chip ${isOn ? 'on' : ''}`}
+                      className={`m-chip ce-glass-tile ${isOn ? 'on' : ''}`.trim()}
                       onClick={() => {
                         setMerchantCode(isOn ? '__NONE__' : m.code);
                         if (!isOn && !note.trim()) setNote(m.name);
                       }}
                     >
-                      <MerchantLogo code={m.code} size={24} rounded={7} />
-                      <span>{m.name}</span>
+                      <MerchantLogo code={m.code} size={42} rounded={12} optical />
+                      <span className="ce-tile-label">{m.name}</span>
                     </button>
                   );
                 })}
@@ -864,7 +864,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                     className={`ch-btn ${channel === ch.code ? 'on' : ''}`}
                     onClick={() => selectChannel(ch.code)}
                   >
-                    <Icon name={ch.icon} size={18} />
+                    <PngIcon name={ch.icon} size={18} />
                     <span>{ch.label}</span>
                   </button>
                 ))}
@@ -1103,7 +1103,7 @@ function MerchantPickerSheet({ categoryId, value, onClose, onSelect }) {
           </button>
           {list.map((m) => (
             <button key={m.code} type="button" className="item" onClick={() => onSelect(m)}>
-              <MerchantLogo code={m.code} size={38} rounded={10} />
+              <MerchantLogo code={m.code} size={38} rounded={10} optical />
               <div className="col grow" style={{ gap: 0 }}>
                 <span style={{ fontWeight: 500 }}>{m.name}</span>
                 <span className="label-xs num">{m.code}</span>
@@ -1561,11 +1561,16 @@ export function BudgetForm({ initial, onClose }) {
           {initial ? (
             <div className="pick-btn"><CategoryIcon cat={categories.find((c) => c.id === categoryId)} /><span>{categories.find((c) => c.id === categoryId)?.name}</span></div>
           ) : options.length ? (
-            <div className="grid-cats">
+            <div className="grid-cats ce-tile-grid">
               {options.map((c) => (
-                <button key={c.id} type="button" className={categoryId === c.id ? 'on' : ''} onClick={() => setCategoryId(c.id)}>
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`ce-glass-tile ${categoryId === c.id ? 'on' : ''}`.trim()}
+                  onClick={() => setCategoryId(c.id)}
+                >
                   <CategoryIcon cat={c} />
-                  <span>{c.name}</span>
+                  <span className="ce-tile-label">{c.name}</span>
                 </button>
               ))}
             </div>

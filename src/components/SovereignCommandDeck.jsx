@@ -281,23 +281,14 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
             {doneHabits} / {habits.length}
           </span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+        <div className="ce-tile-grid deck-habits">
           {habits.map((h) => (
             <button
               key={h.id}
               type="button"
+              className={`ce-glass-tile ${h.done ? 'on' : ''}`.trim()}
               onClick={() => toggleHabit(h.id)}
               disabled={closed}
-              style={{
-                background: 'rgba(255,255,255,0.04)',
-                border: `1px solid ${h.done ? '#F5B82E' : 'rgba(255,255,255,0.14)'}`,
-                borderRadius: 13,
-                padding: '10px 8px',
-                textAlign: 'left',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 3,
-              }}
             >
               <div className="between" style={{ width: '100%' }}>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}><img src={`./assets/ui/png/v9/life/habit-${h.id.replace(/_/g, '-')}.png`} alt="" width={22} height={22} style={{ objectFit: 'contain', background: 'transparent', border: 0 }} />{h.label}</span>

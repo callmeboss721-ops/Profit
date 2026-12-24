@@ -11,6 +11,9 @@ export default function CeGaugeRing({ value = 0, size = 104, thickness = 9, over
   const r = (size - thickness) / 2;
   const len = 2 * Math.PI * r;
   const c = size / 2;
+  const tip = (-90 + (360 * pct) / 100) * (Math.PI / 180);
+  const dotX = c + r * Math.cos(tip);
+  const dotY = c + r * Math.sin(tip);
 
   return (
     <div className="ce-gauge" style={{ width: size, height: size }}>
@@ -36,6 +39,15 @@ export default function CeGaugeRing({ value = 0, size = 104, thickness = 9, over
           transform={`rotate(-90 ${c} ${c})`}
           className="ce-gauge-arc"
         />
+        {pct > 0 && (
+          <circle
+            cx={dotX}
+            cy={dotY}
+            r={thickness * 0.58}
+            fill={over ? '#ffd7de' : '#fff6d8'}
+            className="ce-gauge-dot"
+          />
+        )}
       </svg>
       <div className="ce-gauge-core">{children}</div>
     </div>

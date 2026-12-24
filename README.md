@@ -42,3 +42,81 @@ docker run -d \
   --name ce-money-tracker \
   ce-money-tracker-pro
 ```
+
+---
+
+## Shared Layout Utilities — Dark Glass Tile (v19.1)
+
+ไทล์ที่ใช้ร่วมกันทั้งแอป (หมวดหมู่ในโมดัล, การ์ดแบรนด์/ร้านค้า, bento แดชบอร์ด, กระดานราคา, กิจวัตร LifeOS)
+ใช้ chrome ชุดเดียวกันจาก `src/styles/ce-v191-entry-modal.css` (หัวข้อ *Shared tile utilities*)
+แต่ละพื้นที่มีสิทธิ์กำหนดเฉพาะค่าที่ต่างกัน (จำนวนคอลัมน์, padding, การจัดเรียง) — ห้ามลอก border/พื้นหลัง/สถานะเลือกไปประกาศซ้ำ
+
+| Utility | หน้าที่ |
+| --- | --- |
+| `.ce-tile-grid` | กริดพื้นฐาน `display: grid; gap: 10px; width: 100%` |
+| `.ce-glass-tile` | ไทล์กระจก Dark Glass: มุมโค้ง 16px, เส้นขอบ hairline, พื้นหลัง `rgba(13,28,49)` |
+| `.ce-glass-tile.on` | สถานะเลือก: ขอบ + พื้นหลังโทนทอง (`--accent-2`) |
+| `.ce-tile-label` | ป้ายสูงสุด 2 บรรทัด (`-webkit-line-clamp: 2`) ไม่ดันความกว้างของคอลัมน์ |
+| `.ce-brand-mark` | โลโก้แบรนด์แบบ de-matted: ไม่มีจาน/ขอบ/filter, `object-fit: contain` |
+
+ปรับโทนไทล์ผ่านตัวแปร CSS ต่อรายการ: `--tile-bg`, `--tile-border`, `--tile-on-border`, `--tile-ink`
+(ค่าเริ่มต้นให้ใช้ได้ทันทีโดยไม่ต้องประกาศอะไรเพิ่ม)
+
+```jsx
+<div className="grid-cats ce-tile-grid">
+  {cats.map((c) => (
+    <button
+      key={c.id}
+      type="button"
+      className={`ce-glass-tile ${value === c.id ? 'on' : ''}`.trim()}
+      aria-pressed={value === c.id}
+      onClick={() => onPick(c)}
+    >
+      <CategoryIcon cat={c} />
+      <span className="ce-tile-label">{c.name}</span>
+    </button>
+  ))}
+</div>
+```
+
+พื้นที่มีเดลต้าอยู่แล้ว — แก้ที่เดิมเท่านั้น: `.grid-cats` (3 คอลัมน์, 4 คอลัมน์ที่ ≥430px),
+`.merchant-strip`, `.summary-bento`, `.summary-tickers`, `.deck-habits`
+(ไฟล์ `src/styles/ce-v191-entry-modal.css` ส่วน *Per-surface deltas*)
+
+---
+
+## ชุดไอคอน Optical FX v4.1 — วิธีเพิ่มไอคอนใหม่
+
+ไอคอนโปร่งใส 32 ตัว (`act-` · `badge-` · `cat-` · `nav-` · `wallet-`) เก็บที่
+`public/assets/ui/optical-v41/<group>/<id>.png` (512px) และ `.webp` (256px)
+ทะเบียนกลางอยู่ที่ `public/assets/ui/icons-manifest.json` (id, group, label, accent, png, webp)
+
+ขั้นตอนเพิ่มไอคอนใหม่:
+
+1. **สร้างไฟล์อาร์ต** — PNG 512px + WebP 256px พื้นหลังโปร่งใส 32-bit RGBA (ห้าม flatten ลงพื้นทึบ)
+   วางที่ `public/assets/ui/optical-v41/<group>/<id>.png|.webp`
+   โดย `<group>` มาจากคำนำหน้า id: `act` → `actions`, `badge` → `badges`, `cat` → `categories`, `nav` → `nav`, `wallet` → `wallets`
+   (แมปนี้อยู่ใน `OPTICAL_V41_GROUPS` ของ `src/lib/uiAssets.js` — id ที่ไม่ตรงคำนำหน้าจะ resolve ไม่ได้)
+2. **ลงทะเบียนใน manifest** — เพิ่มรายการใน `public/assets/ui/icons-manifest.json` (`id`, `group`, `label`, `accent`, `png`, `webp`)
+   แล้วอัปเดต `count` และ `groups`
+3. **เพิ่ม path แบบ canonical** (ถ้าต้องอ้างตรง) — `CE_CANONICAL_ASSETS` ใน `src/lib/asset-map.ts`
+4. **เรียกใช้** — `<OpticalIcon id="cat-coffee-cup" size={28} />` จาก `src/components/ui.jsx`
+   (path สร้างอัตโนมัติเป็น `assets/ui/optical-v41/<group>/<id>.webp` ผ่าน `opticalIconUrl()`)
+5. **ไอคอนหมวดหมู่** — ผูกใน `OPTICAL` ของ `src/lib/categoryArt.js` เป็น `icon → [opticalId, accentHex]`
+   เพื่อให้ `CategoryIcon` ใช้ไอคอน Optical คู่กับโทนสีของหมวด
+6. **Empty state** — ใช้ `<OpticalEmptyState iconId="badge-sovereign-crest" title={...} subtitle={...} />`
+   (`src/components/OpticalEmptyState.jsx`) แทนหน้าว่าง โดยมี halo กระจกและลาย guilloche ให้อัตโนมัติ
+
+**ไอคอนในแผงออกแบบไอคอน (LifeOS / ฟอร์มกิจวัตร)** ใช้ชุดลายเส้น ไม่ใช่ Optical:
+เพิ่มชื่อใน `ICON_MAP` ของ `src/lib/iconSet.js` (`ICON_NAMES` ถูกสร้างจากคีย์นี้)
+พร้อมวางไฟล์ `public/assets/ui/png/glyph/<name>.png` (ตั้ง alias ได้ที่ `GLYPH_ALIASES` ใน `src/lib/uiAssets.js`)
+
+กฎที่ต้องยึด:
+
+- **ห้ามแก้ไข ลบ หรือเขียนทับ** `public/assets/logos/**` และ Brand Kit marks
+  (`mark-32..512.png`, `ce-empire-lockup.png`, `ce-empire-emblem.png`)
+  โลโก้บนไทล์กระจกใช้สำเนา de-matted ผ่าน `opticalLogoUrl()` → `assets/ui/brand-optical/**`
+- ห้ามใส่ CSS `filter` ทับไอคอนหรือโลโก้ และห้ามใส่พื้นหลังทึบหลังอาร์ต
+- ใช้ cyan `#3fe0ff` เฉพาะจุดเน้นตามที่ระบุ `accent` ใน manifest
+- แอนิเมชันทั้งหมดต้องเคารพ `prefers-reduced-motion` (ดู `src/styles/jaguar-spk-motion-fx-v2.4.css`)
+- ตรวจก่อนส่ง: `npm run build` และเปิดดูไทล์/ไอคอนจริงบนมือถือ (411px) ว่าไม่มี overflow และไม่มี console error

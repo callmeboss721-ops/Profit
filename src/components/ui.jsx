@@ -2,33 +2,21 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { createPortal } from 'react-dom';
 import { logoUrl, ceBrandUrl, findProvider } from '../lib/logos';
 import { findMerchant, resolveTxMerchant } from '../lib/merchants';
-import { uiAssetUrl, pngBadgeUrl, pngMenu26Url, pngGlyphUrl, pngSpaceUrl, UI_ASSETS } from '../lib/uiAssets';
+import {
+  pngBadgeUrl,
+  pngGlyphUrl,
+  pngSpaceUrl,
+  opticalIconUrl,
+  opticalLogoUrl,
+} from '../lib/uiAssets';
 import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
 import { ICON_MAP } from '../lib/iconSet';
 import { useStore } from '../lib/store';
+import { resolveCeAsset } from '../lib/asset-map';
+import { categoryArt } from '../lib/categoryArt';
 
-export const ICON_SIZE = 20;
-export const STROKE = 1.75;
-
-const KEEP_TONE_GLYPHS = new Set([
-  'sun',
-  'moon',
-  'flame-orange',
-  'check',
-  'check-circle',
-  'alert',
-  'alert-danger',
-  'trash',
-  'play',
-  'file-spreadsheet',
-  'send',
-  'bell-ring-ok',
-  'nav-pie-on',
-  'nav-list-on',
-  'nav-life-ic-on',
-  'nav-wallet-on',
-  'nav-settings-on',
-]);
+const ICON_SIZE = 20;
+const STROKE = 1.75;
 
 /** Precision PNG Glyph (`public/assets/ui/png/glyph/*.png`) with automatic Daylight/Slate contrast. */
 export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '' }) {
@@ -36,7 +24,6 @@ export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '
   useEffect(() => setFailed(false), [name]);
   const key = name || 'ellipsis';
   const src = pngGlyphUrl(key);
-  const keepTone = KEEP_TONE_GLYPHS.has(key) ? 'keep-tone' : '';
   if (src && !failed) {
     return (
       <img
@@ -47,7 +34,7 @@ export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '
         aria-hidden={alt ? undefined : 'true'}
         draggable={false}
         onError={() => setFailed(true)}
-        className={`png-ic ${keepTone} ${className}`.replace(/\s+/g, ' ').trim()}
+        className={`png-ic ${className}`.replace(/\s+/g, ' ').trim()}
         style={{ width: size, height: size, ...style }}
       />
     );
@@ -55,9 +42,6 @@ export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '
   const FallbackCmp = ICON_MAP[name] || ICON_MAP.ellipsis;
   return <FallbackCmp size={size} strokeWidth={STROKE} aria-hidden="true" className={className} style={style} />;
 }
-
-import { resolveCeAsset } from '../lib/asset-map';
-import { categoryArt } from '../lib/categoryArt';
 
 /** 2026 Glass-Jewel & Duotone Menu PNG (`resolveCeAsset`). */
 export function Menu26Icon({ name, size = 42, className = '', style, alt = '' }) {
@@ -72,6 +56,28 @@ export function Menu26Icon({ name, size = 42, className = '', style, alt = '' })
       aria-hidden={alt ? undefined : 'true'}
       draggable={false}
       className={`menu26-ic ${className}`.trim()}
+      style={{ width: size, height: size, ...style }}
+    />
+  );
+}
+
+/**
+ * Optical Icon Set v4.1 — one of the 32 transparent marks registered in
+ * `public/assets/ui/icons-manifest.json` (`actions` · `badges` · `categories` ·
+ * `nav` · `wallets`). Sits inside `.jv41-tile` for the Dark Glass tile look.
+ */
+export function OpticalIcon({ id, size = 28, className = '', style, alt = '' }) {
+  const src = opticalIconUrl(id);
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={size}
+      height={size}
+      aria-hidden={alt ? undefined : 'true'}
+      draggable={false}
+      className={`jv41-ic ${className}`.trim()}
       style={{ width: size, height: size, ...style }}
     />
   );
@@ -93,11 +99,6 @@ export function PngBadge({ name, size = 40, className = '', style, alt = '' }) {
       style={{ width: size, height: size, ...style }}
     />
   );
-}
-
-/** Category / Habit / Picker Icon — renders PNG glyph by kebab-case name. */
-export function Icon({ name, size = ICON_SIZE, className = '', style }) {
-  return <PngIcon name={name} size={size} className={className} style={style} />;
 }
 
 export function BrandMark({ size = 40, rounded = 12 }) {
@@ -141,10 +142,6 @@ export function BrandMark({ size = 40, rounded = 12 }) {
       }}
     />
   );
-}
-
-export function HeroCaustics() {
-  return null;
 }
 
 /** CE EMPIRE 3D Nocturne Isometric Diorama (`public/assets/ui/png/space/*.png`). */
@@ -192,20 +189,8 @@ export function EmptyVisual({ kind = 'ledger', title, subtitle, compact = false,
       </div>
     );
   }
-  const spaceName =
-    kind === 'budget'
-      ? 'space-milestone-compass'
-      : kind === 'shield'
-        ? 'space-vault-monolith'
-        : kind === 'life'
-          ? 'space-command-desk'
-          : 'space-treasury-citadel';
-  const glyphName =
-    kind === 'budget'
-      ? 'target'
-      : kind === 'shield'
-        ? 'shield-check'
-        : 'receipt';
+  const spaceName = kind === 'shield' ? 'space-vault-monolith' : 'space-treasury-citadel';
+  const glyphName = kind === 'shield' ? 'shield-check' : 'receipt';
   const spaceSrc = pngSpaceUrl(spaceName);
   return (
     <div className={`empty-3d ${compact ? 'compact' : ''}`}>
@@ -231,8 +216,6 @@ export function EmptyVisual({ kind = 'ledger', title, subtitle, compact = false,
     </div>
   );
 }
-
-export const EmptyState3D = EmptyVisual;
 
 const PROVIDER_ACCENTS = {
   KBANK: '#00A950',
@@ -322,21 +305,6 @@ export function ExecutiveWalletCard({ wallet, balance, balanceThb, hide, onClick
   );
 }
 
-export function TitaniumCrest({ size = 24 }) {
-  const src = uiAssetUrl(UI_ASSETS.titaniumBadge);
-  if (!src) return null;
-  return (
-    <img
-      src={src}
-      alt=""
-      width={size}
-      height={size}
-      aria-hidden="true"
-      style={{ width: size, height: size, objectFit: 'contain', flexShrink: 0 }}
-    />
-  );
-}
-
 const GROUP_GLYPH = { bank: 'landmark', ewallet: 'smartphone', crypto: 'coins', cash: 'wallet' };
 const PAD_MARK_BG = {
   BITKUB: '#ffffff',
@@ -347,7 +315,7 @@ const PAD_MARK_BG = {
   LINEPAY: '#ffffff',
 };
 
-export function WalletLogo({ code, mini = false, size }) {
+export function WalletLogo({ code, mini = false, size, className = '' }) {
   const p = findProvider(code);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [code]);
@@ -359,7 +327,7 @@ export function WalletLogo({ code, mini = false, size }) {
   if (url && !failed) {
     inner = (
       <div
-        className={`logo-box ${padBg ? 'pad-mark' : ''}`}
+        className={`logo-box ${padBg ? 'pad-mark' : ''} ${className}`.replace(/\s+/g, ' ').trim()}
         style={dimStyle || padBg ? { ...dimStyle, ...(padBg ? { background: padBg } : null) } : undefined}
       >
         <img src={url} alt={p.en} loading="lazy" onError={() => setFailed(true)} />
@@ -369,7 +337,7 @@ export function WalletLogo({ code, mini = false, size }) {
     const icName = p?.icon || GROUP_GLYPH[p?.group] || 'wallet';
     const icSz = mini ? 12 : size ? Math.round(size * 0.58) : 22;
     inner = (
-      <div className="logo-fallback" aria-label={p?.th || code} style={dimStyle}>
+      <div className={`logo-fallback ${className}`.trim()} aria-label={p?.th || code} style={dimStyle}>
         <PngIcon name={icName} size={icSz} />
       </div>
     );
@@ -383,16 +351,26 @@ export function WalletLogo({ code, mini = false, size }) {
   return mini ? <span className="mini-logo">{inner}</span> : inner;
 }
 
-/** 100% Genuine Official Merchant / Brand Logo (`public/assets/logos/merchants/*` or provider). */
-export function MerchantLogo({ code, size = 42, rounded = 12 }) {
+/**
+ * 100% Genuine Official Merchant / Brand Logo (`public/assets/logos/merchants/*` or provider).
+ * `optical` swaps in the de-matted transparent copy from `public/assets/ui/brand-optical/`
+ * so the mark can sit on a Dark Glass Tile without a solid white plate (the original
+ * logo files are never modified; if no de-matted copy exists we fall back to them).
+ */
+export function MerchantLogo({ code, size = 42, rounded = 12, optical = false }) {
   const m = findMerchant(code);
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [code]);
+  const [markFailed, setMarkFailed] = useState(false);
+  useEffect(() => {
+    setFailed(false);
+    setMarkFailed(false);
+  }, [code]);
   if (!m?.url || failed) return null;
-  const padBg = PAD_MARK_BG[m.code];
+  const padBg = optical ? null : PAD_MARK_BG[m.code];
+  const src = optical && !markFailed ? opticalLogoUrl(m.file) || m.url : m.url;
   return (
     <span
-      className={`merchant-box ${padBg ? 'pad-mark' : ''}`}
+      className={`merchant-box ${padBg ? 'pad-mark' : ''} ${optical ? 'ce-brand-mark' : ''}`.replace(/\s+/g, ' ').trim()}
       style={{
         width: size,
         height: size,
@@ -400,40 +378,55 @@ export function MerchantLogo({ code, size = 42, rounded = 12 }) {
         ...(padBg ? { background: padBg } : null),
       }}
     >
-      <img src={m.url} alt={m.name} loading="lazy" onError={() => setFailed(true)} />
+      <img
+        src={src}
+        alt={m.name}
+        loading="lazy"
+        onError={() => {
+          if (optical && !markFailed) setMarkFailed(true);
+          else setFailed(true);
+        }}
+      />
     </span>
   );
 }
 
-export function CategoryIcon({ cat, transfer, walletCode, size = 40 }) {
+export function CategoryIcon({ cat, transfer, size = 40 }) {
   const art = transfer ? null : categoryArt(cat);
+  const isOptical = art?.kind === 'optical';
+  const isArt = art?.kind === 'art';
   const style = {
     width: size,
     height: size,
-    background: transfer || art ? undefined : cat?.color || '#7A8497',
+    background: transfer || isArt || isOptical ? undefined : cat?.color || '#7A8497',
     '--lux-tone': art?.tone,
   };
   const icSz = Math.round(size * 0.56);
   return (
-    <span className={`cat-ic ${transfer ? 'repeat' : ''} ${art ? 'cat-ic-art' : ''}`} style={style}>
+    <span
+      className={`cat-ic ${transfer ? 'repeat' : ''} ${isArt || isOptical ? 'cat-ic-art' : ''} ${isOptical ? 'cat-ic-opt' : ''}`}
+      style={style}
+    >
       {transfer ? (
         <PngIcon name="repeat" size={icSz} />
-      ) : art ? (
-        <img className="cat-ic-3d" src={art.src} alt="" draggable={false} loading="lazy" decoding="async" />
+      ) : isArt || isOptical ? (
+        <img
+          className={isOptical ? 'cat-ic-opt-img' : 'cat-ic-3d'}
+          src={art.src}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <PngIcon name={cat?.icon || 'ellipsis'} size={icSz} />
       )}
-      {walletCode && <WalletLogo code={walletCode} mini />}
     </span>
   );
 }
 
 // Persistent session cache for real transaction photos/slips so scrolling never flickers
 const slipThumbCache = new Map();
-
-export function invalidateSlipThumb(slipId) {
-  if (slipId) slipThumbCache.delete(slipId);
-}
 
 /**
  * Real Transaction Visual (`TxRealAvatar`) — STRICT "ภาพของจริงของรายการนั้น ห้ามใช้ภาพมั่ว"
@@ -571,7 +564,7 @@ export function TxRealAvatar({ tx, size = 44, interactivePhoto = false }) {
 
 let sheetSeq = 60;
 
-export function Sheet({ title, onClose, children, full = false, left, right }) {
+export function Sheet({ title, onClose, children, full = false, right }) {
   const [zBase] = useState(() => {
     sheetSeq += 2;
     return sheetSeq;
@@ -601,11 +594,9 @@ export function Sheet({ title, onClose, children, full = false, left, right }) {
       <section className={`sheet ${full ? 'full' : ''}`} style={{ zIndex: zBase + 1 }} role="dialog" aria-modal="true" aria-label={title}>
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
-          {left || (
-            <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
-              <PngIcon name={full ? 'chevron-left' : 'x'} size={22} />
-            </button>
-          )}
+          <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
+            <PngIcon name={full ? 'chevron-left' : 'x'} size={22} />
+          </button>
           <h2 className="h1">{title}</h2>
           {right || <span style={{ width: 44 }} />}
         </header>

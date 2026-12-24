@@ -33,11 +33,6 @@ export function pngBadgeUrl(name) {
   return uiAssetUrl(`png/badge/${name}.png`);
 }
 
-export function pngMenu26Url(name) {
-  if (!name) return null;
-  return uiAssetUrl(`png/menu26/${name}.png`);
-}
-
 export function pngGlyphUrl(name) {
   if (!name) return null;
   const clean = GLYPH_ALIASES[name] || name;
@@ -49,11 +44,29 @@ export function pngSpaceUrl(name) {
   return uiAssetUrl(`png/space/${name}.png`);
 }
 
-export const UI_ASSETS = {
-  emvChip: 'svg/emv-chip.svg',
-  contactless: 'svg/contactless-nfc.svg',
-  guilloche: 'svg/guilloche-pattern.svg',
-  noiseFilm: 'svg/noise-film.svg',
-  specularArc: 'svg/specular-arc.svg',
-  titaniumBadge: 'svg/titanium-badge.svg',
+/** Optical Icon Set v4.1 group folders, keyed by the icon id prefix. */
+const OPTICAL_V41_GROUPS = {
+  act: 'actions',
+  badge: 'badges',
+  cat: 'categories',
+  nav: 'nav',
+  wallet: 'wallets',
 };
+
+/** `opticalIconUrl('cat-coffee-cup')` → assets/ui/optical-v41/categories/cat-coffee-cup.webp */
+export function opticalIconUrl(id, format = 'webp') {
+  if (!id) return null;
+  const group = OPTICAL_V41_GROUPS[String(id).split('-')[0]];
+  if (!group) return null;
+  return uiAssetUrl(`optical-v41/${group}/${id}.${format}`);
+}
+
+/**
+ * De-matted (transparent) copy of an official brand mark, used on Dark Glass tiles.
+ * `opticalLogoUrl('merchants/seven.png')` → assets/ui/brand-optical/merchants/seven.webp
+ * The source logos in `public/assets/logos/**` are never modified.
+ */
+export function opticalLogoUrl(relPath) {
+  if (!relPath) return null;
+  return uiAssetUrl(`brand-optical/${String(relPath).replace(/\.png$/i, '.webp')}`);
+}

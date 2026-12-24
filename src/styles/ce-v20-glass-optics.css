@@ -1,0 +1,162 @@
+/* CE Money Tracker — v20 Glass & Optics pass
+   ---------------------------------------------------------------------------
+   Presentation-only layer that pulls the reference boards into the tracker:
+     * deep obsidian canvas with a blueprint grid, faint crosshairs and
+       topographic contour glows at the edges (image: abstract grid backdrop)
+     * frosted "glass" panels — translucent fill, 1px light hairline,
+       top-edge sheen and a soft inner light instead of a flat navy block
+     * neon accent discipline: emerald for income, coral for expense,
+       cyan→gold for the budget ring, gold for the primary CTA
+     * the dock becomes a true floating glass capsule with a lit rim
+   Nothing here changes layout, copy, behaviour or any brand/logo asset, and
+   every rule is scoped to the dark "slate" theme — the daylight theme keeps
+   its original look untouched.
+   --------------------------------------------------------------------------- */
+
+/* ---------- 1. Canvas: grid, crosshairs, contour glows ---------- */
+
+:root[data-theme="slate"] body {
+  background:
+    radial-gradient(120% 92% at 50% -10%, #0b1d33 0%, #061020 46%, #030811 100%) fixed;
+}
+
+/* Decorative layer only — fixed, behind every screen, never interactive. */
+:root[data-theme="slate"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    /* topographic contour rings — emerald top-left, cyan top-right, amber bottom-left */
+    repeating-radial-gradient(circle at 2% -8%, rgba(140, 255, 198, 0.5) 0 1px, transparent 1px 34px),
+    repeating-radial-gradient(circle at 102% 0%, rgba(63, 224, 255, 0.42) 0 1px, transparent 1px 38px),
+    repeating-radial-gradient(circle at -4% 104%, rgba(240, 215, 123, 0.38) 0 1px, transparent 1px 36px),
+    /* blueprint grid */
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    /* crosshair marks at grid intersections */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Cpath d='M26 22.5v7M22.5 26h7' fill='none' stroke='%23ffffff' stroke-opacity='0.10' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: auto, auto, auto, 52px 52px, 52px 52px, 52px 52px;
+  /* Fade the busy edges-in art away from the centre where the copy lives. */
+  -webkit-mask-image: radial-gradient(92% 76% at 50% 44%, transparent 10%, rgba(0, 0, 0, 0.4) 46%, #000 94%);
+  mask-image: radial-gradient(92% 76% at 50% 44%, transparent 10%, rgba(0, 0, 0, 0.4) 46%, #000 94%);
+  opacity: 0.85;
+}
+
+/* ---------- 2. Glass surfaces ---------- */
+
+:root[data-theme="slate"] {
+  --glass-card:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 36%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(165deg, rgba(30, 52, 84, 0.58) 0%, rgba(8, 18, 34, 0.44) 100%);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="slate"] .c-card,
+:root[data-theme="slate"] .c-group,
+:root[data-theme="slate"] .inset-group,
+:root[data-theme="slate"] .c-soft,
+:root[data-theme="slate"] .ce-hero {
+  background: var(--glass-card);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-inset), 0 18px 40px -20px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(22px) saturate(1.4);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+}
+
+/* Focal card keeps its gold rim so it still reads as the screen's anchor. */
+:root[data-theme="slate"] .ce-hero {
+  border-color: rgba(240, 215, 123, 0.24);
+  box-shadow:
+    var(--glass-inset),
+    0 22px 46px -22px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(240, 215, 123, 0.06);
+}
+
+/* Hairline separators inside glass groups stay light, not navy. */
+:root[data-theme="slate"] .c-row + .c-row,
+:root[data-theme="slate"] .item + .item,
+:root[data-theme="slate"] .inset-row + .inset-row,
+:root[data-theme="slate"] .ce-hero-foot {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- 3. Controls ---------- */
+
+:root[data-theme="slate"] .c-icon-btn,
+:root[data-theme="slate"] .icon-btn {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+:root[data-theme="slate"] .c-btn-soft {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* 24K CTA: keep the gold, add a lit top edge so it reads as a raised key. */
+:root[data-theme="slate"] .c-btn-primary {
+  background: linear-gradient(180deg, #f7e6a4 0%, #e6c458 46%, #c9a130 100%);
+  color: #0a1223;
+  box-shadow:
+    0 16px 30px -16px rgba(212, 175, 55, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Category / optical tiles get the same hairline + inner light. */
+:root[data-theme="slate"] .cat-ic {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -10px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- 4. Budget ring optics ---------- */
+
+:root[data-theme="slate"] .ce-gauge::before {
+  content: '';
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(63, 224, 255, 0.2) 0%, rgba(212, 175, 55, 0.1) 46%, transparent 72%);
+  pointer-events: none;
+}
+
+.ce-gauge-dot {
+  filter: drop-shadow(0 0 7px rgba(255, 246, 216, 0.95));
+}
+
+/* ---------- 5. Neon figure accents ---------- */
+
+:root[data-theme="slate"] .income {
+  text-shadow: 0 0 16px rgba(140, 255, 198, 0.28);
+}
+
+:root[data-theme="slate"] .expense {
+  text-shadow: 0 0 18px rgba(255, 154, 173, 0.22);
+}
+
+/* ---------- 6. Dock: floating glass capsule ---------- */
+
+:root[data-theme="slate"] .nav.nt-tabbar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 42%),
+    rgba(6, 14, 26, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 22px 44px -22px rgba(0, 0, 0, 0.92),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(26px) saturate(1.5);
+  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="slate"] body::before {
+    opacity: 0.6;
+  }
+}

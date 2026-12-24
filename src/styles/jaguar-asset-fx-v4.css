@@ -1,0 +1,124 @@
+/* CE EMPIRE v19.1 — Jaguar Asset FX v4.1 (24K Bento tokens + Optical FX layers)
+   ---------------------------------------------------------------------------
+   HARD RULES baked into this layer (do not break):
+   1. NEVER add `isolation: isolate` to a container that holds `mix-blend-mode: screen`
+      layers — isolation creates a stacking context that flattens the optical bloom.
+   2. Cyan is #3fe0ff ONLY. #00d4ff is forbidden anywhere in the app.
+   3. A 24K gold (#d4af37) surface always carries dark ink (#061020) for text + icons.
+   4. Continuous motion belongs to `.jspk-fx-focal` (see jaguar-spk-motion-fx-v2.4.css)
+      and at most ONE focal point per screen.
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* canvas → card → raised card → dock */
+  --b0: #061020;
+  --b1: #0a1223;
+  --b3: #0d1c31;
+  --b-dock: #05070b;
+
+  /* 8pt Bento rhythm */
+  --bento-gap: 16px;
+  --bento-pad: 16px;
+  --r-card-24k: 22px;
+  --r-btn-24k: 16px;
+  --tap-24k: 48px;
+
+  /* Optical palette */
+  --fx-gold: #d4af37;
+  --fx-gold-2: #f0d77b;
+  --fx-cyan: #3fe0ff;
+  --fx-ink: #061020;
+  --fx-glass: rgba(13, 28, 49, 0.85);
+  --fx-hairline: rgba(255, 255, 255, 0.12);
+  --fx-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Gold surface: dark ink is mandatory, never white.
+   `button.btn-gold` outranks the legacy `.btn-gold` rule that index.css declares
+   after this import, so the 24K ink wins no matter the load order. */
+button.btn-gold {
+  background: linear-gradient(180deg, var(--fx-gold-2) 0%, var(--fx-gold) 62%, #b8932b 100%);
+  color: var(--fx-ink);
+  border: 1px solid rgba(6, 16, 32, 0.22);
+  font-weight: 700;
+  text-shadow: none;
+}
+button.btn-gold:disabled,
+button.btn-gold[disabled] {
+  opacity: 0.55;
+  color: var(--fx-ink);
+}
+button.btn-gold img,
+button.btn-gold svg {
+  filter: none;
+}
+
+/* ---------- Optical icon tiles (32-icon set v4.1) ---------- */
+
+.jv41-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--tap-24k);
+  min-height: var(--tap-24k);
+  border-radius: var(--r-btn-24k);
+  background: var(--fx-glass);
+  border: 1px solid var(--fx-hairline);
+  overflow: hidden;
+}
+.jv41-tile > img,
+.jv41-ic {
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+  filter: none; /* never filter an icon or brand mark */
+  pointer-events: none;
+}
+.jv41-tile.on {
+  border-color: rgba(212, 175, 55, 0.5);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.18), 0 10px 22px -14px rgba(212, 175, 55, 0.6);
+}
+
+/* ---------- Optical FX v4.1 stage (public/assets/fx/*.webp) ----------
+   The stage must stay a plain positioned box: no isolation, no opacity on the
+   parent, or the `screen` bloom below is flattened. */
+
+.jv41-fx-stage {
+  position: relative;
+}
+.jv41-fx {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 0;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  will-change: opacity, transform;
+}
+.jv41-fx-stage > .jv41-fx-content {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+/* One class per light so a screen picks the effect by intent, not by file path.
+   Works on an <img> (src) or on an empty positioned <div> (background).
+   Only the burst is bound to a screen today (Today hero). */
+.jv41-fx--gold-crown-foil-burst { background: url('/assets/fx/fx-gold-crown-foil-burst.webp') center / contain no-repeat; }
+
+/* Containment: flex/grid children must never blow out scrollWidth. */
+.jv41-fx-stage,
+.jv41-tile,
+.jv41-fx-content {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv41-fx {
+    transition: none;
+  }
+}

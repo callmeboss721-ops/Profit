@@ -4,7 +4,7 @@ import { inMonth, monthTotals, txTHB, walletBalance, walletBalanceTHB, scopeBala
 import { fmtTHB, fmtCurrency, HIDDEN, maskLast4, monthLabel, monthKey, round2, daysInMonth, TH_MONTHS_SHORT } from '../lib/format';
 import { GROUPS } from '../lib/logos';
 import { CHANNELS, inferChannelFromWallet } from '../lib/channels';
-import { CategoryIcon, WalletLogo, ExecutiveWalletCard, EmptyVisual, useUi, Icon, PngIcon, Menu26Icon } from '../components/ui';
+import { CategoryIcon, WalletLogo, ExecutiveWalletCard, EmptyVisual, useUi, PngIcon, Menu26Icon } from '../components/ui';
 import { WalletForm } from '../components/forms';
 import InteractiveDonut from '../components/InteractiveDonut';
 import Budgets from './Budgets';
@@ -265,9 +265,9 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
 
       {view === 'wallets' ? (
         <div className="stack" style={{ gap: 16 }}>
-          <div className="nt-bento">
+          <div className="nt-bento ce-tile-grid summary-bento">
             <section
-              className={`bento-tile bento-hero hero-focal ${isThemedHero ? `hero-themed hero-${activeHeroStyle}` : ''}`}
+              className={`bento-tile ce-glass-tile bento-hero hero-focal ${isThemedHero ? `hero-themed hero-${activeHeroStyle}` : ''}`}
               style={{ gap: 12 }}
             >
               <div className="col" style={{ gap: 6 }}>
@@ -306,7 +306,7 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
             </section>
 
             {/* Live Crypto & FX Price Board */}
-            <section className="bento-tile bento-span-2" style={{ gap: 10 }}>
+            <section className="bento-tile ce-glass-tile bento-span-2" style={{ gap: 10 }}>
               <div className="between">
                 <div className="col" style={{ gap: 1 }}>
                   <span style={{ fontWeight: 600, fontSize: 14 }}>กระดานราคาเหรียญ & เรทสด (THB)</span>
@@ -324,22 +324,12 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
                   {syncingPrices ? 'กำลังดึง...' : 'อัปเดตราคาสด'}
                 </button>
               </div>
-              <div className="bento-menu-grid">
+              <div className="bento-menu-grid ce-tile-grid summary-tickers">
                 {TICKER_COINS.map((c) => (
-                  <div
-                    key={c.sym}
-                    className="row"
-                    style={{
-                      gap: 9,
-                      padding: '9px 11px',
-                      borderRadius: 14,
-                      background: 'var(--bg-2)',
-                      border: '1px solid var(--line)',
-                    }}
-                  >
-                    <WalletLogo code={c.provider} size={28} />
+                  <div key={c.sym} className="ce-glass-tile summary-ticker">
+                    <WalletLogo code={c.provider} size={28} className="ce-brand-mark" />
                     <div className="col" style={{ gap: 0, minWidth: 0 }}>
-                      <span className="en" style={{ fontWeight: 700, fontSize: 12.5 }}>{c.sym}</span>
+                      <span className="en ce-tile-label" style={{ fontWeight: 700, fontSize: 12.5 }}>{c.sym}</span>
                       <span className="num label-xs" style={{ fontWeight: 600, color: 'var(--text)' }}>
                         {fmtTHB(fxMap[c.sym] || 0)}
                       </span>
@@ -542,7 +532,7 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
               <div className="list">
                 {channelRows.map((ch) => (
                   <div key={ch.code} className="item" style={{ cursor: 'default' }}>
-                    <span className="icon-btn" style={{ color: 'var(--gold)' }}><Icon name={ch.icon} size={18} /></span>
+                    <span className="icon-btn" style={{ color: 'var(--gold)' }}><PngIcon name={ch.icon} size={18} /></span>
                     <span className="grow">{ch.label}</span>
                     <div className="col" style={{ alignItems: 'flex-end', gap: 0 }}>
                       {ch.income > 0 && <span className="num-md income">{hide ? '••••' : `+ ${fmtTHB(ch.income)}`}</span>}

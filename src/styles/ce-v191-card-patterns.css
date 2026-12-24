@@ -1,0 +1,56 @@
+/* CE Money Tracker v19.1 — card surface patterns
+   ---------------------------------------------------------------------------
+   An empty ledger leaves large flat panels behind the figures. Each primary
+   surface now carries one faint engraved motif (public/assets/ui/svg/*) so the
+   background reads as material instead of blank space:
+     * .ce-hero            → gold circuit traces, bottom-right
+     * .c-soft.c-empty     → banknote guilloche, top-right
+     * .ce-optical-empty   → guilloche mirrored to the bottom-left
+   Layers are decorative only (pointer-events: none) and stay far below the ink
+   contrast of the copy; they never sit in front of the numbers or buttons.
+   --------------------------------------------------------------------------- */
+
+.ce-hero {
+  position: relative;
+}
+
+/* Above the Optical FX bloom (z-index 0), below .jv41-fx-content (z-index 2). */
+.ce-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: url('/assets/ui/svg/card-circuit-gold-traces.svg') right -26px bottom -20px / 320px auto no-repeat;
+  opacity: 0.3;
+}
+
+.c-soft.c-empty,
+.ce-optical-empty {
+  position: relative;
+}
+
+.c-soft.c-empty::after,
+.ce-optical-empty::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: url('/assets/ui/svg/guilloche-pattern.svg') right -70px top -46px / 320px auto no-repeat;
+  opacity: 0.9;
+}
+
+/* Same corner, mirrored, so the list card does not repeat the dashboard motif. */
+.ce-optical-empty::after {
+  transform: scaleX(-1);
+}
+
+/* Keep the copy above its pattern layer. */
+.c-soft.c-empty > *,
+.ce-optical-empty > * {
+  position: relative;
+  z-index: 1;
+}

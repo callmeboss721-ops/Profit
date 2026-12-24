@@ -5,7 +5,7 @@ import { ICON_NAMES } from '../lib/iconSet';
 import { useStore } from '../lib/store';
 import { walletBalance } from '../lib/calc';
 import { fmtCurrency, maskLast4, HIDDEN } from '../lib/format';
-import { Sheet, WalletLogo, CategoryIcon, Icon, PngIcon } from './ui';
+import { Sheet, WalletLogo, CategoryIcon, PngIcon } from './ui';
 
 /** Choose a provider (bank / e-wallet / crypto / cash) from logos.json. */
 export function ProviderPicker({ value, onPick, onClose }) {
@@ -75,16 +75,39 @@ export function WalletSelect({ value, excludeId, title = 'เลือกวอ�
   );
 }
 
-/** Grid of categories (circle icon + name). */
+/**
+ * Fixed 3-column grid of categories (icon + 2-line label).
+ * Deduplicates by id AND by name so an older seeded duplicate (e.g. a second
+ * "พนัน" row) can never spill out of the grid.
+ */
 export function CategoryGrid({ type, value, onPick }) {
   const { categories } = useStore();
-  const list = categories.filter((c) => c.type === type && !c.deletedAt);
+  const list = useMemo(() => {
+    const seenIds = new Set();
+    const seenNames = new Set();
+    const out = [];
+    for (const c of categories) {
+      if (c.deletedAt || c.type !== type) continue;
+      const nameKey = String(c.name || '').trim().toLowerCase();
+      if (seenIds.has(c.id) || (nameKey && seenNames.has(nameKey))) continue;
+      seenIds.add(c.id);
+      if (nameKey) seenNames.add(nameKey);
+      out.push(c);
+    }
+    return out;
+  }, [categories, type]);
   return (
-    <div className="grid-cats">
+    <div className="grid-cats ce-tile-grid">
       {list.map((c) => (
-        <button key={c.id} type="button" className={value === c.id ? 'on' : ''} onClick={() => onPick(c)} aria-pressed={value === c.id}>
+        <button
+          key={c.id}
+          type="button"
+          className={`ce-glass-tile ${value === c.id ? 'on' : ''}`.trim()}
+          onClick={() => onPick(c)}
+          aria-pressed={value === c.id}
+        >
           <CategoryIcon cat={c} />
-          <span>{c.name}</span>
+          <span className="gc-name ce-tile-label">{c.name}</span>
         </button>
       ))}
     </div>
@@ -103,7 +126,7 @@ export function IconPicker({ value, onPick }) {
       <div className="icon-grid">
         {shown.map((n) => (
           <button key={n} type="button" className={value === n ? 'on' : ''} onClick={() => onPick(n)} aria-label={n} title={n}>
-            <Icon name={n} />
+            <PngIcon name={n} />
           </button>
         ))}
       </div>
