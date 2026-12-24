@@ -14,6 +14,11 @@ import Vault from './screens/Vault';
 import Reports from './screens/Reports';
 import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
+import { APP_ROUTES, appHref, useAppRoute } from './lib/appRoutes';
+import { navigate } from './lib/router';
+import RouteWorkspace from './components/orbit/RouteWorkspace';
+import OrbIcon from './components/orbit/OrbIcon';
+import RoutedPage from './screens/orbit/RoutedPage';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
 const BatchSlipSheet = lazy(() => import('./components/BatchSlipSheet'));
@@ -48,6 +53,7 @@ const OVERLAY_PAGES = new Set(['wallets', 'categories', 'recurring', 'reports', 
 
 export default function App() {
   const { ready, authError, hasPin, pinUnlocked, reload, activeLifeTasks, notifications } = useStore();
+  const activeRoute = useAppRoute();
   const [tab, setTab] = useState('today');
   const [visitedTabs, setVisitedTabs] = useState(() => new Set(['today']));
   const scrollPosRef = useRef({ today: 0 });
@@ -180,7 +186,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app${activeRoute ? ' app--routed' : ''}`}>
       {visitedTabs.has('today') && (
         <div className={tab === 'today' ? '' : 'tab-pane-hidden'}>
           <Today
@@ -304,6 +310,12 @@ export default function App() {
       {budgetOpen && <BudgetSheet onClose={() => setBudgetOpen(false)} />}
       {rulesOpen && <AutoRulesSheet onClose={() => setRulesOpen(false)} />}
       {walletForm && <WalletForm onClose={() => setWalletForm(false)} />}
+
+      {activeRoute && (
+        <RouteWorkspace route={activeRoute} onQuickAdd={openQuickAdd}>
+          <RoutedPage route={activeRoute} {...common} />
+        </RouteWorkspace>
+      )}
     </div>
   );
 }
@@ -402,6 +414,32 @@ function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfi
           <button type="button" className="c-btn c-btn-soft" onClick={() => openQuickAdd('income')}>
             + รายรับ
           </button>
+        </div>
+
+        <div className="inset-section">
+          <div className="inset-header">
+            <span className="label-xs">ศูนย์จัดการการเงิน</span>
+          </div>
+          <div className="inset-group">
+            {APP_ROUTES.map((r) => (
+              <a
+                key={r.slug}
+                className="inset-row"
+                href={appHref(r.slug)}
+                style={{ textDecoration: 'none', color: 'inherit' }}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onClose();
+                  navigate(appHref(r.slug));
+                }}
+              >
+                <OrbIcon icon={r.icon} tone={r.tone} size={34} />
+                <span className="grow" style={{ fontWeight: 500 }}>{r.label}</span>
+                <PngIcon name="chevron-right" size={15} />
+              </a>
+            ))}
+          </div>
         </div>
 
         <div className="inset-group">

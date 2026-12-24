@@ -17,6 +17,8 @@ const DEFAULT_SETTINGS = {
   yearFormat: 'BE',
   theme: "slate",
   ownerAliases: '',
+  baseCurrency: 'THB',
+  assetsPortfolio: [],
   monthlySpendTarget: 0,
   profile: null,
   soundPrefs: { enabled: true, pack: 'crystal', volume: 0.65, haptics: true },

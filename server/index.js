@@ -1857,9 +1857,30 @@ async function handleApi(req, res, url) {
         .filter((r) => r.keyword && r.categoryId);
     }
 
+    let sanitizedAssetsPortfolio;
+    if (Array.isArray(body.assetsPortfolio)) {
+      sanitizedAssetsPortfolio = body.assetsPortfolio
+        .slice(0, 60)
+        .map((a) => ({
+          id: String(a?.id || uid()).slice(0, 48),
+          kind: ['stock', 'crypto', 'fund', 'gold', 'other'].includes(a?.kind) ? a.kind : 'other',
+          symbol: String(a?.symbol || '').trim().toUpperCase().slice(0, 12),
+          name: String(a?.name || '').trim().slice(0, 60),
+          quantity: Math.max(0, Number(a?.quantity) || 0),
+          avgPrice: Math.max(0, Number(a?.avgPrice) || 0),
+          currentPrice: Math.max(0, Number(a?.currentPrice) || 0),
+          currency: ['THB', 'USD', 'USDT'].includes(a?.currency) ? a.currency : 'THB',
+          updatedAt: new Date().toISOString(),
+        }))
+        .filter((a) => a.symbol || a.name);
+    }
+    const sanitizedBaseCurrency = ['THB', 'USD', 'USDT'].includes(body.baseCurrency) ? body.baseCurrency : undefined;
+
     const next = {
       ...cur,
       ...(typeof body.hideBalance === 'boolean' ? { hideBalance: body.hideBalance } : {}),
+      ...(sanitizedBaseCurrency ? { baseCurrency: sanitizedBaseCurrency } : {}),
+      ...(sanitizedAssetsPortfolio !== undefined ? { assetsPortfolio: sanitizedAssetsPortfolio } : {}),
       ...(sanitizedAutoRules ? { autoRules: sanitizedAutoRules } : {}),
       ...(typeof body.lastWeeklyReportSent === 'string'
         ? { lastWeeklyReportSent: body.lastWeeklyReportSent.slice(0, 20) }
