@@ -9,51 +9,55 @@
  */
 import { detectMerchantCode } from './merchantRules.js';
 
+// `\b` only works around ASCII word characters, so Thai aliases must be matched without it.
+const alias = (ascii = [], thai = []) =>
+  new RegExp([...(ascii.length ? [`\\b(?:${ascii.join('|')})\\b`] : []), ...thai].join('|'), 'i');
+
 const WALLET_ALIASES = [
-  { code: 'KBANK', rx: /\b(kbank|kplus|k\+|กสิกร|เคพลัส)\b/i },
-  { code: 'SCB', rx: /\b(scb|ไทยพาณิชย์|แม่มณี)\b/i },
-  { code: 'KKP', rx: /\b(kkp|เกียรตินาคิน|ภัทร)\b/i },
-  { code: 'DIME', rx: /\b(dime|ไดม์)\b/i },
-  { code: 'BBL', rx: /\b(bbl|กรุงเทพ|บัวหลวง)\b/i },
-  { code: 'KTB', rx: /\b(ktb|กรุงไทย|next)\b/i },
-  { code: 'PAOTANG', rx: /\b(paotang|เป๋าตัง)\b/i },
-  { code: 'BAY', rx: /\b(bay|krungsri|กรุงศรี|kma)\b/i },
-  { code: 'KEPT', rx: /\b(kept|เคปท์)\b/i },
-  { code: 'TTB', rx: /\b(ttb|ทีทีบี|ทหารไทย)\b/i },
-  { code: 'GSB', rx: /\b(gsb|ออมสิน|mymo)\b/i },
-  { code: 'UOB', rx: /\b(uob|ยูโอบี|tmrw)\b/i },
-  { code: 'CIMBT', rx: /\b(cimb|cimbt|ซีไอเอ็มบี)\b/i },
-  { code: 'TISCO', rx: /\b(tisco|ทิสโก้)\b/i },
-  { code: 'LHBANK', rx: /\b(lhbank|lhb|แลนด์แอนด์เฮ้าส์)\b/i },
-  { code: 'INNOVESTX', rx: /\b(innovestx|invx)\b/i },
-  { code: 'MAKE', rx: /\b(make|เมค)\b/i },
-  { code: 'KTC', rx: /\b(ktc|เคทีซี)\b/i },
-  { code: 'TRUEMONEY', rx: /\b(truemoney|truewallet|tmn|ทรูมันนี่|ทรูวอลเล็ท)\b/i },
-  { code: 'SHOPEEPAY', rx: /\b(shopeepay|ช้อปปี้เพย์)\b/i },
-  { code: 'LINEPAY', rx: /\b(linepay|ไลน์เพย์)\b/i },
-  { code: 'YOUTRIP', rx: /\b(youtrip|ยูทริป)\b/i },
-  { code: 'PAYPAL', rx: /\b(paypal|เพย์พาล)\b/i },
-  { code: 'BINANCE_TH', rx: /\b(binanceth|binance_th|กัลฟ์ไบแนนซ์)\b/i },
-  { code: 'BINANCE', rx: /\b(binance|ไบแนนซ์)\b/i },
-  { code: 'PHANTOM', rx: /\b(phantom|แฟนทอม)\b/i },
-  { code: 'BITGET_WALLET', rx: /\b(bitgetwallet|bitget_wallet|bitkeep|บิทเก็ตวอลเล็ท)\b/i },
-  { code: 'BITGET', rx: /\b(bitget|บิทเก็ต)\b/i },
-  { code: 'OKX_WALLET', rx: /\b(okxwallet|okx_wallet)\b/i },
-  { code: 'OKX', rx: /\b(okx|โอเคเอ็กซ์)\b/i },
-  { code: 'BYBIT', rx: /\b(bybit|บายบิท)\b/i },
-  { code: 'METAMASK', rx: /\b(metamask|เมตามาสก์)\b/i },
-  { code: 'TRUST', rx: /\b(trustwallet|trust|ทรัสต์)\b/i },
-  { code: 'BITKUB', rx: /\b(bitkub|บิทคับ)\b/i },
-  { code: 'ORBIX', rx: /\b(orbix|ออร์บิกซ์)\b/i },
-  { code: 'MAXBIT', rx: /\b(maxbit|แม็กซ์บิท)\b/i },
-  { code: 'COINBASE', rx: /\b(coinbase|คอยน์เบส)\b/i },
-  { code: 'LEDGER', rx: /\b(ledger|เลดเจอร์)\b/i },
-  { code: 'BTC', rx: /\b(btc|bitcoin|บิตคอยน์)\b/i },
-  { code: 'ETH', rx: /\b(eth|ethereum|อีเธอเรียม)\b/i },
-  { code: 'SOL', rx: /\b(sol|solana|โซลานา)\b/i },
-  { code: 'USDC', rx: /\b(usdc)\b/i },
-  { code: 'USDT', rx: /\b(usdt|tether|คริปโต)\b/i },
-  { code: 'CASH', rx: /\b(cash|เงินสด)\b/i },
+  { code: 'KBANK', rx: alias(['kbank', 'kplus', 'k\\+'], ['กสิกร', 'เคพลัส']) },
+  { code: 'SCB', rx: alias(['scb'], ['ไทยพาณิชย์', 'แม่มณี']) },
+  { code: 'KKP', rx: alias(['kkp'], ['เกียรตินาคิน', 'ภัทร']) },
+  { code: 'DIME', rx: alias(['dime'], ['ไดม์']) },
+  { code: 'BBL', rx: alias(['bbl'], ['กรุงเทพ', 'บัวหลวง']) },
+  { code: 'KTB', rx: alias(['ktb', 'next'], ['กรุงไทย']) },
+  { code: 'PAOTANG', rx: alias(['paotang'], ['เป๋าตัง']) },
+  { code: 'BAY', rx: alias(['bay', 'krungsri', 'kma'], ['กรุงศรี']) },
+  { code: 'KEPT', rx: alias(['kept'], ['เคปท์']) },
+  { code: 'TTB', rx: alias(['ttb'], ['ทีทีบี', 'ทหารไทย']) },
+  { code: 'GSB', rx: alias(['gsb', 'mymo'], ['ออมสิน']) },
+  { code: 'UOB', rx: alias(['uob', 'tmrw'], ['ยูโอบี']) },
+  { code: 'CIMBT', rx: alias(['cimb', 'cimbt'], ['ซีไอเอ็มบี']) },
+  { code: 'TISCO', rx: alias(['tisco'], ['ทิสโก้']) },
+  { code: 'LHBANK', rx: alias(['lhbank', 'lhb'], ['แลนด์แอนด์เฮ้าส์']) },
+  { code: 'INNOVESTX', rx: alias(['innovestx', 'invx']) },
+  { code: 'MAKE', rx: alias(['make'], ['เมค']) },
+  { code: 'KTC', rx: alias(['ktc'], ['เคทีซี']) },
+  { code: 'TRUEMONEY', rx: alias(['truemoney', 'truewallet', 'tmn'], ['ทรูมันนี่', 'ทรูวอลเล็ท']) },
+  { code: 'SHOPEEPAY', rx: alias(['shopeepay'], ['ช้อปปี้เพย์']) },
+  { code: 'LINEPAY', rx: alias(['linepay'], ['ไลน์เพย์']) },
+  { code: 'YOUTRIP', rx: alias(['youtrip'], ['ยูทริป']) },
+  { code: 'PAYPAL', rx: alias(['paypal'], ['เพย์พาล']) },
+  { code: 'BINANCE_TH', rx: alias(['binanceth', 'binance_th'], ['กัลฟ์ไบแนนซ์']) },
+  { code: 'BINANCE', rx: alias(['binance'], ['ไบแนนซ์']) },
+  { code: 'PHANTOM', rx: alias(['phantom'], ['แฟนทอม']) },
+  { code: 'BITGET_WALLET', rx: alias(['bitgetwallet', 'bitget_wallet', 'bitkeep'], ['บิทเก็ตวอลเล็ท']) },
+  { code: 'BITGET', rx: alias(['bitget'], ['บิทเก็ต']) },
+  { code: 'OKX_WALLET', rx: alias(['okxwallet', 'okx_wallet']) },
+  { code: 'OKX', rx: alias(['okx'], ['โอเคเอ็กซ์']) },
+  { code: 'BYBIT', rx: alias(['bybit'], ['บายบิท']) },
+  { code: 'METAMASK', rx: alias(['metamask'], ['เมตามาสก์']) },
+  { code: 'TRUST', rx: alias(['trustwallet', 'trust'], ['ทรัสต์']) },
+  { code: 'BITKUB', rx: alias(['bitkub'], ['บิทคับ']) },
+  { code: 'ORBIX', rx: alias(['orbix'], ['ออร์บิกซ์']) },
+  { code: 'MAXBIT', rx: alias(['maxbit'], ['แม็กซ์บิท']) },
+  { code: 'COINBASE', rx: alias(['coinbase'], ['คอยน์เบส']) },
+  { code: 'LEDGER', rx: alias(['ledger'], ['เลดเจอร์']) },
+  { code: 'BTC', rx: alias(['btc', 'bitcoin'], ['บิตคอยน์']) },
+  { code: 'ETH', rx: alias(['eth', 'ethereum'], ['อีเธอเรียม']) },
+  { code: 'SOL', rx: alias(['sol', 'solana'], ['โซลานา']) },
+  { code: 'USDC', rx: alias(['usdc']) },
+  { code: 'USDT', rx: alias(['usdt', 'tether'], ['คริปโต']) },
+  { code: 'CASH', rx: alias(['cash'], ['เงินสด']) },
 ];
 
 const EXPENSE_CAT_RULES = [
@@ -80,13 +84,22 @@ export function parseQuickCommandLine(rawInput, { wallets = [], categories = [] 
   let working = raw;
 
   // Detect explicit income / expense prefix or keywords
+  // (`\b` can't guard Thai words, so exclude "รับประทาน" explicitly instead of using รับ\b)
+  const INCOME_PREFIX = /^(?:\+|รับ(?!ประทาน)|รายรับ|เข้า(?!ใจ)|in\b)/i;
+  const EXPENSE_PREFIX = /^(?:-|จ่าย|รายจ่าย|ซื้อ|out\b)/i;
+  // Strip only symbols/English prefixes or a stand-alone Thai prefix word so verbs like "รับงาน" stay in the note
+  const STRIP_INCOME = /^(?:\+|in\b|(?:รับ|รายรับ|เข้า)(?=\s|$))\s*/i;
+  const STRIP_EXPENSE = /^(?:-|out\b|(?:จ่าย|รายจ่าย|ซื้อ)(?=\s|$))\s*/i;
   let isIncome = false;
-  if (/^(\+|รับ\b|รายรับ\b|เข้า\b|in\b)/i.test(working)) {
+  let hadPrefix = false;
+  if (INCOME_PREFIX.test(working)) {
     isIncome = true;
-    working = working.replace(/^(\+|รับ\b|รายรับ\b|เข้า\b|in\b)\s*/i, '').trim();
-  } else if (/^(-|จ่าย\b|รายจ่าย\b|ซื้อ\b|out\b)/i.test(working)) {
+    hadPrefix = true;
+    working = working.replace(STRIP_INCOME, '').trim();
+  } else if (EXPENSE_PREFIX.test(working)) {
     isIncome = false;
-    working = working.replace(/^(-|จ่าย\b|รายจ่าย\b|ซื้อ\b|out\b)\s*/i, '').trim();
+    hadPrefix = true;
+    working = working.replace(STRIP_EXPENSE, '').trim();
   } else if (/เงินเดือน|โบนัส|ปันผล|ลูกค้าโอน|รับเงิน|ขายได้|ได้เงิน/.test(working)) {
     isIncome = true;
   }
@@ -125,7 +138,8 @@ export function parseQuickCommandLine(rawInput, { wallets = [], categories = [] 
     .trim();
 
   // Require at least some descriptive text OR an explicit +/-/provider so random bare numbers aren't misfired in chat
-  const hadExplicitSignOrWallet = Boolean(providerHint) || /^[+-]/.test(raw) || /\b(บาท|บ\.|thb|usdt)\b/i.test(raw);
+  const hadExplicitSignOrWallet =
+    Boolean(providerHint) || hadPrefix || /^[+-]/.test(raw) || /\b(บาท|บ\.|thb|usdt)\b/i.test(raw);
   if (!note && !hadExplicitSignOrWallet) return null;
 
   const type = isIncome ? 'income' : 'expense';
