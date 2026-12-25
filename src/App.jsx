@@ -4,19 +4,22 @@ import { fmtCurrency, dateTimeLabel } from './lib/format';
 import { channelInfo, inferChannelFromWallet } from './lib/channels';
 import { resolveTxMerchant } from './lib/merchants';
 import { sfx } from './lib/soundFx';
-import { countToday } from './lib/appointments';
 import { Sheet, PngIcon, Menu26Icon } from './components/ui';
 import { TxForm, TxDetail, WalletForm } from './components/forms';
-import Today from './screens/Today';
+import CeV17Dock, { V17_TABS } from './components/CeV17Dock';
+import V17Overview from './screens/V17Overview';
+import V17Wallets from './screens/V17Wallets';
+import V17Goals from './screens/V17Goals';
+import V17AiCfo from './screens/V17AiCfo';
 import Transactions, { TxRow } from './screens/Transactions';
-import Appointments from './screens/Appointments';
-import Vault from './screens/Vault';
-import Reports from './screens/Reports';
 import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
 const BatchSlipSheet = lazy(() => import('./components/BatchSlipSheet'));
+const Appointments = lazy(() => import('./screens/Appointments'));
+const Vault = lazy(() => import('./screens/Vault'));
+const Reports = lazy(() => import('./screens/Reports'));
 const ProfileStudioSheet = lazy(() => import('./components/ProfileStudio').then((m) => ({ default: m.ProfileStudioSheet })));
 const SoundStudioSheet = lazy(() => import('./components/ProfileStudio').then((m) => ({ default: m.SoundStudioSheet })));
 const RunwayRadarSheet = lazy(() => import('./components/ExecutiveSuites').then((m) => ({ default: m.RunwayRadarSheet })));
@@ -36,21 +39,32 @@ import {
   BotSettingsPage,
 } from './screens/Phase3And4';
 
-const TABS = [
-  { id: 'today', label: 'วันนี้', icon: 'nav-overview-chart' },
-  { id: 'transactions', label: 'รายการ', icon: 'nav-portfolio-emerald' },
-  { id: 'appointments', label: 'นัดหมาย', icon: 'act-calendar' },
-  { id: 'vault', label: 'เซฟ', icon: 'onboard-vault-biometric' },
-  { id: 'reports', label: 'รายงาน', icon: 'stat-cashflow-bars' },
-];
+/* Unified 4-screen flagship: 5-slot dock = 2 tabs + gold FAB + 2 tabs */
+const TAB_BG = {
+  overview: '/assets/ui/backgrounds/bg-overview-cyan.webp',
+  wallets: '/assets/ui/backgrounds/bg-portfolio-emerald.webp',
+  goals: '/assets/ui/backgrounds/bg-life-gold.webp',
+  ai: '/assets/ui/backgrounds/bg-ai-violet.webp',
+};
 
-const OVERLAY_PAGES = new Set(['wallets', 'categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
+const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
+
+const LEGACY_SCREENS = {
+  transactions: 'รายการทั้งหมด',
+  appointments: 'นัดหมาย & เตือนความจำ',
+  vault: 'คลังเอกสาร (Vault)',
+  reportsTab: 'รายงาน',
+  life: 'จัดการชีวิต',
+  summary: 'บัญชี & เป้าหมาย',
+  goals: 'เป้าหมาย & หนี้สิน',
+  account: 'เมนูเดิม',
+};
 
 export default function App() {
-  const { ready, authError, hasPin, pinUnlocked, reload, activeLifeTasks, notifications } = useStore();
-  const [tab, setTab] = useState('today');
-  const [visitedTabs, setVisitedTabs] = useState(() => new Set(['today']));
-  const scrollPosRef = useRef({ today: 0 });
+  const { ready, authError, hasPin, pinUnlocked, reload, notifications, settings, updateSettings } = useStore();
+  const [tab, setTab] = useState('overview');
+  const [visitedTabs, setVisitedTabs] = useState(() => new Set(['overview']));
+  const scrollPosRef = useRef({ overview: 0 });
   const [page, setPage] = useState(null);
   const [legacy, setLegacy] = useState(null);
   const [txForm, setTxForm] = useState(null);
@@ -70,6 +84,10 @@ export default function App() {
   const [rulesOpen, setRulesOpen] = useState(false);
 
   const switchTab = (nextTab) => {
+    if (nextTab === tab) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     scrollPosRef.current[tab] = window.scrollY || 0;
     setVisitedTabs((prev) => {
       if (prev.has(nextTab)) return prev;
@@ -83,12 +101,9 @@ export default function App() {
     });
   };
 
-  const appointmentsBadge = useMemo(() => countToday(activeLifeTasks), [activeLifeTasks]);
-  const unreadNotifBadge = useMemo(() => (notifications || []).filter((n) => !n.read).length, [notifications]);
-
   useEffect(() => {
     const onPointerClick = (e) => {
-      const btn = e.target?.closest?.('.nav-item, .nt-fab-plus, .c-btn, .c-row, .c-icon-btn, .seg button, .inset-row');
+      const btn = e.target?.closest?.('.v17-dock-tab, .v17-fab, .v17-quick-btn, .v17-btn-gold, .v17-btn-soft, .v17-chip, .v17-tx, .c-btn, .c-row, .seg button, .inset-row');
       if (btn) sfx.tap();
     };
     document.addEventListener('click', onPointerClick, { passive: true });
@@ -100,7 +115,7 @@ export default function App() {
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
         <div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}>
           <CeLoader tier="hard" />
-          <span className="en gold" style={{ letterSpacing: '0.16em', fontWeight: 700 }}>CE MONEY TRACKER</span>
+          <span className="en gold" style={{ letterSpacing: '0.16em', fontWeight: 700 }}>CE EMPIRE</span>
         </div>
       </div>
     );
@@ -108,7 +123,7 @@ export default function App() {
 
   if (authError) {
     return (
-      <div className="app" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
+      <div className="v17-shell" style={{ display: 'grid', placeItems: 'center', padding: 24 }}>
         <div className="card stack" style={{ textAlign: 'center', alignItems: 'center', maxWidth: 360 }}>
           <Menu26Icon name="menu-security" size={56} />
           <h1 className="h1">ต้องเข้าใช้งานผ่าน Telegram</h1>
@@ -123,13 +138,11 @@ export default function App() {
     return <PinLockScreen />;
   }
 
-  const LEGACY_SCREENS = { life: 'จัดการชีวิต', summary: 'บัญชี & เป้าหมาย', goals: 'เป้าหมาย & หนี้สิน', account: 'เมนูเดิม' };
-
   const go = (where) => {
-    if (OVERLAY_PAGES.has(where)) setPage(where);
+    if (V17_TABS.some((t) => t.id === where)) switchTab(where);
+    else if (OVERLAY_PAGES.has(where)) setPage(where);
     else if (where === 'budgets') setBudgetOpen(true);
     else if (LEGACY_SCREENS[where]) setLegacy(where);
-    else if (TABS.some((t) => t.id === where)) switchTab(where);
   };
 
   const openTx = (t) => setTxView(t);
@@ -137,11 +150,15 @@ export default function App() {
     sfx.sheetOpen();
     setQuickAdd({ defaultType: defaultType === 'income' ? 'income' : 'expense' });
   };
+  const openBatchSlips = () => {
+    sfx.sheetOpen();
+    setBatchSlips(true);
+  };
   const common = {
     go,
     openTx,
     openQuickAdd,
-    openBatchSlips: () => { sfx.sheetOpen(); setBatchSlips(true); },
+    openBatchSlips,
     openSearch: () => { sfx.sheetOpen(); setSearch(true); },
     openNotifications: () => { sfx.sheetOpen(); setNotif(true); },
     openAppMenu: () => { sfx.sheetOpen(); setAppMenu(true); },
@@ -149,83 +166,79 @@ export default function App() {
     openSoundStudio: () => { sfx.sheetOpen(); setSoundStudio(true); },
     openRunway: () => { sfx.sheetOpen(); setRunwayOpen(true); },
     openExecutiveBrief: () => { sfx.sheetOpen(); setBriefOpen(true); },
-    openVault: () => switchTab('vault'),
+    openVault: () => setLegacy('vault'),
     openCloudHub: () => { sfx.sheetOpen(); setCloudHubOpen(true); },
     openBudget: () => setBudgetOpen(true),
   };
 
-  const renderTab = (t) => {
-    const isOn = tab === t.id;
-    const badgeCount = t.id === 'appointments' ? appointmentsBadge : 0;
-    return (
-      <button
-        key={t.id}
-        id={`nav-${t.id}`}
-        type="button"
-        className={`nav-item ${isOn ? 'on' : ''}`}
-        onClick={() => switchTab(t.id)}
-        aria-current={isOn ? 'page' : undefined}
-      >
-        <span className="nt-tab-ic-wrap">
-          <Menu26Icon name={t.icon} size={isOn ? 27 : 22} />
-          {badgeCount > 0 && (
-            <span className="nt-tab-badge" aria-label={`${badgeCount} รายการวันนี้`}>
-              {badgeCount > 99 ? '99+' : badgeCount}
-            </span>
-          )}
-        </span>
-        <span>{t.label}</span>
-      </button>
-    );
-  };
+  const activeTab = V17_TABS.find((t) => t.id === tab) || V17_TABS[0];
+  const hideAmounts = Boolean(settings?.hideBalance);
+  const unreadNotif = (notifications || []).filter((n) => !n.read).length;
 
   return (
-    <div className="app">
-      {visitedTabs.has('today') && (
-        <div className={tab === 'today' ? '' : 'tab-pane-hidden'}>
-          <Today
-            {...common}
-            openMenu={common.openAppMenu}
-            onQuickAdd={common.openQuickAdd}
-            onOpenBudget={() => setBudgetOpen(true)}
-          />
+    <div
+      className="v17-shell"
+      data-tab={tab}
+      data-layer="frame/ce-empire-v17-flagship"
+      style={{ backgroundImage: `url("${TAB_BG[tab]}")` }}
+    >
+      <header className="v17-top" data-layer="header/top-bar">
+        <div style={{ minWidth: 0 }}>
+          <h1 className="v17-title">
+            CE EMPIRE <span className="v17-title-badge">v17</span>
+          </h1>
+          <p className="v17-sub">{activeTab.subtitle}</p>
         </div>
-      )}
-      {visitedTabs.has('transactions') && (
-        <div className={tab === 'transactions' ? '' : 'tab-pane-hidden'}>
-          <Transactions {...common} />
+        <div className="v17-top-actions">
+          <button
+            type="button"
+            className={`v17-pill-btn ${hideAmounts ? 'active' : ''}`}
+            aria-pressed={hideAmounts}
+            data-layer="btn/header/privacy-blur"
+            onClick={() => updateSettings({ hideBalance: !hideAmounts })}
+          >
+            <Menu26Icon name="hdr-eye-aqua" size={18} />
+            <span>{hideAmounts ? 'แสดงยอด' : 'ซ่อนยอด'}</span>
+          </button>
+          <button
+            type="button"
+            className="v17-pill-btn v17-pill-btn--icon"
+            onClick={common.openAppMenu}
+            aria-label={unreadNotif > 0 ? `เมนูทั้งหมด (มีการแจ้งเตือน ${unreadNotif} รายการ)` : 'เมนูทั้งหมด'}
+          >
+            <PngIcon name="sliders" size={18} />
+          </button>
         </div>
-      )}
-      {visitedTabs.has('appointments') && (
-        <div className={tab === 'appointments' ? '' : 'tab-pane-hidden'}>
-          <Appointments {...common} />
-        </div>
-      )}
-      {visitedTabs.has('vault') && (
-        <div className={tab === 'vault' ? '' : 'tab-pane-hidden'}>
-          <Vault {...common} />
-        </div>
-      )}
-      {visitedTabs.has('reports') && (
-        <div className={tab === 'reports' ? '' : 'tab-pane-hidden'}>
-          <Reports {...common} />
-        </div>
-      )}
+      </header>
 
-      <nav className="nav nt-tabbar nt-tabbar--fab" aria-label="เมนูหลัก">
-        {TABS.slice(0, 2).map(renderTab)}
-        <button
-          id="nav-plus"
-          type="button"
-          className="nav-fab"
-          onClick={() => openQuickAdd('expense')}
-          aria-label="บันทึกด่วน"
-          title="บันทึกด่วน"
-        >
-          <i /><i />
-        </button>
-        {TABS.slice(2).map(renderTab)}
-      </nav>
+      <main>
+        <div className="v17-pane" hidden={tab !== 'overview'}>
+          <V17Overview {...common} />
+        </div>
+        {visitedTabs.has('wallets') && (
+          <div className="v17-pane" hidden={tab !== 'wallets'}>
+            <V17Wallets openWalletManager={() => setPage('wallets')} />
+          </div>
+        )}
+        {visitedTabs.has('goals') && (
+          <div className="v17-pane" hidden={tab !== 'goals'}>
+            <V17Goals />
+          </div>
+        )}
+        {visitedTabs.has('ai') && (
+          <div className="v17-pane" hidden={tab !== 'ai'}>
+            <V17AiCfo openCloudHub={common.openCloudHub} />
+          </div>
+        )}
+      </main>
+
+      <CeV17Dock
+        tab={tab}
+        onTab={switchTab}
+        onQuickAdd={openQuickAdd}
+        onScan={openBatchSlips}
+        onAskCfo={() => switchTab('ai')}
+      />
 
       <Suspense fallback={null}>
         {page === 'wallets' && <WalletsPage onClose={() => setPage(null)} />}
@@ -245,6 +258,10 @@ export default function App() {
               <span className="c-row-title">{LEGACY_SCREENS[legacy]}</span>
             </div>
             <div>
+              {legacy === 'transactions' && <Transactions {...common} />}
+              {legacy === 'appointments' && <Appointments {...common} />}
+              {legacy === 'vault' && <Vault {...common} />}
+              {legacy === 'reportsTab' && <Reports {...common} />}
               {legacy === 'life' && <LifeOS {...common} />}
               {legacy === 'summary' && <Summary defaultView="summary" {...common} />}
               {legacy === 'goals' && <Summary defaultView="goals" {...common} />}
@@ -266,6 +283,7 @@ export default function App() {
             openCloudHub={() => { setAppMenu(false); setCloudHubOpen(true); }}
             openRules={() => { setAppMenu(false); setRulesOpen(true); }}
             openSearch={() => { setAppMenu(false); setSearch(true); }}
+            openNotifications={() => { setAppMenu(false); setNotif(true); }}
           />
         )}
         {cloudHubOpen && <CloudIntegrationsSheet onClose={() => setCloudHubOpen(false)} />}
@@ -385,10 +403,24 @@ function NotificationsSheet({ onClose }) {
   );
 }
 
-/** Grouped shortcuts for everything that is not one of the five main tabs. */
-function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfileStudio, openSoundStudio, openRunway, openExecutiveBrief, openCloudHub, openRules, openSearch }) {
-  const { activeWallets, activeBudgets, activeLifeTasks, settings, updateSettings } = useStore();
+/** Grouped shortcuts for everything that is not one of the four v17 flagship screens. */
+function CommandMenuSheet({
+  onClose,
+  go,
+  openQuickAdd,
+  openBatchSlips,
+  openProfileStudio,
+  openSoundStudio,
+  openRunway,
+  openExecutiveBrief,
+  openCloudHub,
+  openRules,
+  openSearch,
+  openNotifications,
+}) {
+  const { activeWallets, activeBudgets, activeLifeTasks, activeLifeHabits, notifications, settings, updateSettings } = useStore();
   const pendingTasks = activeLifeTasks.filter((t) => t.status !== 'done').length;
+  const unreadCount = (notifications || []).filter((n) => !n.read).length;
   const isDark = settings.theme !== 'daylight';
   const soundOn = settings?.soundPrefs?.enabled !== false;
 
@@ -405,9 +437,32 @@ function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfi
         </div>
 
         <div className="inset-group">
+          <button type="button" className="inset-row" onClick={() => go('transactions')}>
+            <Menu26Icon name="nav-portfolio-emerald" size={34} />
+            <span className="grow" style={{ fontWeight: 500 }}>รายการทั้งหมด</span>
+            <PngIcon name="chevron-right" size={15} />
+          </button>
+          <button type="button" className="inset-row" onClick={() => go('appointments')}>
+            <Menu26Icon name="act-calendar" size={34} />
+            <span className="grow" style={{ fontWeight: 500 }}>นัดหมาย &amp; เตือนความจำ</span>
+            {pendingTasks > 0 ? <span className="c-pill">{pendingTasks}</span> : <PngIcon name="chevron-right" size={15} />}
+          </button>
+          <button type="button" className="inset-row" onClick={() => go('vault')}>
+            <Menu26Icon name="onboard-vault-biometric" size={34} />
+            <span className="grow" style={{ fontWeight: 500 }}>คลังเอกสาร (Vault)</span>
+            <PngIcon name="chevron-right" size={15} />
+          </button>
+          <button type="button" className="inset-row" onClick={openNotifications}>
+            <Menu26Icon name="stat-alert-bell" size={34} />
+            <span className="grow" style={{ fontWeight: 500 }}>การแจ้งเตือน</span>
+            {unreadCount > 0 ? <span className="c-pill">{unreadCount > 99 ? '99+' : unreadCount}</span> : <PngIcon name="chevron-right" size={15} />}
+          </button>
+        </div>
+
+        <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('wallets')}>
             <Menu26Icon name="menu-wallets" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>บัญชี & วอลเล็ท</span>
+            <span className="grow" style={{ fontWeight: 500 }}>บัญชี &amp; วอลเล็ท</span>
             <span className="c-pill">{activeWallets.length}</span>
           </button>
           <button type="button" className="inset-row" onClick={() => go('budgets')}>
@@ -435,6 +490,11 @@ function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfi
             <span className="grow" style={{ fontWeight: 500 }}>รายงานขั้นสูง (PDF / CSV)</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
+          <button type="button" className="inset-row" onClick={() => go('reportsTab')}>
+            <Menu26Icon name="stat-budget-ring" size={34} />
+            <span className="grow" style={{ fontWeight: 500 }}>สรุปรายสัปดาห์ &amp; รายงาน</span>
+            <PngIcon name="chevron-right" size={15} />
+          </button>
           <button type="button" className="inset-row" onClick={openSearch}>
             <Menu26Icon name="hdr-search" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>ค้นหารายการ</span>
@@ -450,12 +510,12 @@ function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfi
         <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('life')}>
             <Menu26Icon name="menu-life" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>สิ่งที่ต้องทำ & กิจวัตร</span>
+            <span className="grow" style={{ fontWeight: 500 }}>สิ่งที่ต้องทำ &amp; กิจวัตร</span>
             <span className="c-pill">{pendingTasks}</span>
           </button>
           <button type="button" className="inset-row" onClick={() => go('goals')}>
             <Menu26Icon name="badge-goal-diamond" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>เป้าหมาย & หนี้สิน</span>
+            <span className="grow" style={{ fontWeight: 500 }}>เป้าหมาย &amp; หนี้สิน (มุมมองเต็ม)</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openRunway}>
@@ -473,7 +533,7 @@ function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfi
         <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('bot')}>
             <Menu26Icon name="act-cloud-sync" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>บอท Telegram & สรุปอัตโนมัติ</span>
+            <span className="grow" style={{ fontWeight: 500 }}>บอท Telegram &amp; สรุปอัตโนมัติ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('security')}>
@@ -483,13 +543,13 @@ function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfi
           </button>
           <button type="button" className="inset-row" onClick={() => go('trash')}>
             <Menu26Icon name="cat-misc-pearl" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>ถังขยะ & ประวัติ</span>
+            <span className="grow" style={{ fontWeight: 500 }}>ถังขยะ &amp; ประวัติ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           {openCloudHub && (
             <button type="button" className="inset-row" onClick={openCloudHub}>
               <Menu26Icon name="menu-ai" size={34} />
-              <span className="grow" style={{ fontWeight: 500 }}>AI & Cloud สำรองข้อมูล</span>
+              <span className="grow" style={{ fontWeight: 500 }}>AI &amp; Cloud สำรองข้อมูล</span>
               <PngIcon name="chevron-right" size={15} />
             </button>
           )}
@@ -500,7 +560,7 @@ function CommandMenuSheet({ onClose, go, openQuickAdd, openBatchSlips, openProfi
           </button>
           <button type="button" className="inset-row" onClick={openSoundStudio}>
             <Menu26Icon name={soundOn ? 'menu-sound' : 'menu-sound-off'} size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>เสียง & การสั่น</span>
+            <span className="grow" style={{ fontWeight: 500 }}>เสียง &amp; การสั่น</span>
             <span className="c-pill">{soundOn ? 'เปิด' : 'ปิด'}</span>
           </button>
           <button type="button" className="inset-row" onClick={() => updateSettings({ theme: isDark ? 'daylight' : 'slate' })}>
