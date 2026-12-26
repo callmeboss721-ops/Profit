@@ -7,6 +7,7 @@ import { inferChannelFromWallet } from './channels';
 import { localEngine, safeSessionGet, safeSessionSet } from './localEngine';
 import { analyzeSlipClient } from './slipReader';
 import { configureSoundFx, sfx } from './soundFx';
+import { configureVoiceFx, announceTransaction, announceBatchSaved } from './voiceFx';
 import { DEFAULT_MARKET_RATES_THB, fetchLiveMarketRatesTHB, roundByCurrency, sanitizeWalletCurrency } from './cryptoHub';
 
 const StoreCtx = createContext(null);
@@ -19,7 +20,7 @@ const DEFAULT_SETTINGS = {
   ownerAliases: '',
   monthlySpendTarget: 0,
   profile: null,
-  soundPrefs: { enabled: true, pack: 'crystal', volume: 0.65, haptics: true },
+  soundPrefs: { enabled: true, pack: 'crystal', volume: 0.65, haptics: true, voice: true },
   quickPresets: [],
 };
 
@@ -68,6 +69,7 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     configureSoundFx(settings?.soundPrefs || {});
+    configureVoiceFx(settings?.soundPrefs || {});
   }, [settings?.soundPrefs]);
 
   const applyBootstrap = useCallback((data) => {
@@ -368,6 +370,18 @@ export function StoreProvider({ children }) {
   }, [settings, reload]);
 
   // ---------- transactions ----------
+  const celebrateSavedTx = useCallback((tx) => {
+    if (!tx) return;
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('ce:tx-saved', {
+          detail: { type: tx.type, amount: Number(tx.amount) || 0, currency: tx.currency || 'THB' },
+        }),
+      );
+    }
+    announceTransaction(tx);
+  }, []);
+
   const saveTransaction = useCallback(
     async (draft, slip) => {
       if (isStandaloneRef.current) {
@@ -375,6 +389,7 @@ export function StoreProvider({ children }) {
         await reload();
         if (draft?.type === 'income') sfx.cashIn();
         else sfx.cashOut();
+        celebrateSavedTx({ type: draft?.type, amount: draft?.amount, currency: draft?.currency });
         return rec;
       }
       const prev = draft.id ? transactions.find((t) => t.id === draft.id) : null;
@@ -402,9 +417,10 @@ export function StoreProvider({ children }) {
       await reload();
       if (payload.type === 'income') sfx.cashIn();
       else sfx.cashOut();
+      celebrateSavedTx(payload);
       return payload;
     },
-    [transactions, reload],
+    [transactions, reload, celebrateSavedTx],
   );
 
   const analyzeSlipFile = useCallback(
@@ -453,7 +469,10 @@ export function StoreProvider({ children }) {
         }
       }
       await reload();
-      if (savedCount > 0) sfx.cashIn();
+      if (savedCount > 0) {
+        sfx.cashIn();
+        announceBatchSaved(savedCount);
+      }
       return savedCount;
     },
     [reload],

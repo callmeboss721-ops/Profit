@@ -14,6 +14,7 @@ import V17AiCfo from './screens/V17AiCfo';
 import Transactions, { TxRow } from './screens/Transactions';
 import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
+import TxBurst from './components/TxBurst';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
 const BatchSlipSheet = lazy(() => import('./components/BatchSlipSheet'));
@@ -41,10 +42,10 @@ import {
 
 /* Unified 4-screen flagship: 5-slot dock = 2 tabs + gold FAB + 2 tabs */
 const TAB_BG = {
-  overview: '/assets/ui/backgrounds/bg-overview-cyan.webp',
-  wallets: '/assets/ui/backgrounds/bg-portfolio-emerald.webp',
-  goals: '/assets/ui/backgrounds/bg-life-gold.webp',
-  ai: '/assets/ui/backgrounds/bg-ai-violet.webp',
+  overview: '/assets/ui/backgrounds/bg-v18-overview.jpg',
+  wallets: '/assets/ui/backgrounds/bg-v18-wallets.jpg',
+  goals: '/assets/ui/backgrounds/bg-v18-goals.jpg',
+  ai: '/assets/ui/backgrounds/bg-v18-ai.jpg',
 };
 
 const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
@@ -185,7 +186,7 @@ export default function App() {
       <header className="v17-top" data-layer="header/top-bar">
         <div style={{ minWidth: 0 }}>
           <h1 className="v17-title">
-            CE EMPIRE <span className="v17-title-badge">v17</span>
+            CE EMPIRE <span className="v17-title-badge">v18</span>
           </h1>
           <p className="v17-sub">{activeTab.subtitle}</p>
         </div>
@@ -210,6 +211,8 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      <TxBurst />
 
       <main>
         <div className="v17-pane" hidden={tab !== 'overview'}>

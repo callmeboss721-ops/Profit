@@ -7,6 +7,7 @@ import { useUi } from './ui';
 import { CePaymentBadge } from './CePaymentMethodBadges';
 import { CeLoadingCircle } from './CeLoadingCircles';
 import { CeIcon3D } from './ui/icon-3d';
+import CeButton from './CeButton';
 
 const METHODS = [
   { id: 'truemoney', label: 'TrueMoney', token: 'ทรูมันนี่' },
@@ -203,9 +204,9 @@ export default function V17QuickCapture({ openBatchSlips, onOpenAi }) {
                 </b>
               </span>
             </div>
-            <button type="button" className="v17-btn-gold" style={{ minHeight: 40, padding: '0 14px' }} onClick={save} disabled={busy}>
+            <CeButton variant="gold" size="sm" onClick={save} disabled={busy}>
               {busy ? 'กำลังบันทึก…' : 'บันทึก'}
-            </button>
+            </CeButton>
           </div>
         ) : (
           <div className="v17-scroll-x" style={{ paddingTop: 9 }}>
