@@ -1,5 +1,4 @@
 import React from "react";
-import { motion, MotionConfig } from "framer-motion";
 
 export type CeEffectPreset =
   | "gold-foil"
@@ -37,26 +36,21 @@ export function CeAssetEffect({
 }: CeAssetEffectProps) {
   const dimStyle = size ? { width: size, height: size } : undefined;
   return (
-    <MotionConfig reducedMotion="user">
-      <motion.span
-        className={`ce-fx-stage ce-fx-${preset} ${focal ? "ce-fx-focal" : ""} ${className}`.trim()}
-        style={dimStyle}
-        whileHover={{ scale: 1.06, y: -1.5 }}
-        whileTap={{ scale: 0.94 }}
-        transition={{ type: "spring", stiffness: 460, damping: 26 }}
-      >
-        {active && (
-          <img
-            src={CE_OVERLAY_MAP[preset]}
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            className="ce-fx-overlay"
-          />
-        )}
-        <span className="ce-fx-content">{children}</span>
-      </motion.span>
-    </MotionConfig>
+    <span
+      className={`ce-fx-stage ce-fx-${preset} ${focal ? "ce-fx-focal" : ""} ${className}`.trim()}
+      style={dimStyle}
+    >
+      {active && (
+        <img
+          src={CE_OVERLAY_MAP[preset]}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          className="ce-fx-overlay"
+        />
+      )}
+      <span className="ce-fx-content">{children}</span>
+    </span>
   );
 }

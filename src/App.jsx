@@ -5,7 +5,9 @@ import { channelInfo, inferChannelFromWallet } from './lib/channels';
 import { resolveTxMerchant } from './lib/merchants';
 import { sfx } from './lib/soundFx';
 import { Sheet, PngIcon, Menu26Icon } from './components/ui';
-import { TxForm, TxDetail, WalletForm } from './components/forms';
+const TxForm = lazy(() => import('./components/forms').then((m) => ({ default: m.TxForm })));
+const TxDetail = lazy(() => import('./components/forms').then((m) => ({ default: m.TxDetail })));
+const WalletForm = lazy(() => import('./components/forms').then((m) => ({ default: m.WalletForm })));
 import CeV17Dock, { V17_TABS } from './components/CeV17Dock';
 import V17Overview from './screens/V17Overview';
 import V17Wallets from './screens/V17Wallets';
@@ -42,10 +44,10 @@ import {
 
 /* Unified 4-screen flagship: 5-slot dock = 2 tabs + gold FAB + 2 tabs */
 const TAB_BG = {
-  overview: '/assets/ui/backgrounds/bg-v18-overview.jpg',
-  wallets: '/assets/ui/backgrounds/bg-v18-wallets.jpg',
-  goals: '/assets/ui/backgrounds/bg-v18-goals.jpg',
-  ai: '/assets/ui/backgrounds/bg-v18-ai.jpg',
+  overview: '/assets/ui/backgrounds/bg-v18-overview.webp',
+  wallets: '/assets/ui/backgrounds/bg-v18-wallets.webp',
+  goals: '/assets/ui/backgrounds/bg-v18-goals.webp',
+  ai: '/assets/ui/backgrounds/bg-v18-ai.webp',
 };
 
 const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
@@ -110,6 +112,24 @@ export default function App() {
     };
     document.addEventListener('click', onPointerClick, { passive: true });
     return () => document.removeEventListener('click', onPointerClick);
+  }, []);
+
+  // Warm the other tab backdrops once the first screen is idle so switching
+  // tabs paints instantly instead of waiting on a fresh image request.
+  useEffect(() => {
+    const warm = () => {
+      Object.values(TAB_BG).forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    };
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 2500 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(warm, 800);
+    return () => window.clearTimeout(id);
   }, []);
 
   if (!ready) {
@@ -309,21 +329,24 @@ export default function App() {
         )}
       </Suspense>
 
-      {txView && (
-        <TxDetail
-          tx={txView}
-          onClose={() => setTxView(null)}
-          onEdit={() => { setTxForm(txView); setTxView(null); }}
-        />
-      )}
-      {txForm && (
-        <TxForm
-          initial={txForm.id ? txForm : null}
-          defaultType={txForm.defaultType}
-          onClose={() => setTxForm(null)}
-          onAddWallet={() => setWalletForm(true)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {txView && (
+          <TxDetail
+            tx={txView}
+            onClose={() => setTxView(null)}
+            onEdit={() => { setTxForm(txView); setTxView(null); }}
+          />
+        )}
+        {txForm && (
+          <TxForm
+            initial={txForm.id ? txForm : null}
+            defaultType={txForm.defaultType}
+            onClose={() => setTxForm(null)}
+            onAddWallet={() => setWalletForm(true)}
+          />
+        )}
+        {walletForm && <WalletForm onClose={() => setWalletForm(false)} />}
+      </Suspense>
       {quickAdd && (
         <QuickAddSheet
           defaultType={quickAdd.defaultType}
@@ -334,7 +357,6 @@ export default function App() {
       )}
       {budgetOpen && <BudgetSheet onClose={() => setBudgetOpen(false)} />}
       {rulesOpen && <AutoRulesSheet onClose={() => setRulesOpen(false)} />}
-      {walletForm && <WalletForm onClose={() => setWalletForm(false)} />}
     </div>
   );
 }

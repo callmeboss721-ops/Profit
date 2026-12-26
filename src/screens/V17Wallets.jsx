@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { resolveRateTHB, walletBalance, walletBalanceTHB } from '../lib/calc';
 import { inferChannelFromWallet } from '../lib/channels';
@@ -6,7 +6,7 @@ import { fmtCurrency, fmtTHB, round2 } from '../lib/format';
 import { GROUPS } from '../lib/logos';
 import { Menu26Icon, WalletLogo, useUi } from '../components/ui';
 import MiniIcon from '../components/MiniIcon';
-import { WalletForm } from '../components/forms';
+const WalletForm = lazy(() => import('../components/forms').then((m) => ({ default: m.WalletForm })));
 
 /* fmtCurrency/fmtTHB return absolute values — prefix the sign so debts stay unambiguous */
 const signed = (n) => `${Number(n) < 0 ? '−' : ''}`;
@@ -315,8 +315,10 @@ export default function V17Wallets({ openWalletManager }) {
         )}
       </section>
 
-      {adding && <WalletForm onClose={() => setAdding(false)} />}
-      {editing && <WalletForm initial={editing} onClose={() => setEditing(null)} />}
+      <Suspense fallback={null}>
+        {adding && <WalletForm onClose={() => setAdding(false)} />}
+        {editing && <WalletForm initial={editing} onClose={() => setEditing(null)} />}
+      </Suspense>
     </div>
   );
 }

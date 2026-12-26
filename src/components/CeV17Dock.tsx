@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CeIcon3D, type CeLiteralIconName } from '@/components/ui/icon-3d';
 
 export type V17TabId = 'overview' | 'wallets' | 'goals' | 'ai';
@@ -103,46 +102,36 @@ export default function CeV17Dock({
     );
   };
 
-  const overlay = (
-    <MotionConfig reducedMotion="user">
-      <AnimatePresence>
-        {open && (
-          <motion.button
-            key="v17-radial-backdrop"
+  const overlay = open ? (
+    <>
+      <button
+        type="button"
+        aria-label="ปิดเมนูลัด"
+        className="v17-radial-bg"
+        onClick={() => setOpen(false)}
+      />
+      <div className="v17-radial-anchor" style={{ left: anchor.x, top: anchor.y }}>
+        {FAN_ITEMS.map((it, i) => (
+          <button
+            key={it.label}
             type="button"
-            aria-label="ปิดเมนูลัด"
-            className="v17-radial-bg"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {open && (
-          <div key="v17-radial-fan" className="v17-radial-anchor" style={{ left: anchor.x, top: anchor.y }}>
-            {FAN_ITEMS.map((it, i) => (
-              <motion.button
-                key={it.label}
-                type="button"
-                className={`v17-radial-item v17-radial-item--${it.tone}`}
-                onClick={() => runAction(it.action)}
-                initial={{ x: 0, y: 0, scale: 0.4, opacity: 0 }}
-                animate={{ x: FAN_OFFSETS[i].x, y: FAN_OFFSETS[i].y, scale: 1, opacity: 1 }}
-                exit={{ x: 0, y: 0, scale: 0.4, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 430, damping: 25, delay: i * 0.028 }}
-              >
-                <CeIcon3D name={it.icon} alt="" />
-                <span>{it.label}</span>
-              </motion.button>
-            ))}
-          </div>
-        )}
-      </AnimatePresence>
-    </MotionConfig>
-  );
+            className={`v17-radial-item v17-radial-item--${it.tone}`}
+            style={
+              {
+                '--rx': `${FAN_OFFSETS[i].x}px`,
+                '--ry': `${FAN_OFFSETS[i].y}px`,
+                '--i': i,
+              } as React.CSSProperties
+            }
+            onClick={() => runAction(it.action)}
+          >
+            <CeIcon3D name={it.icon} alt="" />
+            <span>{it.label}</span>
+          </button>
+        ))}
+      </div>
+    </>
+  ) : null;
 
   return (
     <>

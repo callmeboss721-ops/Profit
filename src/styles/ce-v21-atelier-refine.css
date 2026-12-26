@@ -1,0 +1,775 @@
+/* src/styles/ce-v21-atelier-refine.css — CE EMPIRE v21 "Atelier Refine"
+   ---------------------------------------------------------------------------
+   Loaded last on purpose. One type system, one frame language and one field
+   language for every screen — flagship panes, portaled sheets and the legacy
+   screens that still render bare <input>/<select>/<textarea>.
+   Nothing here changes layout logic or behaviour; it only re-dresses surfaces,
+   borders and controls, and trims the GPU work the glass layers used to cost.
+   --------------------------------------------------------------------------- */
+
+/* ==========================================================================
+   0. Tokens — shared by both themes so no control can render "hollow"
+   ========================================================================== */
+
+:root,
+:root[data-theme='slate'] {
+  /* Type roles: Thai copy always resolves to Plex Thai, Latin/digits to the
+     display face. IBM Plex Thai has no 800 weight, so display weight lives on
+     Bricolage and Thai headings stay at 700 (real, never synthesised bold). */
+  --f-th: 'IBM Plex Sans Thai', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --f-display: 'Bricolage Grotesque', 'IBM Plex Sans Thai', 'IBM Plex Sans', sans-serif;
+  --f-num: 'Bricolage Grotesque', 'IBM Plex Sans Thai', sans-serif;
+  --f-mono: 'JetBrains Mono', 'IBM Plex Sans Thai', ui-monospace, SFMono-Regular, monospace;
+
+  /* Hairlines — neutral glass edge + 24K gold accent edge */
+  --frame-line-soft: rgba(255, 255, 255, 0.14);
+  --frame-line: rgba(240, 215, 123, 0.3);
+  --frame-hi: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  /* Fields: a filled well, never a transparent outline */
+  --field-fill: #0c1b31;
+  --field-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 44%, rgba(0, 0, 0, 0.2) 100%);
+  --field-border: rgba(240, 215, 123, 0.3);
+  --field-border-hover: rgba(240, 215, 123, 0.48);
+  --field-border-focus: #3fe0ff;
+  --field-ring: 0 0 0 3px rgba(63, 224, 255, 0.22);
+  --field-inset: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+  --field-placeholder: rgba(154, 176, 204, 0.74);
+  --field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23f0d77b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Selected pill / segment */
+  --chip-on-fill: linear-gradient(180deg, rgba(240, 215, 123, 0.3) 0%, rgba(212, 175, 55, 0.1) 100%);
+  --chip-on-line: rgba(240, 215, 123, 0.62);
+  --chip-on-ink: #ffe9a6;
+
+  /* Upgrade the faint legacy hairlines so every frame reads as a frame */
+  --line-2: rgba(255, 255, 255, 0.13);
+  --line: rgba(240, 215, 123, 0.3);
+}
+
+:root[data-theme='daylight'] {
+  --frame-line-soft: rgba(6, 16, 32, 0.12);
+  --frame-line: rgba(140, 103, 16, 0.4);
+  --frame-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --field-fill: #ffffff;
+  --field-sheen: linear-gradient(180deg, #ffffff 0%, #f4f8fd 100%);
+  --field-border: rgba(140, 103, 16, 0.34);
+  --field-border-hover: rgba(140, 103, 16, 0.52);
+  --field-border-focus: #8c6710;
+  --field-ring: 0 0 0 3px rgba(140, 103, 16, 0.2);
+  --field-inset: inset 0 1px 2px rgba(6, 16, 32, 0.08);
+  --field-placeholder: #6b83a2;
+  --field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238c6710' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --chip-on-fill: linear-gradient(180deg, rgba(212, 175, 55, 0.26) 0%, rgba(140, 103, 16, 0.1) 100%);
+  --chip-on-line: rgba(140, 103, 16, 0.6);
+  --chip-on-ink: #6b4d0c;
+
+  --line-2: rgba(6, 16, 32, 0.14);
+  --line: rgba(140, 103, 16, 0.4);
+
+  /* Electric cyan is unreadable on white — daylight uses a deep teal sibling */
+  --cyan: #0a6d86;
+  --accent-3: #0a6d86;
+}
+
+/* ==========================================================================
+   1. Typography
+   ========================================================================== */
+
+body {
+  font-family: var(--f-th);
+  font-synthesis-weight: none; /* no faux bold: weights above 700 only exist on display/mono faces */
+}
+
+/* Figures + Latin display: brand, hero amounts, stats, section figures */
+.v17-title {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 1.22rem;
+  letter-spacing: 0.02em;
+}
+.v17-title-badge {
+  font-family: var(--f-mono);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.v17-pulse-amount,
+.v17-ring-val,
+.v17-amt,
+.v17-signal b,
+.v18-mini-stat b,
+.num,
+.num-md,
+.num-lg,
+.num-xl,
+.c-num,
+.c-amount,
+.c-amount-sm,
+.c-amount-input,
+.c-time,
+.ce-gauge-val,
+.amount-input,
+.v18-burst-pill {
+  font-family: var(--f-num);
+  font-variant-numeric: tabular-nums;
+}
+.v17-pulse-amount {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.v17-ring-val { font-weight: 800; }
+.v17-amt { font-weight: 800; letter-spacing: -0.01em; }
+.c-amount { font-weight: 800; }
+
+/* Mono only where the content is code-like */
+.c-report,
+.vault-secret-box,
+code,
+kbd,
+pre {
+  font-family: var(--f-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+/* Lift the sub-12px labels to a readable Thai floor */
+.v17-sub { font-size: 0.73rem; }
+.v17-note { font-size: 0.79rem; line-height: 1.55; }
+.v17-kicker { font-size: 0.72rem; }
+.v17-pulse-label { font-size: 0.74rem; }
+.v17-pulse-sub { font-size: 0.76rem; }
+.v17-tx-title { font-size: 0.9rem; }
+.v17-tx-sub { font-size: 0.73rem; }
+.v17-amt { font-size: 0.92rem; }
+.v17-chip { font-size: 0.75rem; }
+.v17-pay { font-size: 0.76rem; }
+.v17-quick-btn { font-size: 0.75rem; }
+.v17-pill-btn { font-size: 0.77rem; }
+.v17-btn-gold,
+.v17-btn-soft { font-size: 0.86rem; }
+.v17-btn-cyan { font-size: 0.78rem; }
+.v17-link { font-size: 0.78rem; }
+.v17-dock-tab { font-size: 0.69rem; }
+.v17-radial-item { font-size: 0.68rem; }
+.v17-h { font-size: 0.9rem; font-weight: 700; }
+.c-label { font-size: 0.82rem; }
+.c-row-title { font-size: 0.94rem; }
+.h1 { font-family: var(--f-th); font-weight: 700; }
+
+/* ==========================================================================
+   2. Fields — every input, select and textarea (classed or bare)
+   ========================================================================== */
+
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='image'], [type='submit'])),
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  color: var(--text);
+  caret-color: var(--cyan);
+  font-family: var(--f-th);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: var(--field-inset);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+textarea {
+  min-height: 92px;
+  padding: 12px 14px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: var(--field-chevron), var(--field-sheen);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 13px center, 0 0;
+  background-size: 14px 14px, 100% 100%;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+select::-ms-expand { display: none; }
+select option,
+select optgroup {
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--f-th);
+}
+
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='image'], [type='submit']))::placeholder,
+textarea::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='image'], [type='submit'])):hover,
+select:hover,
+textarea:hover {
+  border-color: var(--field-border-hover);
+}
+
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='image'], [type='submit'])):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--field-border-focus);
+  box-shadow: var(--field-inset), var(--field-ring);
+}
+
+input:where(:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden'], [type='color'], [type='image'], [type='submit'])):disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+/* Native date/time controls follow the theme instead of the browser chrome */
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'],
+input[type='month'] {
+  font-variant-numeric: tabular-nums;
+}
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator,
+input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  box-shadow: 0 0 0 1000px var(--field-fill) inset;
+}
+
+/* Named field classes — same well, larger touch targets */
+.c-input {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  box-shadow: var(--field-inset);
+  color: var(--text);
+  font-family: var(--f-th);
+  font-size: 0.94rem;
+  outline: none;
+}
+.c-input:hover { border-color: var(--field-border-hover); }
+.c-input:focus { border-color: var(--field-border-focus); box-shadow: var(--field-inset), var(--field-ring); }
+select.c-input {
+  padding-right: 44px;
+  background-image: var(--field-chevron), var(--field-sheen);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 15px center, 0 0;
+  background-size: 15px 15px, 100% 100%;
+}
+textarea.c-input { padding: 13px 16px; }
+
+.c-amount-input {
+  font-family: var(--f-num);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.v17-input,
+.v17-select {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  box-shadow: var(--field-inset);
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.v17-select {
+  padding-right: 38px;
+  background-image: var(--field-chevron), var(--field-sheen);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 12px center, 0 0;
+  background-size: 14px 14px, 100% 100%;
+}
+.v17-input:focus,
+.v17-select:focus {
+  border-color: var(--field-border-focus);
+  box-shadow: var(--field-inset), var(--field-ring);
+}
+
+/* Inline amount field in the transaction form */
+.amount-input {
+  flex: 1;
+  min-width: 0;
+  height: 58px;
+  border-radius: 16px;
+  font-family: var(--f-num);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
+}
+
+/* Command bar: the row IS the field, the input inside stays borderless */
+.v17-cmd-row {
+  padding: 7px 8px 7px 14px;
+  border: 1px solid var(--field-border);
+  border-radius: 18px;
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  box-shadow: var(--field-inset);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.v17-cmd-row:focus-within {
+  border-color: var(--field-border-focus);
+  box-shadow: var(--field-inset), var(--field-ring);
+}
+.v17-cmd-input,
+.v17-cmd-input:hover,
+.v17-cmd-input:focus {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+.v17-mic {
+  background-color: rgba(63, 224, 255, 0.14);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  border: 1px solid rgba(63, 224, 255, 0.4);
+  box-shadow: var(--frame-hi);
+}
+
+/* Legacy quick sheet select */
+.ce-qs-wallet {
+  background-color: var(--field-fill);
+  background-image: var(--field-chevron), var(--field-sheen);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 12px center, 0 0;
+  background-size: 14px 14px, 100% 100%;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  color: var(--text);
+}
+
+/* ==========================================================================
+   3. Frames — cards, rows, groups share one hairline + one radius family
+   ========================================================================== */
+
+.v17-card {
+  border: 1px solid var(--frame-line-soft);
+  border-radius: 24px;
+  box-shadow: var(--frame-hi), 0 18px 36px -22px rgba(0, 0, 0, 0.85);
+}
+.v17-card--gold {
+  border-color: var(--frame-line);
+  box-shadow: var(--frame-hi), 0 20px 40px -22px rgba(0, 0, 0, 0.9);
+}
+.v17-quick-btn {
+  border: 1px solid var(--frame-line-soft);
+  border-radius: 22px;
+  box-shadow: var(--frame-hi), 0 12px 24px -16px rgba(0, 0, 0, 0.9);
+}
+.v17-tx {
+  border: 1px solid var(--frame-line-soft);
+  border-radius: 18px;
+  box-shadow: var(--frame-hi);
+}
+.v17-tx:active { border-color: var(--frame-line); }
+.v17-parsed,
+.v17-ai-reply,
+.v17-asset-group {
+  border-color: var(--frame-line-soft);
+  box-shadow: var(--frame-hi);
+}
+.v17-ai-reply { border-color: rgba(168, 85, 247, 0.42); }
+.empty-3d {
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--frame-hi), var(--shadow-card);
+}
+.v17-prog {
+  background: rgba(154, 176, 204, 0.2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme='slate'] .c-card,
+:root[data-theme='slate'] .c-group,
+:root[data-theme='slate'] .inset-group,
+:root[data-theme='slate'] .c-soft,
+:root[data-theme='slate'] .ce-hero {
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--frame-hi), 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+}
+:root[data-theme='slate'] .ce-hero { border-color: var(--frame-line); }
+:root[data-theme='daylight'] .c-card,
+:root[data-theme='daylight'] .c-group,
+:root[data-theme='daylight'] .c-soft,
+:root[data-theme='daylight'] .inset-group {
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--frame-hi), 0 14px 30px -22px rgba(6, 16, 32, 0.3);
+}
+:root[data-theme='daylight'] .c-card,
+:root[data-theme='daylight'] .c-group { background: #ffffff; }
+
+/* ==========================================================================
+   4. Pills, chips, segments and secondary buttons — filled, not hollow
+   ========================================================================== */
+
+.v17-chip,
+.v17-pay,
+.f-chip,
+.c-chip {
+  color: var(--text);
+  border: 1px solid var(--frame-line-soft);
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  box-shadow: var(--frame-hi);
+  font-weight: 600;
+}
+.v17-chip:active,
+.v17-pay:active,
+.c-chip:active { border-color: var(--frame-line); }
+
+.v17-chip--on {
+  border-color: var(--chip-on-line);
+  background-color: transparent;
+  background-image: var(--chip-on-fill);
+  color: var(--chip-on-ink);
+  box-shadow: var(--frame-hi), 0 10px 22px -14px rgba(63, 224, 255, 0.55);
+}
+.v17-pay[aria-pressed='true'] {
+  border-color: var(--chip-on-line);
+  background-color: transparent;
+  background-image: var(--chip-on-fill);
+  color: var(--chip-on-ink);
+  box-shadow: var(--frame-hi);
+}
+.c-chip.on {
+  border-color: var(--chip-on-line);
+  background-color: transparent;
+  background-image: var(--chip-on-fill);
+  color: var(--chip-on-ink);
+  font-weight: 700;
+  box-shadow: var(--frame-hi);
+}
+
+/* Segmented control: filled track + lit active segment */
+.seg,
+.period-seg {
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--field-inset);
+}
+.seg button,
+.period-seg button { color: var(--text-2); font-weight: 600; }
+.seg button.on,
+.period-seg button.on {
+  background-color: transparent;
+  background-image: var(--chip-on-fill);
+  color: var(--chip-on-ink);
+  box-shadow: var(--frame-hi), 0 6px 14px -8px rgba(0, 0, 0, 0.5);
+}
+
+/* Ghost/outline buttons become solid secondary keys */
+.c-btn-line {
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  border: 1px solid var(--frame-line-soft);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--frame-hi);
+}
+.c-btn-soft,
+.v17-btn-soft {
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--frame-hi);
+}
+.v17-btn-cyan {
+  background-color: rgba(63, 224, 255, 0.12);
+  background-image: linear-gradient(180deg, rgba(63, 224, 255, 0.22), rgba(63, 224, 255, 0.06));
+  border: 1px solid rgba(63, 224, 255, 0.45);
+  box-shadow: var(--frame-hi);
+}
+
+/* Toggle track: same well as fields so the off-state is not a grey blob */
+.switch:not(.on) {
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--field-inset);
+}
+.v17-pill-btn {
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--frame-hi);
+}
+.v17-pill-btn.active {
+  border-color: var(--chip-on-line);
+  background-image: var(--chip-on-fill);
+  color: var(--chip-on-ink);
+}
+
+:root[data-theme='daylight'] .v17-chip--on,
+:root[data-theme='daylight'] .v17-pay[aria-pressed='true'],
+:root[data-theme='daylight'] .c-chip.on,
+:root[data-theme='daylight'] .seg button.on,
+:root[data-theme='daylight'] .period-seg button.on,
+:root[data-theme='daylight'] .v17-pill-btn.active {
+  background-color: #ffffff;
+  background-image: var(--chip-on-fill);
+  border-color: var(--chip-on-line);
+  color: #5c4309;
+  box-shadow: var(--frame-hi);
+}
+:root[data-theme='daylight'] .v17-btn-cyan {
+  color: #0a6d86;
+  border-color: rgba(10, 109, 134, 0.42);
+  background-color: rgba(10, 109, 134, 0.06);
+  background-image: linear-gradient(180deg, rgba(10, 109, 134, 0.16), rgba(10, 109, 134, 0.04));
+}
+:root[data-theme='daylight'] .v17-mic {
+  background-color: rgba(10, 109, 134, 0.08);
+  border-color: rgba(10, 109, 134, 0.36);
+}
+:root[data-theme='daylight'] .v17-chip,
+:root[data-theme='daylight'] .v17-pay,
+:root[data-theme='daylight'] .v17-quick-btn {
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--frame-hi);
+}
+
+/* ==========================================================================
+   5. Sheets, dock and overlays — same materials in both themes
+   ========================================================================== */
+
+.sheet {
+  border: 1px solid var(--frame-line);
+  border-bottom: 0;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(212, 175, 55, 0.16), transparent 62%),
+    linear-gradient(180deg, #14274a 0%, #0a1223 48%, #061020 100%);
+  box-shadow: 0 -22px 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(240, 215, 123, 0.24);
+}
+:root[data-theme='daylight'] .sheet {
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(212, 175, 55, 0.14), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f5f9fd 55%, #eaf0f7 100%);
+  box-shadow: 0 -20px 50px -18px rgba(6, 16, 32, 0.28), inset 0 1px 0 #fff;
+}
+.sheet-head .icon-btn {
+  background-color: var(--field-fill);
+  background-image: var(--field-sheen);
+  border: 1px solid var(--frame-line-soft);
+  box-shadow: var(--frame-hi);
+}
+:root[data-theme='daylight'] .sheet-head .icon-btn {
+  background-color: #ffffff;
+  background-image: none;
+}
+.backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root[data-theme='daylight'] .backdrop {
+  background: radial-gradient(120% 90% at 50% 100%, rgba(140, 103, 16, 0.1), transparent 62%), rgba(10, 22, 40, 0.42);
+}
+
+.v17-dock {
+  background: linear-gradient(180deg, rgba(17, 34, 60, 0.97) 0%, rgba(6, 12, 24, 0.98) 100%);
+  border: 1px solid var(--frame-line);
+  box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.v17-dock-tab { color: var(--text-2); }
+.v17-dock-tab[aria-current='page'] { color: var(--text); }
+:root[data-theme='daylight'] .v17-dock {
+  background: linear-gradient(180deg, #ffffff 0%, #f2f7fc 100%);
+  border-color: var(--frame-line);
+  box-shadow: 0 20px 40px -20px rgba(6, 16, 32, 0.4), inset 0 1px 0 #fff;
+}
+:root[data-theme='daylight'] .v17-dock-tab { color: #4a607c; }
+:root[data-theme='daylight'] .v17-dock-tab[aria-current='page'] { color: #061020; }
+
+.v17-radial-bg {
+  background: rgba(3, 8, 18, 0.78);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: v21Fade 0.18s ease-out both;
+}
+:root[data-theme='daylight'] .v17-radial-bg { background: rgba(10, 22, 40, 0.42); }
+.v17-radial-item {
+  background: linear-gradient(180deg, #172c4c 0%, #0d1c31 100%);
+  color: var(--text);
+  border-width: 1px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0);
+  animation: v21FanOut 0.32s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+:root[data-theme='daylight'] .v17-radial-item {
+  background: linear-gradient(180deg, #ffffff 0%, #eef4fb 100%);
+  color: #061020;
+  box-shadow: 0 14px 30px -12px rgba(6, 16, 32, 0.35), inset 0 1px 0 #fff;
+}
+
+.dialog {
+  border: 1px solid var(--frame-line);
+  background: linear-gradient(160deg, #14274a 0%, #0a1223 70%);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+:root[data-theme='daylight'] .dialog {
+  background: linear-gradient(160deg, #ffffff 0%, #f1f6fb 100%);
+  box-shadow: 0 30px 60px -24px rgba(6, 16, 32, 0.4), inset 0 1px 0 #fff;
+}
+.toast {
+  border: 1px solid var(--frame-line);
+}
+:root[data-theme='daylight'] .toast {
+  background: linear-gradient(180deg, #ffffff, #f2f7fc);
+  border-color: var(--frame-line);
+  color: #061020;
+}
+
+/* ==========================================================================
+   6. Performance — glass that is 92% opaque gains nothing from a blur pass
+   ========================================================================== */
+
+.v17-card,
+.v17-quick-btn,
+.v17-tx,
+.v17-chip,
+.v17-pay,
+.c-card,
+.c-group,
+.c-soft,
+.inset-group,
+.ce-hero,
+.empty-3d,
+.v18-count-chip,
+.v18-mini-stat,
+.v18-burst-pill,
+.v18-burst-ring,
+.toast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Sticky header: the one place a backdrop blur still earns its cost — content
+   scrolls underneath it. Smaller radius + more opaque scrim keeps text crisp. */
+.v17-top {
+  background: linear-gradient(180deg, rgba(4, 10, 22, 0.88) 0%, rgba(4, 10, 22, 0.68) 66%, rgba(4, 10, 22, 0) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+:root[data-theme='daylight'] .v17-top {
+  background: linear-gradient(180deg, rgba(238, 244, 250, 0.94) 0%, rgba(238, 244, 250, 0.78) 66%, rgba(238, 244, 250, 0) 100%);
+}
+.v17-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.v17-top > div:first-child { min-width: 0; }
+
+/* Full-screen SVG turbulence grain: expensive full-viewport filter for ~5% opacity */
+.v17-shell::after { display: none; }
+
+/* Ambient body art: two hairline grids + one contour instead of five layers + mask */
+:root[data-theme='slate'] body::before {
+  background-image:
+    repeating-radial-gradient(circle at 2% -8%, rgba(140, 255, 198, 0.2) 0 1px, transparent 1px 38px),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: auto, 52px 52px, 52px 52px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+
+/* Page background image is not animatable; the transition only cost a repaint */
+.v17-shell { transition: none; }
+
+/* Continuous sheen loops kept the compositor awake on every gold button */
+.c-btn-primary::after,
+.v17-btn-gold::after,
+.v18-btn--gold::before {
+  animation: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .v18-btn--gold:hover::before {
+    animation: v18BtnSweep 0.7s ease-out;
+  }
+}
+
+/* Tab panes: opacity-only entry (no transform, no stagger delay) so switching
+   between tabs feels instant instead of re-choreographed on every visit. */
+.v17-stack > *:nth-child(n) {
+  animation: v21PaneIn 0.2s ease-out both;
+  animation-delay: 0s;
+}
+
+/* Dock FAB fan (CSS replacement for the previous framer-motion springs) */
+@keyframes v21Fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes v21FanOut {
+  from { opacity: 0; transform: translate3d(0, 0, 0) scale(0.4); }
+  to { opacity: 1; transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0) scale(1); }
+}
+@keyframes v21PaneIn {
+  from { opacity: 0.01; }
+  to { opacity: 1; }
+}
+
+/* Icon FX tile hover/press (CSS replacement for the previous motion spans) */
+.ce-fx-stage {
+  transition: transform 0.2s cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+@media (hover: hover) {
+  .ce-fx-stage:hover { transform: translateY(-1.5px) scale(1.06); }
+}
+.ce-fx-stage:active { transform: scale(0.94); }
+
+@media (prefers-reduced-motion: reduce) {
+  .v17-stack > *:nth-child(n),
+  .v17-radial-bg,
+  .v17-radial-item {
+    animation: none !important;
+  }
+  .v17-radial-item { transform: translate3d(var(--rx, 0px), var(--ry, 0px), 0); }
+  .ce-fx-stage,
+  .ce-fx-stage:hover,
+  .ce-fx-stage:active { transform: none; transition: none; }
+}
