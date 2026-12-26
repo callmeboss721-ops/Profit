@@ -30,6 +30,12 @@ import {
   ChartPie,
   AudioLines,
   CircleCheck,
+  Banknote,
+  CreditCard,
+  RefreshCw,
+  Globe,
+  Lock,
+  ChartColumn,
 } from 'lucide-react';
 
 const ICONS = {
@@ -64,6 +70,12 @@ const ICONS = {
   home: House,
   piggy: PiggyBank,
   pie: ChartPie,
+  cash: Banknote,
+  card: CreditCard,
+  exchange: RefreshCw,
+  globe: Globe,
+  lock: Lock,
+  chart: ChartColumn,
 };
 
 /** Crisp 24px-grid mini icons rendered in `currentColor`. */

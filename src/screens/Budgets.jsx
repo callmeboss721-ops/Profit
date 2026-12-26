@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useStore } from '../lib/store';
 import { categorySpent, budgetLevel } from '../lib/calc';
 import { fmtTHB, monthLabel, daysInMonth } from '../lib/format';
 import { CategoryIcon, EmptyVisual, PngIcon, Menu26Icon, useUi } from '../components/ui';
-import { BudgetForm } from '../components/forms';
+const BudgetForm = lazy(() => import('../components/forms').then((m) => ({ default: m.BudgetForm })));
 
 const LEVEL_COLOR = { ok: 'var(--ok)', warn: 'var(--warn)', over: 'var(--expense)' };
 
@@ -274,7 +274,9 @@ export default function Budgets({ embedded = false }) {
         })
       )}
 
-      {form && <BudgetForm initial={form.id ? form : null} onClose={() => setForm(null)} />}
+      <Suspense fallback={null}>
+        {form && <BudgetForm initial={form.id ? form : null} onClose={() => setForm(null)} />}
+      </Suspense>
     </>
   );
 

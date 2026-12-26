@@ -562,13 +562,18 @@ export function TxRealAvatar({ tx, size = 44, interactivePhoto = false }) {
   return <CategoryIcon cat={cat} transfer={false} size={size} />;
 }
 
-let sheetSeq = 60;
+let overlaySeq = 60;
+
+// Sheets accumulate their z-index for the lifetime of the session, so confirm
+// dialogs, toasts and lightboxes must draw from the same counter to stay on top
+// of whichever sheet opened before them.
+function allocOverlayZ(span = 2) {
+  overlaySeq += span;
+  return overlaySeq;
+}
 
 export function Sheet({ title, onClose, children, full = false, right }) {
-  const [zBase] = useState(() => {
-    sheetSeq += 2;
-    return sheetSeq;
-  });
+  const [zBase] = useState(() => allocOverlayZ(2));
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.();
@@ -619,18 +624,18 @@ export function UiProvider({ children }) {
   const confirm = useCallback(
     (opts) =>
       new Promise((resolve) => {
-        setDialog({ ...opts, resolve });
+        setDialog({ ...opts, resolve, zBase: allocOverlayZ(2) });
       }),
     [],
   );
   const showToast = useCallback((msg) => {
-    setToast(msg);
+    setToast({ msg, zBase: allocOverlayZ(2) });
     clearTimeout(window.__toastT);
     window.__toastT = setTimeout(() => setToast(null), 2200);
   }, []);
 
   const openSlip = useCallback((opts) => {
-    setSlipModal(opts);
+    setSlipModal({ ...opts, zBase: allocOverlayZ(2) });
   }, []);
 
   const close = (v) => {
@@ -644,8 +649,8 @@ export function UiProvider({ children }) {
       {dialog &&
         createPortal(
           <>
-            <div className="backdrop dialog-backdrop" onClick={() => close(false)} />
-            <div className="dialog" role="alertdialog" aria-modal="true">
+            <div className="backdrop dialog-backdrop" style={{ zIndex: dialog.zBase }} onClick={() => close(false)} />
+            <div className="dialog" role="alertdialog" aria-modal="true" style={{ zIndex: dialog.zBase + 1 }}>
               <h3 className="h1" style={{ marginBottom: 8 }}>{dialog.title}</h3>
               {dialog.message && <p className="muted" style={{ margin: '0 0 18px', fontWeight: 300 }}>{dialog.message}</p>}
               <div className="row" style={{ gap: 10 }}>
@@ -667,12 +672,12 @@ export function UiProvider({ children }) {
           document.body,
         )}
       {slipModal && <SlipLightbox {...slipModal} onClose={() => setSlipModal(null)} />}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && <div className="toast" role="status" style={{ zIndex: toast.zBase }}>{toast.msg}</div>}
     </UiCtx.Provider>
   );
 }
 
-function SlipLightbox({ src: initialSrc, slipId, caption, onClose }) {
+function SlipLightbox({ src: initialSrc, slipId, caption, onClose, zBase }) {
   const { getSlipUrl } = useStore();
   const [src, setSrc] = useState(initialSrc || null);
   const [loading, setLoading] = useState(!initialSrc && Boolean(slipId));
@@ -698,7 +703,7 @@ function SlipLightbox({ src: initialSrc, slipId, caption, onClose }) {
   }, [initialSrc, slipId, getSlipUrl, onClose]);
 
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label="ดูสลิปขยายเต็มจอ">
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label="ดูสลิปขยายเต็มจอ" style={{ zIndex: zBase }}>
       <div className="lightbox-bar">
         <div className="col grow" style={{ gap: 0 }}>
           <span style={{ fontWeight: 600 }}>รูปสลิป</span>

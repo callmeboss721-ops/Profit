@@ -60,6 +60,14 @@ const WALLET_ALIASES = [
   { code: 'CASH', rx: alias(['cash'], ['เงินสด']) },
 ];
 
+// Payment-method words say how the user paid, not what they bought, so keep
+// them out of the saved note when descriptive words remain.
+const PAYMENT_TOKEN_RX = [
+  alias(['promptpay'], ['พร้อมเพย์']),
+  alias(['visa'], ['วีซ่า']),
+  alias(['mastercard'], []),
+];
+
 const EXPENSE_CAT_RULES = [
   { id: 'exp-food', rx: /กาแฟ|ข้าว|อาหาร|ชาไข่มุก|ชานม|ขนม|มื้อ|ก๋วยเตี๋ยว|หมูกระทะ|ชาบู|บุฟเฟต์|น้ำดื่ม|เซเว่น|7-11|cafe|coffee|food|lunch|dinner|grabfood|lineman/i },
   { id: 'exp-transport', rx: /น้ำมัน|ปตท|บางจาก|เชลล์|ทางด่วน|รถไฟฟ้า|bts|mrt|แท็กซี่|วิน|เดินทาง|จอดรถ|grab|bolt|ค่ารถ/i },
@@ -119,6 +127,13 @@ export function parseQuickCommandLine(rawInput, { wallets = [], categories = [] 
       }
       break;
     }
+  }
+
+  for (const rx of PAYMENT_TOKEN_RX) {
+    if (!rx.test(working)) continue;
+    const stripped = working.replace(rx, ' ').replace(/\s+/g, ' ').trim();
+    if (stripped.replace(/[\d,.\s฿]/g, '').length >= 2) working = stripped;
+    break;
   }
 
   // Extract amount token (supports 65, 1,250.50, ฿120, 120บาท, 50usdt)
