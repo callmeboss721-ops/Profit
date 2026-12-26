@@ -3,6 +3,7 @@ import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
 import { computeCashflowPulse } from '../lib/cashflowPulse';
 import { CategoryIcon, Menu26Icon } from '../components/ui';
+import MiniIcon from '../components/MiniIcon';
 import V17QuickCapture from '../components/V17QuickCapture';
 
 const FILTERS = [
@@ -31,10 +32,10 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
   const rows = recent.slice(0, 8);
 
   const quick = [
-    { icon: 'act-income-in', label: '+ รายรับ', tone: 'inc', run: () => openQuickAdd('income') },
-    { icon: 'act-expense-out', label: '− รายจ่าย', tone: 'exp', run: () => openQuickAdd('expense') },
-    { icon: 'act-scan-slip', label: 'สแกนสลิป', tone: '', run: () => openBatchSlips() },
-    { icon: 'act-transfer', label: 'โอนกระเป๋า', tone: '', run: () => go('wallets') },
+    { icon: 'income', label: '+ รายรับ', tone: 'inc', run: () => openQuickAdd('income') },
+    { icon: 'expense', label: '− รายจ่าย', tone: 'exp', run: () => openQuickAdd('expense') },
+    { icon: 'scan', label: 'สแกนสลิป', tone: '', run: () => openBatchSlips() },
+    { icon: 'transfer', label: 'โอนกระเป๋า', tone: '', run: () => go('wallets') },
   ];
 
   return (
@@ -42,7 +43,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
       <section aria-label="ทางลัดด่วน" className="v17-quick">
         {quick.map((q) => (
           <button key={q.label} type="button" className={`v17-quick-btn ${q.tone ? `v17-quick-btn--${q.tone}` : ''}`} onClick={q.run}>
-            <Menu26Icon name={q.icon} size={36} />
+            <MiniIcon name={q.icon} size={19} tile tone={q.tone} />
             <span>{q.label}</span>
           </button>
         ))}

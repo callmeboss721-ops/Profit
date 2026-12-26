@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { telegramUser } from '../lib/telegram';
 import { sfx } from '../lib/soundFx';
+import { announceTransaction, isVoiceSupported } from '../lib/voiceFx';
 import { Sheet, BrandMark, Switch, PngIcon, Menu26Icon, useUi } from './ui';
 
 export const PROFILE_COVERS = [
@@ -660,9 +661,11 @@ export function SoundStudioSheet({ onClose }) {
   const pack = sp.pack || 'crystal';
   const volume = typeof sp.volume === 'number' ? sp.volume : 0.65;
   const haptics = sp.haptics !== false;
+  const voice = sp.voice !== false;
+  const voiceSupported = isVoiceSupported();
 
   const patchSound = async (delta) => {
-    const next = { enabled, pack, volume, haptics, ...delta };
+    const next = { enabled, pack, volume, haptics, voice, ...delta };
     await updateSettings({ soundPrefs: next });
   };
 
@@ -725,6 +728,38 @@ export function SoundStudioSheet({ onClose }) {
             onTouchEnd={() => sfx.tap({ force: true })}
             style={{ accentColor: 'var(--accent)', padding: 0, minHeight: 28, border: 'none', background: 'transparent' }}
           />
+        </div>
+
+        <div className="card stack" style={{ gap: 10 }}>
+          <div className="between">
+            <div className="row" style={{ gap: 12 }}>
+              <Menu26Icon name="menu-sound" size={40} />
+              <div className="col" style={{ gap: 1 }}>
+                <span style={{ fontWeight: 600 }}>เสียงทำรายการภาษาไทย</span>
+                <span className="label-xs">
+                  {voiceSupported
+                    ? 'อ่านยืนยันทุกครั้งที่บันทึกรายรับ รายจ่าย หรือโอนเงิน ด้วยเสียงภาษาไทย (th-TH)'
+                    : 'เบราว์เซอร์นี้ไม่รองรับเสียงพูด — ระบบเสียงชิมยังทำงานปกติ'}
+                </span>
+              </div>
+            </div>
+            <Switch
+              on={voice && voiceSupported}
+              onChange={async (v) => {
+                await patchSound({ voice: v });
+                toast(v ? 'เปิดเสียงพูดยืนยันรายการแล้ว' : 'ปิดเสียงพูดยืนยันรายการ');
+              }}
+              label="เปิดเสียงพูดยืนยันรายการภาษาไทย"
+            />
+          </div>
+          <button
+            type="button"
+            className="btn-ghost"
+            disabled={!voiceSupported || !voice}
+            onClick={() => announceTransaction({ type: 'expense', amount: 120, currency: 'THB' }, { force: true })}
+          >
+            ทดสอบเสียง: “บันทึกรายจ่าย หนึ่งร้อยยี่สิบบาท แล้ว”
+          </button>
         </div>
 
         <div className="card between">
