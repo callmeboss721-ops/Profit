@@ -32,8 +32,12 @@ export default function V17Goals() {
     const totalDays = daysInMonth(y, m);
     const daysLeft = Math.max(1, totalDays - now.getDate() + 1);
     const budgetSum = activeBudgets.reduce((s, b) => s + Number(b.amount || 0), 0);
-    const cap = Number(settings?.monthlySpendTarget) > 0 ? Number(settings.monthlySpendTarget) : budgetSum;
-    const spent = activeBudgets.reduce((s, b) => s + categorySpent(transactions, b.categoryId, y, m, fxMap), 0);
+    const monthlyTarget = Number(settings?.monthlySpendTarget) > 0 ? Number(settings.monthlySpendTarget) : 0;
+    const cap = monthlyTarget > 0 ? monthlyTarget : budgetSum;
+    const spent =
+      monthlyTarget > 0
+        ? Number(pulse.monthExpense) || 0
+        : activeBudgets.reduce((s, b) => s + categorySpent(transactions, b.categoryId, y, m, fxMap), 0);
     const lv = cap > 0 ? budgetLevel(spent, cap) : { pct: 0, level: 'ok' };
     return {
       cap,
@@ -44,7 +48,7 @@ export default function V17Goals() {
       safePerDay: cap > 0 ? Math.max(0, Math.round((cap - spent) / daysLeft)) : 0,
       count: activeBudgets.length,
     };
-  }, [activeBudgets, activeTx, transactions, categories, fxMap, settings?.monthlySpendTarget, now]);
+  }, [activeBudgets, activeTx, transactions, categories, fxMap, settings?.monthlySpendTarget, now, pulse.monthExpense]);
 
   const goalCount = activeLifeGoals.filter((g) => g.area === 'finance' || !g.unit || ['บาท', 'THB', '฿'].includes(String(g.unit).trim())).length;
 

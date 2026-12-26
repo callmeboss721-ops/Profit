@@ -224,7 +224,7 @@ export function RecurringPage({ onClose }) {
         )}
       </div>
 
-      {form && <RecurringForm initial={form.id ? form : null} onClose={() => setForm(null)} />}
+      {form && <RecurringForm initial={form} onClose={() => setForm(null)} />}
     </Sheet>
   );
 }
@@ -233,7 +233,7 @@ function RecurringForm({ initial, onClose }) {
   const { activeWallets, categories, usdtRate, saveRecurring, deleteRecurring } = useStore();
   const { confirm, toast } = useUi();
   const [type, setType] = useState(initial?.type || 'expense');
-  const [amount, setAmount] = useState(initial ? String(initial.amount) : '');
+  const [amount, setAmount] = useState(initial?.amount != null ? String(initial.amount) : '');
   const [currency, setCurrency] = useState(initial?.currency || 'THB');
   const [categoryId, setCategoryId] = useState(initial?.categoryId || categories.find((c) => c.type === 'expense' && !c.deletedAt)?.id || '');
   const [merchantCode, setMerchantCode] = useState(initial?.merchantCode || '');
@@ -264,7 +264,7 @@ function RecurringForm({ initial, onClose }) {
       frequency,
       nextRunDate,
       note: note.trim(),
-      active: initial ? initial.active : true,
+      active: initial?.active ?? true,
     });
     toast('บันทึกรายการประจำแล้ว');
     onClose();
@@ -279,7 +279,7 @@ function RecurringForm({ initial, onClose }) {
   };
 
   return (
-    <Sheet title={initial ? 'แก้ไขรายการประจำ' : 'เพิ่มรายการประจำ'} onClose={onClose}>
+    <Sheet title={initial?.id ? 'แก้ไขรายการประจำ' : 'เพิ่มรายการประจำ'} onClose={onClose}>
       <div className="stack">
         <div className="seg">
           <button type="button" className={type === 'expense' ? 'on t-expense' : ''} onClick={() => { setType('expense'); setCategoryId(''); }}>รายจ่าย</button>
@@ -371,7 +371,7 @@ function RecurringForm({ initial, onClose }) {
         </div>
 
         <button id="rec-save" className="btn-gold" disabled={!(amt > 0)} onClick={save}>บันทึก</button>
-        {initial && <button className="btn-danger" onClick={del}><PngIcon name="trash" size={18} /> ลบรายการประจำ</button>}
+        {initial?.id && <button className="btn-danger" onClick={del}><PngIcon name="trash" size={18} /> ลบรายการประจำ</button>}
       </div>
     </Sheet>
   );

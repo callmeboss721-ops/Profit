@@ -32,7 +32,11 @@ export function computeCashflowPulse({ activeTx = [], activeWallets = [], fxMap 
       : Math.max(monthExpense, Math.min(90000, Math.max(15000, liquid / FALLBACK_CADENCE_DAYS)));
   const runwayMonths = burn > 0 ? liquid / burn : 12;
   const dailyAllowance = burn / 30;
-  const safePerDay = Math.max(0, Math.round(dailyAllowance - spentToday));
+  const daysLeftInMonth = Math.max(1, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1);
+  const safePerDay =
+    budget > 0
+      ? Math.max(0, Math.round((budget - monthExpense) / daysLeftInMonth))
+      : Math.max(0, Math.round(dailyAllowance - spentToday));
   const runwayDeg = Math.round(Math.max(18, Math.min(360, (Math.min(runwayMonths, 18) / 18) * 360)));
 
   return {
