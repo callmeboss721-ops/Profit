@@ -1,17 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { resolveRateTHB, walletBalance, walletBalanceTHB } from '../lib/calc';
 import { inferChannelFromWallet } from '../lib/channels';
 import { fmtCurrency, fmtTHB, round2 } from '../lib/format';
 import { GROUPS } from '../lib/logos';
 import { Menu26Icon, WalletLogo, useUi } from '../components/ui';
+import MiniIcon from '../components/MiniIcon';
 import { WalletForm } from '../components/forms';
 
 /* fmtCurrency/fmtTHB return absolute values — prefix the sign so debts stay unambiguous */
 const signed = (n) => `${Number(n) < 0 ? '−' : ''}`;
 
+const GROUP_ICON = {
+  bank: 'bank',
+  ewallet: 'wallet',
+  crypto: 'coins',
+  cash: 'cash',
+};
+
 export default function V17Wallets({ openWalletManager }) {
-  const { activeWallets, activeTx, transactions, fxMap, settings, saveTransaction } = useStore();
+  const { activeWallets, activeTx, transactions, fxMap, settings, saveTransaction, updateSettings } = useStore();
   const { toast } = useUi();
   const hide = Boolean(settings?.hideBalance);
 
@@ -21,6 +29,8 @@ export default function V17Wallets({ openWalletManager }) {
   const [toId, setToId] = useState('');
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
+  const transferRef = useRef(null);
+  const amountRef = useRef(null);
 
   const rows = useMemo(
     () =>
@@ -34,6 +44,10 @@ export default function V17Wallets({ openWalletManager }) {
     [activeWallets, transactions, fxMap],
   );
   const netWorth = rows.reduce((s, r) => s + r.thb, 0);
+  const currencyCount = useMemo(
+    () => new Set(activeWallets.map((w) => (w.currency || 'THB').toUpperCase())).size,
+    [activeWallets],
+  );
 
   const from = activeWallets.find((w) => w.id === fromId) || activeWallets[0] || null;
   const to =
@@ -41,6 +55,36 @@ export default function V17Wallets({ openWalletManager }) {
     activeWallets.find((w) => w.id !== from?.id) ||
     null;
   const fromBalance = from ? rows.find((r) => r.wallet.id === from.id)?.native ?? 0 : 0;
+
+  const focusTransfer = () => {
+    transferRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.setTimeout(() => amountRef.current?.focus({ preventScroll: true }), 320);
+  };
+
+  const swapDirection = () => {
+    if (!from || !to) return;
+    setFromId(to.id);
+    setToId(from.id);
+  };
+
+  const toggleHide = async () => {
+    const next = !hide;
+    try {
+      await updateSettings({ hideBalance: next });
+      toast(next ? 'ซ่อนยอดเงินทุกกระเป๋าแล้ว' : 'แสดงยอดเงินทุกกระเป๋าแล้ว');
+    } catch (e) {
+      toast(e?.message || 'อัปเดตการซ่อนยอดไม่สำเร็จ');
+    }
+  };
+
+  const quick = [
+    { key: 'add', icon: 'plus', label: 'เพิ่มกระเป๋า', tone: 'gold', run: () => setAdding(true) },
+    { key: 'transfer', icon: 'transfer', label: 'โอนย้าย', tone: '', run: focusTransfer },
+    { key: 'hide', icon: hide ? 'eye' : 'eyeOff', label: hide ? 'แสดงยอด' : 'ซ่อนยอด', tone: '', pressed: hide, run: toggleHide },
+    openWalletManager
+      ? { key: 'manage', icon: 'settings', label: 'จัดการบัญชี', tone: 'violet', run: openWalletManager }
+      : null,
+  ].filter(Boolean);
 
   const executeTransfer = async () => {
     if (busy || !from || !to) return;
@@ -88,43 +132,74 @@ export default function V17Wallets({ openWalletManager }) {
   return (
     <div className="v17-stack" data-layer="screen/wallets">
       <section aria-label="ทรัพย์สินรวมทุกกระเป๋า" className="v17-card v17-card--gold">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ minWidth: 0 }}>
             <p className="v17-note">ทรัพย์สินและสภาพคล่องทุกกระเป๋า</p>
             <p className={`v17-pulse-amount v17-blur ${hide ? 'is-hidden' : ''}`} style={{ margin: '4px 0 0', color: 'var(--gold-2)' }}>
               {hide ? '฿ ••••••' : `${signed(netWorth)}${fmtTHB(netWorth)}`}
             </p>
-            <p className="v17-note" style={{ marginTop: 4 }}>
-              {activeWallets.length} กระเป๋าทั้งหมด · {activeTx.length} รายการในสมุดบัญชี
-            </p>
           </div>
-          <Menu26Icon name="nav-portfolio-emerald" size={54} />
+          <MiniIcon name="wallet" size={26} tile tone="gold" className="v18-mini-tile--lg" />
         </div>
-        <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
-          <button type="button" className="v17-btn-gold" style={{ flex: 1 }} onClick={() => setAdding(true)}>
-            + เพิ่มกระเป๋า
-          </button>
-          {openWalletManager && (
-            <button type="button" className="v17-btn-soft" onClick={openWalletManager}>
-              จัดการทั้งหมด
-            </button>
-          )}
+        <div className="v18-mini-stats">
+          <span className="v18-mini-stat">
+            <MiniIcon name="wallet" size={15} tile className="v18-mini-tile--sm" />
+            <span>
+              <b className="num">{activeWallets.length}</b> กระเป๋า
+            </span>
+          </span>
+          <span className="v18-mini-stat">
+            <MiniIcon name="globe" size={15} tile tone="gold" className="v18-mini-tile--sm" />
+            <span>
+              <b className="num">{currencyCount}</b> สกุลเงิน
+            </span>
+          </span>
+          <span className="v18-mini-stat">
+            <MiniIcon name="receipt" size={15} tile tone="inc" className="v18-mini-tile--sm" />
+            <span>
+              <b className="num">{activeTx.length}</b> รายการ
+            </span>
+          </span>
         </div>
       </section>
 
-      <section data-layer="card/one-tap-transfer" aria-label="โอนย้ายเงินระหว่างกระเป๋า" className="v17-card">
+      <section aria-label="ทางลัดกระเป๋า" className="v17-quick" style={quick.length < 4 ? { gridTemplateColumns: `repeat(${quick.length}, 1fr)` } : undefined}>
+        {quick.map((q) => (
+          <button
+            key={q.key}
+            type="button"
+            className="v17-quick-btn"
+            aria-pressed={q.pressed === undefined ? undefined : q.pressed}
+            onClick={q.run}
+          >
+            <MiniIcon name={q.icon} size={19} tile tone={q.tone} />
+            <span>{q.label}</span>
+          </button>
+        ))}
+      </section>
+
+      <section
+        ref={transferRef}
+        data-layer="card/one-tap-transfer"
+        aria-label="โอนย้ายเงินระหว่างกระเป๋า"
+        className="v17-card"
+        style={{ scrollMarginTop: 84 }}
+      >
         <div className="v17-card-head">
           <h2 className="v17-h">โอนย้ายเงินระหว่างกระเป๋า (1-Tap Transfer)</h2>
-          <Menu26Icon name="act-transfer" size={24} />
+          <MiniIcon name="transfer" size={19} tile />
         </div>
 
         {activeWallets.length < 2 ? (
           <p className="v17-note">เพิ่มกระเป๋าอย่างน้อย 2 ใบเพื่อโอนย้ายเงินระหว่างกัน</p>
         ) : (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
+            <div className="v18-transfer-grid">
               <label style={{ display: 'grid', gap: 4 }}>
-                <span className="v17-kicker">จาก</span>
+                <span className="v17-kicker v18-kicker-ic">
+                  <MiniIcon name="upRight" size={13} strokeWidth={2.4} />
+                  จาก
+                </span>
                 <select className="v17-select" value={from?.id || ''} onChange={(e) => setFromId(e.target.value)}>
                   {activeWallets.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -133,8 +208,14 @@ export default function V17Wallets({ openWalletManager }) {
                   ))}
                 </select>
               </label>
+              <button type="button" className="v18-swap" onClick={swapDirection} aria-label="สลับกระเป๋าต้นทางและปลายทาง">
+                <MiniIcon name="exchange" size={16} strokeWidth={2.4} />
+              </button>
               <label style={{ display: 'grid', gap: 4 }}>
-                <span className="v17-kicker">ไป</span>
+                <span className="v17-kicker v18-kicker-ic">
+                  <MiniIcon name="downLeft" size={13} strokeWidth={2.4} />
+                  ไป
+                </span>
                 <select className="v17-select" value={to?.id || ''} onChange={(e) => setToId(e.target.value)}>
                   {activeWallets
                     .filter((w) => w.id !== from?.id)
@@ -148,6 +229,7 @@ export default function V17Wallets({ openWalletManager }) {
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <input
+                ref={amountRef}
                 className="v17-input"
                 inputMode="decimal"
                 aria-label="จำนวนเงินที่โอน"
@@ -156,13 +238,18 @@ export default function V17Wallets({ openWalletManager }) {
                 onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ''))}
               />
               <button type="button" className="v17-btn-gold" onClick={executeTransfer} disabled={busy}>
+                <MiniIcon name="transfer" size={16} strokeWidth={2.4} />
                 {busy ? 'กำลังโอน…' : 'โอนทันที'}
               </button>
             </div>
             {from && (
-              <p className="v17-note" style={{ marginTop: 8 }}>
-                {from.name}: ใช้ได้ <b className="num">{hide ? '••••' : `${signed(fromBalance)}${fmtCurrency(fromBalance, from.currency || 'THB')}`}</b>
-                {to ? ` → ปลายทาง ${to.name}` : ''}
+              <p className="v17-note v18-note-ic" style={{ marginTop: 8 }}>
+                <MiniIcon name="wallet" size={14} strokeWidth={2.2} />
+                <span>
+                  {from.name}: ใช้ได้{' '}
+                  <b className="num">{hide ? '••••' : `${signed(fromBalance)}${fmtCurrency(fromBalance, from.currency || 'THB')}`}</b>
+                  {to ? ` → ปลายทาง ${to.name}` : ''}
+                </span>
               </p>
             )}
           </>
@@ -172,7 +259,10 @@ export default function V17Wallets({ openWalletManager }) {
       <section aria-label="กระเป๋าเงินทั้งหมด">
         <div className="v17-card-head">
           <h2 className="v17-h">กระเป๋าเงินทั้งหมด</h2>
-          <span className="v17-note">{activeWallets.length} ใบ</span>
+          <span className="v18-count-chip">
+            <MiniIcon name="wallet" size={13} strokeWidth={2.4} />
+            {activeWallets.length} ใบ
+          </span>
         </div>
 
         {rows.length === 0 ? (
@@ -181,7 +271,8 @@ export default function V17Wallets({ openWalletManager }) {
             <h3 className="v17-h">ยังไม่มีกระเป๋าเงิน</h3>
             <p className="v17-note">เพิ่มบัญชีธนาคาร วอลเล็ท หรือเงินสด เพื่อเริ่มติดตามยอดเงิน</p>
             <button type="button" className="v17-btn-gold" style={{ marginTop: 6 }} onClick={() => setAdding(true)}>
-              + เพิ่มกระเป๋าแรก
+              <MiniIcon name="plus" size={16} strokeWidth={2.4} />
+              เพิ่มกระเป๋าแรก
             </button>
           </div>
         ) : (
@@ -195,6 +286,12 @@ export default function V17Wallets({ openWalletManager }) {
                   <span className="v17-tx-body">
                     <span className="v17-tx-title">{w.name}</span>
                     <span className="v17-tx-sub">
+                      <MiniIcon
+                        name={GROUP_ICON[w.group] || 'wallet'}
+                        size={14}
+                        strokeWidth={2.2}
+                        className="v18-inline-ic"
+                      />
                       <span className="truncate">
                         {groupLabel} · {(w.currency || 'THB').toUpperCase()}
                         {w.last4 ? ` ••${w.last4}` : ''}

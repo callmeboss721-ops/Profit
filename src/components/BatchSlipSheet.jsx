@@ -5,11 +5,16 @@ import { fmtTHB, round2 } from '../lib/format';
 import { findMerchant } from '../lib/merchants';
 import { inferChannelFromWallet } from '../lib/channels';
 import { haptic } from '../lib/telegram';
+import {
+  analyzeStatementFile,
+  classifyIntakeFile,
+  normalizeImageFile,
+} from '../lib/fileIntake';
+import { suggestCategoryId } from '../lib/autoRules';
+import { detectMerchantCode } from '../lib/merchantRules';
 import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, PngBadge, PngIcon, Steps, useUi } from './ui';
 
-const MAX_SLIP = 5 * 1024 * 1024;
-
-export default function BatchSlipSheet({ onClose }) {
+export default function BatchSlipSheet({ onClose, initialPick = null }) {
   const {
     activeWallets,
     categories,
@@ -25,9 +30,36 @@ export default function BatchSlipSheet({ onClose }) {
   const [scanning, setScanning] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [saving, setSaving] = useState(false);
-  const inputRef = useRef(null);
+  const albumRef = useRef(null);
+  const filesRef = useRef(null);
 
   const fxMap = useMemo(() => ({ USDT: usdtRate || 34.5, ...(settings?.fxRates || {}) }), [usdtRate, settings]);
+
+  // Shortcut from Quick Capture: open the phone album / file chooser right away.
+  useEffect(() => {
+    if (!initialPick) return undefined;
+    const timer = window.setTimeout(() => {
+      if (initialPick === 'album') albumRef.current?.click();
+      else if (initialPick === 'files') filesRef.current?.click();
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [initialPick]);
+
+  const resolveDocCategory = (draft, type) => {
+    if (type === 'transfer') return 'transfer';
+    const active = categories.filter((c) => !c.deletedAt && c.type === type);
+    if (draft.categoryName) {
+      const hit = active.find((c) => c.id === draft.categoryName || c.name === draft.categoryName);
+      if (hit) return hit.id;
+    }
+    const suggested = suggestCategoryId({
+      text: `${draft.note || ''} ${draft.categoryName || ''}`,
+      type,
+      categories,
+      rules: settings?.autoRules,
+    });
+    return suggested || (type === 'income' ? 'inc-sales' : 'exp-other');
+  };
 
   // Revoke object URLs on unmount
   useEffect(() => {
@@ -37,40 +69,59 @@ export default function BatchSlipSheet({ onClose }) {
   }, []); // eslint-disable-line
 
   const handleFiles = async (e) => {
-    const fileList = Array.from(e.target.files || []);
-    e.target.value = '';
+    const input = e.target;
+    const fileList = Array.from(input.files || []);
+    input.value = '';
     if (!fileList.length) return;
 
-    const validFiles = fileList.filter((f) => {
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return false;
-      if (f.size > MAX_SLIP) return false;
-      return true;
-    });
+    const imageFiles = [];
+    const docFiles = [];
+    const skipped = [];
+    for (const f of fileList) {
+      const kind = classifyIntakeFile(f);
+      if (kind === 'image') imageFiles.push(f);
+      else if (kind === 'pdf' || kind === 'table' || kind === 'text' || kind === 'json') docFiles.push(f);
+      else skipped.push(`${f.name || 'ไฟล์'}: ยังไม่รองรับชนิดไฟล์นี้`);
+    }
 
-    if (!validFiles.length) {
-      toast('กรุณาเลือกไฟล์รูปภาพ JPG, PNG หรือ WEBP ขนาดไม่เกิน 5MB');
+    const total = imageFiles.length + docFiles.length;
+    if (!total) {
+      toast('ยังไม่รองรับไฟล์ชนิดนี้ — รองรับรูปภาพ (รวม HEIC), PDF, CSV, TXT และ JSON');
       return;
     }
 
     setScanning(true);
-    setProgress({ done: 0, total: validFiles.length });
+    setProgress({ done: 0, total });
 
     // Track intra-batch duplicates (e.g., selecting the exact same screenshot twice in one batch)
     const seenHashes = new Set(rows.map((r) => r.slipHash).filter(Boolean));
     const seenRefs = new Set(rows.map((r) => (r.reference || '').trim().toLowerCase()).filter((x) => x.length >= 6));
+    const seenKeys = new Set(rows.map((r) => r.dedupeKey).filter(Boolean));
+    const existingKeys = new Set(
+      activeTx.map(
+        (t) => `${String(t.date || '').slice(0, 10)}|${Math.round(Number(t.amountTHB ?? t.amount ?? 0) * 100)}|${t.type}`,
+      ),
+    );
 
     const scannedRows = [];
     let completed = 0;
+    const bumpProgress = () => {
+      completed += 1;
+      setProgress({ done: completed, total });
+    };
 
     // Scan in controlled concurrency of 3 for fast parallel throughput without freezing mobile UI
-    const queue = [...validFiles];
+    const queue = [...imageFiles];
     const workers = Array.from({ length: Math.min(3, queue.length) }, async () => {
       while (queue.length > 0) {
-        const file = queue.shift();
-        if (!file) break;
-        const previewUrl = URL.createObjectURL(file);
+        const original = queue.shift();
+        if (!original) break;
+        let prepared = null;
+        let previewUrl = null;
         try {
-          const res = await analyzeSlipFile(file);
+          prepared = await normalizeImageFile(original);
+          previewUrl = URL.createObjectURL(prepared);
+          const res = await analyzeSlipFile(prepared);
           const dupCheck = findSlipDuplicate(res, activeTx, seenRefs, seenHashes);
           const isDup = Boolean(res.duplicate || dupCheck.duplicate);
           const dupReason = res.duplicateReason || dupCheck.reason || null;
@@ -83,8 +134,11 @@ export default function BatchSlipSheet({ onClose }) {
           const hasAmt = Number(res.amount) > 0;
           scannedRows.push({
             uid: 'b-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
-            file,
+            file: prepared,
             previewUrl,
+            sourceName: original.name || 'รูปภาพ',
+            sourceKind: 'image',
+            dedupeKey: null,
             selected: !isDup && hasAmt,
             duplicate: isDup,
             duplicateReason: dupReason,
@@ -106,10 +160,17 @@ export default function BatchSlipSheet({ onClose }) {
             slipHash: res.slipHash || null,
           });
         } catch {
+          if (!previewUrl) {
+            skipped.push(`${original.name || 'รูปภาพ'}: เปิดรูปไม่สำเร็จ — ลองบันทึกเป็น JPG ก่อน`);
+            continue;
+          }
           scannedRows.push({
             uid: 'b-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
-            file,
+            file: prepared,
             previewUrl,
+            sourceName: original.name || 'รูปภาพ',
+            sourceKind: 'image',
+            dedupeKey: null,
             selected: false,
             duplicate: false,
             duplicateReason: null,
@@ -131,16 +192,80 @@ export default function BatchSlipSheet({ onClose }) {
             slipHash: null,
           });
         } finally {
-          completed += 1;
-          setProgress({ done: completed, total: validFiles.length });
+          bumpProgress();
         }
       }
     });
 
     await Promise.all(workers);
-    setRows((prev) => [...prev, ...scannedRows]);
+
+    for (const f of docFiles) {
+      try {
+        const { drafts } = await analyzeStatementFile(f);
+        if (!drafts.length) skipped.push(`${f.name || 'ไฟล์'}: ไม่พบรายการเงินในไฟล์`);
+        for (const d of drafts.slice(0, 400)) {
+          const amt = Math.abs(Number(d.amount) || 0);
+          if (!(amt > 0)) continue;
+          const type = d.type === 'transfer' ? 'transfer' : d.type === 'income' ? 'income' : 'expense';
+          const dateIso = d.date || new Date().toISOString();
+          const reference = String(d.reference || '').trim().slice(0, 60);
+          const dedupeKey = `${String(dateIso).slice(0, 10)}|${Math.round(amt * 100)}|${type}`;
+          const refKey = reference.toLowerCase();
+          const dup =
+            existingKeys.has(dedupeKey) || seenKeys.has(dedupeKey) || (refKey.length >= 6 && seenRefs.has(refKey));
+          if (refKey.length >= 6) seenRefs.add(refKey);
+          seenKeys.add(dedupeKey);
+          const note = String(d.note || f.name || '').slice(0, 100);
+          scannedRows.push({
+            uid: 'b-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+            file: null,
+            previewUrl: null,
+            sourceName: f.name || 'ไฟล์',
+            sourceKind: 'doc',
+            dedupeKey,
+            selected: !dup,
+            duplicate: dup,
+            duplicateReason: dup ? 'ซ้ำกับรายการที่มีอยู่ (วันที่และยอดเดียวกัน)' : null,
+            type,
+            amount: String(amt),
+            currency: d.currency || 'THB',
+            fee: 0,
+            categoryId: resolveDocCategory(d, type),
+            merchantCode: type !== 'transfer' ? d.merchantCode || detectMerchantCode(note) : null,
+            walletId: activeWallets[0]?.id || null,
+            toWalletId: activeWallets[1]?.id || null,
+            date: dateIso,
+            reference,
+            note,
+            tags: ['นำเข้าไฟล์'],
+            counterpartyName: null,
+            matchedMemory: false,
+            qrDetected: false,
+            slipHash: null,
+          });
+        }
+      } catch (err) {
+        skipped.push(`${f.name || 'ไฟล์'}: ${err?.message || 'อ่านไฟล์ไม่สำเร็จ'}`);
+      } finally {
+        bumpProgress();
+      }
+    }
+
+    setRows((prev) =>
+      [...prev, ...scannedRows].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))),
+    );
     setScanning(false);
-    haptic('success');
+    const readyNew = scannedRows.filter((r) => r.selected).length;
+    if (readyNew > 0) haptic('success');
+    if (skipped.length) {
+      toast(
+        `${readyNew > 0 ? `จัดระเบียบได้ ${readyNew} รายการ · ` : ''}ข้าม ${skipped.length} ไฟล์ — ${skipped[0].slice(0, 70)}`,
+      );
+    } else if (readyNew > 0) {
+      toast(`วิเคราะห์และจัดระเบียบ ${readyNew} รายการจาก ${total} ไฟล์แล้ว`);
+    } else {
+      toast('อ่านไฟล์แล้วแต่ไม่พบรายการเงิน');
+    }
   };
 
   const updateRow = (uid, patch) => {
@@ -189,6 +314,26 @@ export default function BatchSlipSheet({ onClose }) {
       const rate = r.currency === 'THB' ? 1 : Number(fxMap[r.currency] || 34.5);
       return sum + round2(amt * rate);
     }, 0);
+  }, [readyItems, fxMap]);
+
+  const readySummary = useMemo(() => {
+    const acc = { income: 0, expense: 0, transfer: 0, incomeCount: 0, expenseCount: 0, transferCount: 0 };
+    for (const r of readyItems) {
+      const amt = parseFloat(String(r.amount).replace(/,/g, '')) || 0;
+      const rate = r.currency === 'THB' ? 1 : Number(fxMap[r.currency] || 34.5);
+      const thb = round2(amt * rate);
+      if (r.type === 'income') {
+        acc.income += thb;
+        acc.incomeCount += 1;
+      } else if (r.type === 'transfer') {
+        acc.transfer += thb;
+        acc.transferCount += 1;
+      } else {
+        acc.expense += thb;
+        acc.expenseCount += 1;
+      }
+    }
+    return acc;
   }, [readyItems, fxMap]);
 
   const handleSaveAll = async () => {
@@ -242,14 +387,14 @@ export default function BatchSlipSheet({ onClose }) {
   const activeWizardStep = saving ? 2 : rows.length > 0 ? 1 : 0;
 
   return (
-    <Sheet title="สแกนนำเข้าสลิปหลายใบพร้อมกัน" onClose={onClose} full>
+    <Sheet title="นำเข้าสลิป & ไฟล์ในมือถือ" onClose={onClose} full>
       <div className="stack" style={{ gap: 14 }}>
         <Steps
-          steps={['เลือกรูปสลิป', 'ตรวจสอบรายการ', 'บันทึกเข้าบัญชี']}
+          steps={['เลือกไฟล์หรือรูป', 'ตรวจสอบรายการ', 'บันทึกเข้าบัญชี']}
           activeStep={activeWizardStep}
         />
 
-        {/* Multi-file Picker Banner */}
+        {/* Mobile album & file intake */}
         <section
           className="card stack"
           style={{
@@ -262,40 +407,53 @@ export default function BatchSlipSheet({ onClose }) {
           <div className="row" style={{ gap: 11 }}>
             <PngBadge name="act-ai-scan" size={44} />
             <div className="col grow" style={{ gap: 2 }}>
-              <span style={{ fontWeight: 600, fontSize: 15 }}>อ่านยอด · แยกประเภท · กันสลิปซ้ำอัตโนมัติ</span>
+              <span style={{ fontWeight: 600, fontSize: 15 }}>อัลบั้ม & ไฟล์ในมือถือ · วิเคราะห์จัดระเบียบอัตโนมัติ</span>
               <span className="label-xs" style={{ lineHeight: 1.45 }}>
-                เลือกรูปสลิปธนาคาร ใบเสร็จ หรือสลิปโอนเงินพร้อมกันหลายใบ ระบบจะถอดรหัส Mini-QR + อ่านยอด แยก รายจ่าย/รายรับ/โอนย้ายบัญชีตัวเอง และบล็อกสลิปที่เคยบันทึกไปแล้วให้อัตโนมัติ
+                เลือกรูปสลิป/ใบเสร็จจากอัลบั้ม (รวม HEIC และรูปใหญ่) หรือไฟล์ statement PDF · CSV · TXT · JSON ระบบจะอ่านยอด แยก รายจ่าย/รายรับ/โอน แนะนำหมวดหมู่ จัดเรียงตามวันที่ และกันรายการซ้ำให้ทันที
               </span>
             </div>
           </div>
 
+          <input ref={albumRef} id="batch-slip-input" type="file" accept="image/*" multiple hidden onChange={handleFiles} />
           <input
-            ref={inputRef}
-            id="batch-slip-input"
+            ref={filesRef}
+            id="batch-file-input"
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*,application/pdf,.pdf,text/csv,.csv,text/tab-separated-values,.tsv,text/plain,.txt,application/json,.json"
             multiple
             hidden
             onChange={handleFiles}
           />
+
           <button
             type="button"
             id="btn-pick-batch-files"
             className="btn-gold"
             disabled={scanning || saving}
-            onClick={() => inputRef.current?.click()}
+            onClick={() => albumRef.current?.click()}
           >
             {scanning ? (
               <>
                 <PngIcon name="loader-dark" size={18} className="spin" />
-                กำลังสแกนอ่านสลิป {progress.done}/{progress.total} ใบ…
+                กำลังวิเคราะห์ {progress.done}/{progress.total} ไฟล์…
               </>
             ) : (
               <>
                 <PngIcon name="images-dark" size={19} />
-                {rows.length > 0 ? 'เลือกรูปสลิปเพิ่มจากคลังภาพ' : 'เลือกรูปสลิปหลายใบจากคลังภาพ'}
+                {rows.length > 0 ? 'เพิ่มรูปจากอัลบั้มในมือถือ' : 'เลือกรูปจากอัลบั้มในมือถือ'}
               </>
             )}
+          </button>
+          <button
+            type="button"
+            id="btn-pick-statement-files"
+            className="btn-ghost"
+            style={{ width: '100%' }}
+            disabled={scanning || saving}
+            onClick={() => filesRef.current?.click()}
+          >
+            <PngIcon name="file-text" size={17} />
+            เลือกไฟล์ในเครื่อง (PDF · CSV · TXT · JSON)
           </button>
 
           {scanning && progress.total > 0 && (
@@ -328,6 +486,45 @@ export default function BatchSlipSheet({ onClose }) {
             >
               <PngIcon name="check-circle" size={14} /> พร้อมบันทึก {readyItems.length} ใบ
             </span>
+            {readySummary.expenseCount > 0 && (
+              <span
+                className="pct-badge num"
+                style={{
+                  padding: '4px 11px',
+                  background: 'rgba(255,107,107,0.1)',
+                  borderColor: 'rgba(255,107,107,0.32)',
+                  color: 'var(--expense)',
+                }}
+              >
+                รายจ่าย {readySummary.expenseCount} · {fmtTHB(readySummary.expense)}
+              </span>
+            )}
+            {readySummary.incomeCount > 0 && (
+              <span
+                className="pct-badge num"
+                style={{
+                  padding: '4px 11px',
+                  background: 'rgba(39,209,142,0.1)',
+                  borderColor: 'rgba(39,209,142,0.32)',
+                  color: 'var(--income)',
+                }}
+              >
+                รายรับ {readySummary.incomeCount} · {fmtTHB(readySummary.income)}
+              </span>
+            )}
+            {readySummary.transferCount > 0 && (
+              <span
+                className="pct-badge num"
+                style={{
+                  padding: '4px 11px',
+                  background: 'rgba(63,224,255,0.1)',
+                  borderColor: 'rgba(63,224,255,0.32)',
+                  color: 'var(--cyan)',
+                }}
+              >
+                โอนเอง {readySummary.transferCount} · {fmtTHB(readySummary.transfer)}
+              </span>
+            )}
             {dupCount > 0 && (
               <span
                 id="batch-dup-badge"
@@ -400,44 +597,64 @@ export default function BatchSlipSheet({ onClose }) {
                     {r.selected && <PngIcon name="check-dark" size={16} />}
                   </button>
 
-                  {/* Real Slip Thumbnail (click to inspect full screen) */}
-                  <button
-                    type="button"
-                    onClick={() => openSlip({ src: r.previewUrl, caption: r.note || r.file.name })}
-                    title="แตะขยายดูรูปสลิปจริง"
-                    style={{
-                      position: 'relative',
-                      width: 56,
-                      height: 70,
-                      borderRadius: 10,
-                      overflow: 'hidden',
-                      border: '1px solid var(--line)',
-                      flexShrink: 0,
-                      padding: 0,
-                    }}
-                  >
-                    <img
-                      src={r.previewUrl}
-                      alt="สลิปจริง"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                    />
-                    <span
+                  {/* Slip preview (image rows) or file badge (statement rows) */}
+                  {r.previewUrl ? (
+                    <button
+                      type="button"
+                      onClick={() => openSlip({ src: r.previewUrl, caption: r.note || r.sourceName || 'สลิป' })}
+                      title="แตะขยายดูรูปสลิปจริง"
                       style={{
-                        position: 'absolute',
-                        right: 3,
-                        bottom: 3,
-                        width: 18,
-                        height: 18,
-                        borderRadius: 5,
-                        background: 'rgba(8,9,13,0.78)',
-                        display: 'grid',
-                        placeItems: 'center',
-                        color: '#fff',
+                        position: 'relative',
+                        width: 56,
+                        height: 70,
+                        borderRadius: 10,
+                        overflow: 'hidden',
+                        border: '1px solid var(--line)',
+                        flexShrink: 0,
+                        padding: 0,
                       }}
                     >
-                      <PngIcon name="maximize" size={11} />
-                    </span>
-                  </button>
+                      <img
+                        src={r.previewUrl}
+                        alt="สลิปจริง"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      />
+                      <span
+                        style={{
+                          position: 'absolute',
+                          right: 3,
+                          bottom: 3,
+                          width: 18,
+                          height: 18,
+                          borderRadius: 5,
+                          background: 'rgba(8,9,13,0.78)',
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: '#fff',
+                        }}
+                      >
+                        <PngIcon name="maximize" size={11} />
+                      </span>
+                    </button>
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      title={r.sourceName || 'ไฟล์ statement'}
+                      style={{
+                        width: 56,
+                        height: 70,
+                        borderRadius: 10,
+                        border: '1px dashed var(--line-2)',
+                        background: 'rgba(63,224,255,0.06)',
+                        display: 'grid',
+                        placeItems: 'center',
+                        flexShrink: 0,
+                        color: 'var(--cyan)',
+                      }}
+                    >
+                      <PngIcon name="file-text" size={24} />
+                    </div>
+                  )}
 
                   {/* Editable Fields */}
                   <div className="col grow" style={{ gap: 7, minWidth: 0 }}>
@@ -512,7 +729,7 @@ export default function BatchSlipSheet({ onClose }) {
                         placeholder="ชื่อรายการ / ผู้รับโอน"
                         value={r.note}
                         onChange={(e) => updateRow(r.uid, { note: e.target.value })}
-                        style={{ flex: 1, minHeight: 38, padding: '0 10px', fontSize: 14 }}
+                        style={{ flex: 1, minWidth: 0, minHeight: 38, padding: '0 10px', fontSize: 14, fontFamily: 'inherit' }}
                       />
                     </div>
 
@@ -533,6 +750,7 @@ export default function BatchSlipSheet({ onClose }) {
                             border: '1px solid var(--line-2)',
                             padding: '0 6px',
                             fontSize: 12.5,
+                            fontFamily: 'inherit',
                           }}
                         >
                           {activeWallets.map((aw) => (
@@ -560,6 +778,7 @@ export default function BatchSlipSheet({ onClose }) {
                               border: '1px solid var(--line-2)',
                               padding: '0 6px',
                               fontSize: 12.5,
+                              fontFamily: 'inherit',
                             }}
                           >
                             {activeWallets
@@ -591,6 +810,7 @@ export default function BatchSlipSheet({ onClose }) {
                               border: '1px solid var(--line-2)',
                               padding: '0 6px',
                               fontSize: 12.5,
+                              fontFamily: 'inherit',
                             }}
                           >
                             {expCats.map((c) => (
@@ -603,7 +823,28 @@ export default function BatchSlipSheet({ onClose }) {
                       )}
                     </div>
 
-                    {/* Metadata badges: QR Reference & Counterparty Memory */}
+                    {/* Source file + metadata badges */}
+                    {r.sourceName && (
+                      <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+                        <span className="label-xs truncate" style={{ fontSize: 11, maxWidth: '100%' }}>
+                          ที่มา: {r.sourceName}
+                        </span>
+                        {r.sourceKind === 'doc' && (
+                          <span
+                            className="label-xs"
+                            style={{
+                              fontSize: 11,
+                              color: 'var(--cyan)',
+                              background: 'rgba(63,224,255,0.1)',
+                              padding: '1px 6px',
+                              borderRadius: 5,
+                            }}
+                          >
+                            นำเข้าจากไฟล์
+                          </span>
+                        )}
+                      </div>
+                    )}
                     {(r.reference || r.matchedMemory) && (
                       <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
                         {r.reference && (

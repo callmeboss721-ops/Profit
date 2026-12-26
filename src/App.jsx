@@ -74,6 +74,7 @@ export default function App() {
   const [notif, setNotif] = useState(false);
   const [walletForm, setWalletForm] = useState(false);
   const [batchSlips, setBatchSlips] = useState(false);
+  const [batchPick, setBatchPick] = useState(null);
   const [appMenu, setAppMenu] = useState(false);
   const [profileStudio, setProfileStudio] = useState(false);
   const [soundStudio, setSoundStudio] = useState(false);
@@ -151,8 +152,9 @@ export default function App() {
     sfx.sheetOpen();
     setQuickAdd({ defaultType: defaultType === 'income' ? 'income' : 'expense' });
   };
-  const openBatchSlips = () => {
+  const openBatchSlips = (pick = null) => {
     sfx.sheetOpen();
+    setBatchPick(typeof pick === 'string' ? pick : null);
     setBatchSlips(true);
   };
   const common = {
@@ -296,7 +298,15 @@ export default function App() {
         {briefOpen && <ExecutiveBriefSheet onClose={() => setBriefOpen(false)} />}
         {search && <SearchSheet onClose={() => setSearch(false)} openTx={openTx} />}
         {notif && <NotificationsSheet onClose={() => setNotif(false)} />}
-        {batchSlips && <BatchSlipSheet onClose={() => setBatchSlips(false)} />}
+        {batchSlips && (
+          <BatchSlipSheet
+            initialPick={batchPick}
+            onClose={() => {
+              setBatchSlips(false);
+              setBatchPick(null);
+            }}
+          />
+        )}
       </Suspense>
 
       {txView && (

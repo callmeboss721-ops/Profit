@@ -105,11 +105,11 @@ export default function V17QuickCapture({ openBatchSlips, onOpenAi }) {
     }
   };
 
-  const scan = () => {
+  const scan = (source = 'album') => {
     setScanning(true);
     window.setTimeout(() => {
       setScanning(false);
-      openBatchSlips?.();
+      openBatchSlips?.(source);
     }, 900);
   };
 
@@ -210,9 +210,13 @@ export default function V17QuickCapture({ openBatchSlips, onOpenAi }) {
           </div>
         ) : (
           <div className="v17-scroll-x" style={{ paddingTop: 9 }}>
-            <button type="button" className="v17-chip" onClick={scan}>
+            <button type="button" className="v17-chip" onClick={() => scan('album')}>
               <CeIcon3D name="act-scan-slip" alt="" />
-              <span>สแกนสลิป</span>
+              <span>อัลบั้มรูป</span>
+            </button>
+            <button type="button" className="v17-chip" onClick={() => scan('files')}>
+              <CeIcon3D name="cat-bills-utility" alt="" />
+              <span>ไฟล์ Statement</span>
             </button>
             {SAMPLES.map((s) => (
               <button key={s.text} type="button" className="v17-chip" onClick={() => setLine(s.text)}>
