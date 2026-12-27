@@ -500,7 +500,7 @@ function CommandMenuSheet({
 
         <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('transactions')}>
-            <Menu26Icon name="nav-portfolio-emerald" size={34} />
+            <Menu26Icon name="menu-ledger-all" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>รายการทั้งหมด</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
@@ -543,7 +543,7 @@ function CommandMenuSheet({
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('recurring')}>
-            <Menu26Icon name="menu-recurring" size={34} />
+            <Menu26Icon name="menu-subscriptions" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>รายการประจำ / Subscription</span>
             <PngIcon name="chevron-right" size={15} />
           </button>

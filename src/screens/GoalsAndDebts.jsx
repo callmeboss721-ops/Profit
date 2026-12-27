@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, round2 } from '../lib/format';
 import { Sheet, EmptyVisual, PngIcon, Menu26Icon, SpaceDiorama, useUi } from '../components/ui';
-import MiniIcon from '../components/MiniIcon';
 
 const GOAL_TEMPLATES = [
   { title: 'เงินสำรองฉุกเฉิน 6 เดือน', targetValue: 300000, color: '#0D9488' },
@@ -179,7 +178,7 @@ export default function GoalsAndDebts() {
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div className="between" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <div className="seg" style={{ minHeight: 40, maxWidth: '100%' }}>
+        <div className="seg goals-tabs" style={{ minHeight: 40, maxWidth: '100%' }}>
           <button
             type="button"
             id="btn-sub-goals"
@@ -281,10 +280,7 @@ export default function GoalsAndDebts() {
                 style={{ width: 'auto', padding: '0 20px', marginTop: 8 }}
                 onClick={() => setGoalModal({})}
               >
-                <span className="goal-cta-ic" aria-hidden="true">
-                  <MiniIcon name="target" size={19} strokeWidth={2.4} />
-                  <MiniIcon name="trophy" size={17} strokeWidth={2.4} />
-                </span>
+                <Menu26Icon name="goal-trophy" size={28} className="goal-cta-ic" />
                 <span>สร้างเป้าหมายเงินออม</span>
               </button>
             </EmptyVisual>

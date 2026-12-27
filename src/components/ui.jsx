@@ -55,6 +55,7 @@ export function Menu26Icon({ name, size = 42, className = '', style, alt = '' })
       height={size}
       aria-hidden={alt ? undefined : 'true'}
       draggable={false}
+      decoding="sync"
       className={`menu26-ic ${className}`.trim()}
       style={{ width: size, height: size, ...style }}
     />
@@ -599,7 +600,7 @@ export function Sheet({ title, onClose, children, full = false, right }) {
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
           <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
-            <PngIcon name={full ? 'chevron-left' : 'x'} size={22} />
+            {full ? <PngIcon name="chevron-left" size={22} /> : <Menu26Icon name="ui-close-x" size={28} />}
           </button>
           <h2 className="h1">{title}</h2>
           {right || <span style={{ width: 44 }} />}

@@ -257,16 +257,19 @@ button:active .v18-mini-tile { transform: scale(0.92); }
 
 .v18-transfer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
 .v18-kicker-ic { display: inline-flex; align-items: center; gap: 4px; }
 .v18-kicker-ic svg { color: var(--cyan); }
 .v18-swap {
+  position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   border-radius: 50%;

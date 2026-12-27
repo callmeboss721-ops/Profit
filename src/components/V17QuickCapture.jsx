@@ -148,7 +148,7 @@ export default function V17QuickCapture({ openBatchSlips, onOpenAi }) {
               aria-pressed={method === m.id}
               onClick={() => pick(m.id)}
             >
-              <CePaymentBadge method={m.id} size={24} />
+              <CePaymentBadge method={m.id} size={26} />
               <span>{m.label}</span>
             </button>
           ))}
