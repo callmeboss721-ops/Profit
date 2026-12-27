@@ -87,7 +87,7 @@ const LEGACY_SCREENS = {
   reportsTab: 'รายงาน',
   life: 'จัดการชีวิต',
   summary: 'บัญชี & เป้าหมาย',
-  goals: 'เป้าหมาย & หนี้สิน',
+  goalsFull: 'เป้าหมาย & หนี้สิน',
   account: 'เมนูและตั้งค่า',
 };
 
@@ -316,7 +316,7 @@ export default function App() {
               {legacy === 'reportsTab' && <Reports {...common} />}
               {legacy === 'life' && <LifeOS {...common} />}
               {legacy === 'summary' && <Summary defaultView="summary" {...common} />}
-              {legacy === 'goals' && <Summary defaultView="goals" {...common} />}
+              {legacy === 'goalsFull' && <Summary defaultView="goals" {...common} />}
               {legacy === 'account' && <Account {...common} />}
             </div>
           </div>
@@ -586,7 +586,7 @@ function CommandMenuSheet({
             <span className="grow" style={{ fontWeight: 500 }}>สิ่งที่ต้องทำ &amp; กิจวัตร</span>
             <span className="c-pill">{pendingTasks}</span>
           </button>
-          <button type="button" className="inset-row" onClick={() => go('goals')}>
+          <button type="button" className="inset-row" onClick={() => go('goalsFull')}>
             <Menu26Icon name="badge-goal-diamond" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>เป้าหมาย &amp; หนี้สิน (มุมมองเต็ม)</span>
             <PngIcon name="chevron-right" size={15} />
