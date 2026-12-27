@@ -577,13 +577,14 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
         <div className="card stack" style={{ padding: '12px 16px', gap: 8 }}>
           <div className="between" style={{ flexWrap: 'wrap', gap: 6 }}>
             <span className="label">จำนวนเงิน ({currency === 'THB' ? 'บาท' : currency}) · พิมพ์บวกลบ/หารบิลได้</span>
-            <div className="seg" style={{ minWidth: 132, padding: 2 }}>
+            <div className="cur-seg" role="tablist" aria-label="สกุลเงิน">
               {currencyOptions.map((c) => (
                 <button
                   key={c}
                   type="button"
+                  role="tab"
+                  aria-selected={currency === c}
                   id={`cur-${c}`}
-                  style={{ minHeight: 32, padding: '0 8px', fontSize: 14 }}
                   className={currency === c ? 'on' : ''}
                   onClick={() => {
                     setCurrency(c);
