@@ -4,17 +4,17 @@ import { parseQuickCommandLine } from '../lib/quickCommand';
 import { inferChannelFromWallet } from '../lib/channels';
 import { fmtTHB } from '../lib/format';
 import { useUi } from './ui';
-import { CePaymentBadge } from './CePaymentMethodBadges';
+import { CePaymentBadge, PAYMENT_METHOD_LABELS } from './CePaymentMethodBadges';
 import { CeLoadingCircle } from './CeLoadingCircles';
 import { CeIcon3D } from './ui/icon-3d';
 import CeButton from './CeButton';
 
 const METHODS = [
   { id: 'truemoney', label: 'TrueMoney', token: 'ทรูมันนี่' },
-  { id: 'promptpay', label: 'PromptPay', token: 'promptpay' },
+  { id: 'promptpay', label: 'PromptPay QR', token: 'promptpay' },
   { id: 'visa', label: 'VISA', token: 'visa' },
   { id: 'mastercard', label: 'Mastercard', token: 'mastercard' },
-  { id: 'kbank', label: 'กสิกรไทย', token: 'กสิกร' },
+  { id: 'kbank', label: 'KBank', token: 'กสิกร' },
   { id: 'cash', label: 'เงินสด', token: 'cash' },
 ];
 
@@ -148,7 +148,7 @@ export default function V17QuickCapture({ openBatchSlips, onOpenAi }) {
               aria-pressed={method === m.id}
               onClick={() => pick(m.id)}
             >
-              <CePaymentBadge method={m.id} />
+              <CePaymentBadge method={m.id} size={26} />
               <span>{m.label}</span>
             </button>
           ))}
@@ -197,7 +197,12 @@ export default function V17QuickCapture({ openBatchSlips, onOpenAi }) {
             <div className="v17-tx-body">
               <span className="v17-tx-title">{parsed.note || 'รายการใหม่'}</span>
               <span className="v17-tx-sub">
-                {parsedMethod && <CePaymentBadge method={parsedMethod} />}
+                {parsedMethod && (
+                  <>
+                    <CePaymentBadge method={parsedMethod} size={20} />
+                    <span className="sr-only">ช่องทาง {PAYMENT_METHOD_LABELS[parsedMethod]}</span>
+                  </>
+                )}
                 <b className={parsed.type === 'income' ? 'v17-amt--inc' : 'v17-amt--exp'}>
                   {parsed.type === 'income' ? '+' : '−'}
                   {fmtTHB(parsed.amount)}

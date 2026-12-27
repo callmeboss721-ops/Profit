@@ -1,4 +1,4 @@
-const BASE = import.meta.env.BASE_URL || './';
+const BASE = '/';
 
 /**
  * Resolve precision UI SVG & 3D PNG assets (`public/assets/ui/...`).

@@ -463,7 +463,7 @@ export function ProfileStudioSheet({ onClose }) {
               id="btn-upload-avatar"
               type="button"
               className="btn-ghost"
-              style={{ minHeight: 34, padding: '0 12px', fontSize: 12.5 }}
+              style={{ minHeight: 34, padding: '0 12px', fontSize: 12.5, whiteSpace: 'nowrap', flexShrink: 0 }}
               disabled={uploading}
               onClick={() => uploadRef.current?.click()}
             >

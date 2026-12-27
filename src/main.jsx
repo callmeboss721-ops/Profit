@@ -23,6 +23,7 @@ import './styles/ce-v20-glass-optics.css';
 import './styles/ce-v17-flagship.css';
 import './styles/ce-v18-atelier.css';
 import './styles/ce-v21-atelier-refine.css';
+import './styles/ce-v21-component-fill.css';
 import App from './App';
 import { triggerHapticRipple } from './lib/ce-empire-v10-vfx-engine';
 import { StoreProvider } from './lib/store';

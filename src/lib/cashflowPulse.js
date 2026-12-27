@@ -50,6 +50,8 @@ export function computeCashflowPulse({ activeTx = [], activeWallets = [], fxMap 
     runwayMonths,
     safePerDay,
     runwayDeg,
+    monthlyBudget: budget,
+    assumedBurn: budget <= 0,
   };
 }
 

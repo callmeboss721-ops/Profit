@@ -54,13 +54,19 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           <div
             role="img"
             aria-label={`Runway ${pulse.runwayMonths.toFixed(1)} เดือน`}
-            className="v17-ring"
-            style={{
-              background: `conic-gradient(from 215deg, #3fe0ff 0deg, #44d895 ${Math.round(pulse.runwayDeg * 0.65)}deg, #d4af37 ${pulse.runwayDeg}deg, rgba(255,255,255,0.09) ${pulse.runwayDeg}deg)`,
-            }}
+            className={`v17-ring ${pulse.runwayMonths > 0 ? '' : 'v17-ring--empty'}`}
+            style={
+              pulse.runwayMonths > 0
+                ? {
+                    background: `conic-gradient(from 215deg, #3fe0ff 0deg, #44d895 ${Math.round(pulse.runwayDeg * 0.65)}deg, #d4af37 ${pulse.runwayDeg}deg, rgba(255,255,255,0.09) ${pulse.runwayDeg}deg)`,
+                  }
+                : undefined
+            }
           >
             <div className="v17-ring-inner">
-              <span className="v17-ring-val">{pulse.runwayMonths >= 24 ? '24+' : pulse.runwayMonths.toFixed(1)}</span>
+              <span className={`v17-ring-val ${pulse.runwayMonths > 0 ? '' : 'v17-ring-val--empty'}`}>
+                {pulse.runwayMonths >= 24 ? '24+' : pulse.runwayMonths.toFixed(1)}
+              </span>
               <span className="v17-ring-cap">เดือน RUNWAY</span>
             </div>
           </div>
@@ -72,6 +78,11 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
             <p className="v17-pulse-sub">
               สภาพคล่องพร้อมใช้: <span className={`v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(Math.round(pulse.liquid))}</span>
             </p>
+            {pulse.assumedBurn && pulse.burn > 0 && (
+              <p className="v17-pulse-assume">
+                อิงสมมติฐานรายจ่าย {hide ? '••••' : fmtTHB(Math.round(pulse.burn))}/เดือน
+              </p>
+            )}
           </div>
         </div>
         <div

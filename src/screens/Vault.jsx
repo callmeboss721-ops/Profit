@@ -282,7 +282,7 @@ export default function Vault() {
         />
       </div>
 
-      <div className="c-chips">
+      <div className="c-chips c-chips-wrap">
         <button type="button" className={`c-chip ${kind === 'all' ? 'on' : ''}`} onClick={() => setKind('all')}>
           ทั้งหมด
         </button>
@@ -402,7 +402,7 @@ function ItemEditorSheet({ initial, onSave, onClose }) {
     <Sheet title={initial.id ? 'แก้ไขรายการ' : 'เพิ่มรายการ'} onClose={onClose}>
       <div className="stack" style={{ gap: 12 }}>
         <input className="c-input" placeholder="ชื่อ เช่น Facebook, Wi-Fi บ้าน" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="ชื่อรายการ" />
-        <div className="c-chips">
+        <div className="c-chips c-chips-wrap">
           {KINDS.map((k) => (
             <button key={k.id} type="button" className={`c-chip ${kind === k.id ? 'on' : ''}`} onClick={() => setKind(k.id)}>
               {k.label}

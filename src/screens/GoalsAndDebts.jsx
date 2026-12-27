@@ -178,7 +178,7 @@ export default function GoalsAndDebts() {
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div className="between" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <div className="seg" style={{ width: 236, minHeight: 36 }}>
+        <div className="seg goals-tabs" style={{ minHeight: 40, maxWidth: '100%' }}>
           <button
             type="button"
             id="btn-sub-goals"
@@ -280,7 +280,7 @@ export default function GoalsAndDebts() {
                 style={{ width: 'auto', padding: '0 20px', marginTop: 8 }}
                 onClick={() => setGoalModal({})}
               >
-                <Menu26Icon name="act-income" size={20} />
+                <Menu26Icon name="goal-trophy" size={28} className="goal-cta-ic" />
                 <span>สร้างเป้าหมายเงินออม</span>
               </button>
             </EmptyVisual>
@@ -304,7 +304,7 @@ export default function GoalsAndDebts() {
                       style={{ gap: 10, textAlign: 'left', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', minWidth: 0 }}
                       onClick={() => setGoalModal(g)}
                     >
-                      <Menu26Icon name="act-income" size={38} />
+                      <Menu26Icon name="badge-goal-diamond" size={38} />
                       <div className="col grow" style={{ gap: 1, minWidth: 0 }}>
                         <span className="truncate" style={{ fontWeight: 700, fontSize: 14.5 }}>{g.title}</span>
                         <span className="label-xs">

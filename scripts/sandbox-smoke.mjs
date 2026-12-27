@@ -36,14 +36,14 @@ async function runCheck(name, fn) {
   }
 }
 
-await runCheck('dist_bundle_and_sw_v37', async () => {
+await runCheck('dist_bundle_and_sw_v38', async () => {
   const distHtml = path.join(ROOT, 'dist/index.html');
   const distSw = path.join(ROOT, 'dist/sw.js');
   const assetsDir = path.join(ROOT, 'dist/assets');
   assert.ok(fs.existsSync(distHtml), 'Missing dist/index.html — run npm run build first');
   assert.ok(fs.existsSync(distSw), 'Missing dist/sw.js');
   const swText = fs.readFileSync(distSw, 'utf8');
-  assert.match(swText, /ce-money-tracker-v37/, 'Expected CACHE_NAME ce-money-tracker-v37 in dist/sw.js');
+  assert.match(swText, /ce-money-tracker-v38/, 'Expected CACHE_NAME ce-money-tracker-v38 in dist/sw.js');
   const assetFiles = fs.readdirSync(assetsDir);
   const jsFiles = assetFiles.filter((f) => f.endsWith('.js'));
   const cssFiles = assetFiles.filter((f) => f.endsWith('.css'));
@@ -89,7 +89,7 @@ await runCheck('hardened_firestore_rules_5_of_5_audit', async () => {
   return { bytes: rules.length };
 });
 
-await runCheck('png_icon_system_222_assets', async () => {
+await runCheck('png_icon_system_227_assets', async () => {
   const pngRoot = path.join(ROOT, 'public/assets/ui/png');
   const counts = {};
   for (const sub of ['menu26', 'badge', 'glyph', 'space']) {
@@ -106,7 +106,7 @@ await runCheck('png_icon_system_222_assets', async () => {
   }
   assert.equal(counts.menu26, 51, 'Expected 51 transparent 3D PNGs in menu26/');
   assert.equal(counts.badge, 33, 'Expected 33 PNGs in badge/');
-  assert.equal(counts.glyph, 134, 'Expected 134 PNGs in glyph/');
+  assert.equal(counts.glyph, 139, 'Expected 139 PNGs in glyph/');
   assert.equal(counts.space, 4, 'Expected 4 Nocturne 3D Diorama PNGs in space/');
   return { totalPngs: counts.menu26 + counts.badge + counts.glyph + counts.space, counts };
 });

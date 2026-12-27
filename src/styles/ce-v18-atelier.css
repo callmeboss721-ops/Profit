@@ -256,23 +256,22 @@ button:active .v18-mini-tile { transform: scale(0.92); }
 .v18-count-chip svg { color: var(--cyan); }
 
 .v18-transfer-grid {
-  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
 .v18-kicker-ic { display: inline-flex; align-items: center; gap: 4px; }
 .v18-kicker-ic svg { color: var(--cyan); }
 .v18-swap {
-  position: absolute;
-  left: 50%;
-  bottom: 6px;
-  transform: translateX(-50%);
+  position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(63, 224, 255, 0.42);
   background: linear-gradient(160deg, rgba(63, 224, 255, 0.3), rgba(8, 18, 34, 0.94));
@@ -280,7 +279,7 @@ button:active .v18-mini-tile { transform: scale(0.92); }
   box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: transform 0.2s var(--v18-ease);
 }
-.v18-swap:active { transform: translateX(-50%) rotate(180deg) scale(0.92); }
+.v18-swap:active { transform: rotate(180deg) scale(0.92); }
 .v18-swap:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 :root[data-theme='daylight'] .v18-swap { background: linear-gradient(160deg, #ffffff, #dff3fa); }
 .v18-inline-ic { flex: 0 0 auto; color: var(--cyan); }

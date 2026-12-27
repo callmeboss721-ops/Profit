@@ -45,8 +45,7 @@ export function CeAssetEffect({
           src={CE_OVERLAY_MAP[preset]}
           alt=""
           aria-hidden="true"
-          loading="lazy"
-          decoding="async"
+          decoding="sync"
           className="ce-fx-overlay"
         />
       )}

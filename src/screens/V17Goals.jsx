@@ -71,7 +71,7 @@ export default function V17Goals() {
 
         <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
           <div style={{ flex: 1, padding: '10px 12px', borderRadius: 14, background: 'rgba(6,16,32,0.45)', border: '1px solid var(--line-2)' }}>
-            <p className="v17-kicker">ใช้ได้/day วันนี้</p>
+            <p className="v17-kicker">ใช้ได้/วัน</p>
             <p className="v17-num-md num" style={{ margin: '3px 0 0', fontSize: '1.05rem', fontWeight: 800, color: 'var(--income)' }}>
               {fmtTHB(pulse.safePerDay)}
             </p>

@@ -38,8 +38,7 @@ export function CeIcon3D({ name, slot, fxPreset, fxFocal = false, alt = '', clas
       alt={alt}
       data-layer={`icon/${name}`}
       className={cn(iconSizeVariants({ slot, className }))}
-      loading="lazy"
-      decoding="async"
+      decoding="sync"
       {...props}
     />
   );

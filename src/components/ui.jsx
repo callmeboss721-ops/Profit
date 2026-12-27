@@ -55,6 +55,7 @@ export function Menu26Icon({ name, size = 42, className = '', style, alt = '' })
       height={size}
       aria-hidden={alt ? undefined : 'true'}
       draggable={false}
+      decoding="sync"
       className={`menu26-ic ${className}`.trim()}
       style={{ width: size, height: size, ...style }}
     />
@@ -174,7 +175,7 @@ export function EmptyVisual({ kind = 'ledger', title, subtitle, compact = false,
     return (
       <div className={`empty-3d ${compact ? 'compact' : ''}`} data-empty-kind={kind}>
         <img
-          src={`./assets/ui/png/v9/empty/empty-${kind}.png`}
+          src={`/assets/ui/png/v9/empty/empty-${kind}.webp`}
           alt=""
           aria-hidden="true"
           width={sz}
@@ -330,7 +331,7 @@ export function WalletLogo({ code, mini = false, size, className = '' }) {
         className={`logo-box ${padBg ? 'pad-mark' : ''} ${className}`.replace(/\s+/g, ' ').trim()}
         style={dimStyle || padBg ? { ...dimStyle, ...(padBg ? { background: padBg } : null) } : undefined}
       >
-        <img src={url} alt={p.en} loading="lazy" onError={() => setFailed(true)} />
+        <img src={url} alt={p.en} decoding="sync" onError={() => setFailed(true)} />
       </div>
     );
   } else if (mini || size || (p && !p.file)) {
@@ -381,7 +382,7 @@ export function MerchantLogo({ code, size = 42, rounded = 12, optical = false })
       <img
         src={src}
         alt={m.name}
-        loading="lazy"
+        decoding="sync"
         onError={() => {
           if (optical && !markFailed) setMarkFailed(true);
           else setFailed(true);
@@ -415,8 +416,7 @@ export function CategoryIcon({ cat, transfer, size = 40 }) {
           src={art.src}
           alt=""
           draggable={false}
-          loading="lazy"
-          decoding="async"
+          decoding="sync"
         />
       ) : (
         <PngIcon name={cat?.icon || 'ellipsis'} size={icSz} />
@@ -534,7 +534,7 @@ export function TxRealAvatar({ tx, size = 44, interactivePhoto = false }) {
           className={`merchant-box ${padBg ? 'pad-mark' : ''}`}
           style={{ width: size, height: size, borderRadius: rounded, ...(padBg ? { background: padBg } : null) }}
         >
-          <img src={merchant.url} alt={merchant.name} loading="lazy" onError={() => setMFailed(true)} />
+          <img src={merchant.url} alt={merchant.name} decoding="sync" onError={() => setMFailed(true)} />
         </span>
         {wallet?.providerCode && <WalletLogo code={wallet.providerCode} mini />}
       </span>
@@ -600,7 +600,7 @@ export function Sheet({ title, onClose, children, full = false, right }) {
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
           <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
-            <PngIcon name={full ? 'chevron-left' : 'x'} size={22} />
+            {full ? <PngIcon name="chevron-left" size={22} /> : <Menu26Icon name="ui-close-x" size={28} />}
           </button>
           <h2 className="h1">{title}</h2>
           {right || <span style={{ width: 44 }} />}
