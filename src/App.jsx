@@ -52,6 +52,34 @@ const TAB_BG = {
 
 const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
 
+/* Jewel icons painted inside the command menu sheet — warmed on idle to avoid
+   a flash of empty tiles the first time the menu opens. */
+const MENU_ICON_WARM = [
+  '/assets/ui/nav/nav-portfolio-emerald.png',
+  '/assets/ui/actions/act-calendar-bills.png',
+  '/assets/ui/actions/act-biometric-lock.png',
+  '/assets/ui/badges/stat-alert-bell.png',
+  '/assets/ui/png/badge/menu-wallets.png',
+  '/assets/ui/actions/act-budget-target.png',
+  '/assets/ui/categories/cat-misc-box.png',
+  '/assets/ui/actions/act-bolt-fast.png',
+  '/assets/ui/png/badge/menu-recurring.png',
+  '/assets/ui/png/badge/menu-reports.png',
+  '/assets/ui/badges/stat-budget-ring.png',
+  '/assets/ui/actions/act-search.png',
+  '/assets/ui/actions/act-scan-slip.png',
+  '/assets/ui/nav/nav-goals-trophy.png',
+  '/assets/ui/badges/badge-goal-diamond.png',
+  '/assets/ui/nav/nav-overview-chart.png',
+  '/assets/ui/actions/act-cloud-sync.png',
+  '/assets/ui/png/badge/menu-security.png',
+  '/assets/ui/png/badge/menu-trash.png',
+  '/assets/ui/nav/nav-ai-robot.png',
+  '/assets/ui/optical-v41/badges/badge-sovereign-crest.webp',
+  '/assets/ui/optical-v41/actions/act-voice-mic.webp',
+  '/assets/ui/png/badge/menu-display.png',
+];
+
 const LEGACY_SCREENS = {
   transactions: 'รายการทั้งหมด',
   appointments: 'นัดหมาย & เตือนความจำ',
@@ -114,13 +142,12 @@ export default function App() {
     return () => document.removeEventListener('click', onPointerClick);
   }, []);
 
-  // Warm the other tab backdrops once the first screen is idle so switching
-  // tabs paints instantly instead of waiting on a fresh image request.
+  // Warm the other tab backdrops and the menu-sheet jewel icons once the first
+  // screen is idle so switching tabs or opening the menu paints instantly.
   useEffect(() => {
     const warm = () => {
-      Object.values(TAB_BG).forEach((src) => {
+      [...Object.values(TAB_BG), ...MENU_ICON_WARM].forEach((src) => {
         const img = new Image();
-        img.decoding = 'async';
         img.src = src;
       });
     };
@@ -517,11 +544,11 @@ function CommandMenuSheet({
           </button>
           <button type="button" className="inset-row" onClick={() => go('recurring')}>
             <Menu26Icon name="menu-recurring" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>รายการประจำ</span>
+            <span className="grow" style={{ fontWeight: 500 }}>รายการประจำ / Subscription</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('reports')}>
-            <Menu26Icon name="stat-cashflow-bars" size={34} />
+            <Menu26Icon name="menu-reports" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>รายงานขั้นสูง (PDF / CSV)</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
@@ -559,7 +586,7 @@ function CommandMenuSheet({
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openExecutiveBrief}>
-            <Menu26Icon name="stat-budget-ring" size={34} />
+            <Menu26Icon name="stat-cashflow-bars" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>การ์ดสรุปผู้บริหาร</span>
             <PngIcon name="chevron-right" size={15} />
           </button>

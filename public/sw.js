@@ -1,10 +1,23 @@
-const CACHE_NAME = 'ce-money-tracker-v37';
+const CACHE_NAME = 'ce-money-tracker-v38';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['./', './index.html', './manifest.webmanifest', './icons/mark-192.png', './assets/brand/ce-app-icon-192.png']).catch(() => {}),
+      cache
+        .addAll([
+          '/',
+          '/index.html',
+          '/manifest.webmanifest',
+          '/icons/mark-192.png',
+          '/assets/brand/ce-app-icon-192.png',
+          '/assets/ui/nav/nav-overview-chart.png',
+          '/assets/ui/nav/nav-portfolio-emerald.png',
+          '/assets/ui/nav/nav-goals-trophy.png',
+          '/assets/ui/nav/nav-ai-robot.png',
+          '/assets/ui/actions/act-add-plus.png',
+        ])
+        .catch(() => {}),
     ),
   );
 });
@@ -34,7 +47,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((c) => c.put(request, clone));
           return res;
         })
-        .catch(() => caches.match(request).then((r) => r || caches.match('./index.html'))),
+        .catch(() => caches.match(request).then((r) => r || caches.match('/index.html'))),
     );
     return;
   }

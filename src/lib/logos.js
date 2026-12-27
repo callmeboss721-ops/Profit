@@ -7,7 +7,7 @@ export const GROUPS = [
   { key: 'cash', group: 'cash', label: 'เงินสด' },
 ];
 
-const BASE = import.meta.env.BASE_URL || './';
+const BASE = '/';
 export const logoUrl = (file) => {
   if (!file) return null;
   if (typeof window !== 'undefined' && window.__CE_LOGOS__?.[file]) {

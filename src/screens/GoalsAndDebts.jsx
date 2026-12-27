@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, round2 } from '../lib/format';
 import { Sheet, EmptyVisual, PngIcon, Menu26Icon, SpaceDiorama, useUi } from '../components/ui';
+import MiniIcon from '../components/MiniIcon';
 
 const GOAL_TEMPLATES = [
   { title: 'เงินสำรองฉุกเฉิน 6 เดือน', targetValue: 300000, color: '#0D9488' },
@@ -178,7 +179,7 @@ export default function GoalsAndDebts() {
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div className="between" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <div className="seg" style={{ width: 236, minHeight: 36 }}>
+        <div className="seg" style={{ minHeight: 40, maxWidth: '100%' }}>
           <button
             type="button"
             id="btn-sub-goals"
@@ -280,7 +281,10 @@ export default function GoalsAndDebts() {
                 style={{ width: 'auto', padding: '0 20px', marginTop: 8 }}
                 onClick={() => setGoalModal({})}
               >
-                <Menu26Icon name="act-income" size={20} />
+                <span className="goal-cta-ic" aria-hidden="true">
+                  <MiniIcon name="target" size={19} strokeWidth={2.4} />
+                  <MiniIcon name="trophy" size={17} strokeWidth={2.4} />
+                </span>
                 <span>สร้างเป้าหมายเงินออม</span>
               </button>
             </EmptyVisual>
@@ -304,7 +308,7 @@ export default function GoalsAndDebts() {
                       style={{ gap: 10, textAlign: 'left', background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', minWidth: 0 }}
                       onClick={() => setGoalModal(g)}
                     >
-                      <Menu26Icon name="act-income" size={38} />
+                      <Menu26Icon name="badge-goal-diamond" size={38} />
                       <div className="col grow" style={{ gap: 1, minWidth: 0 }}>
                         <span className="truncate" style={{ fontWeight: 700, fontSize: 14.5 }}>{g.title}</span>
                         <span className="label-xs">
