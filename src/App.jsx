@@ -88,7 +88,7 @@ const LEGACY_SCREENS = {
   life: 'จัดการชีวิต',
   summary: 'บัญชี & เป้าหมาย',
   goals: 'เป้าหมาย & หนี้สิน',
-  account: 'เมนูเดิม',
+  account: 'เมนูและตั้งค่า',
 };
 
 export default function App() {
@@ -495,6 +495,17 @@ function CommandMenuSheet({
           </button>
           <button type="button" className="c-btn c-btn-soft" onClick={() => openQuickAdd('income')}>
             + รายรับ
+          </button>
+        </div>
+
+        <div className="inset-group">
+          <button type="button" id="menu-open-account" className="inset-row" onClick={() => go('account')}>
+            <Menu26Icon name="menu-profile" size={38} />
+            <span className="col grow" style={{ gap: 1, minWidth: 0 }}>
+              <span style={{ fontWeight: 600 }}>บัญชี &amp; ตั้งค่า</span>
+              <span className="label-xs truncate">โปรไฟล์ · ความปลอดภัย · สำรองข้อมูล · อัตราแลกเปลี่ยน</span>
+            </span>
+            <PngIcon name="chevron-right" size={15} />
           </button>
         </div>
 
