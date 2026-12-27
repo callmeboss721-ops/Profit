@@ -572,8 +572,40 @@ function allocOverlayZ(span = 2) {
   return overlaySeq;
 }
 
+let pageScrollLocks = 0;
+let pageScrollPrev = null;
+
+// Bottom sheets are position:fixed, so without this the page behind them keeps
+// scrolling when a drag starts on the backdrop, grip or header.
+function lockPageScroll() {
+  if (pageScrollLocks++ > 0) return;
+  const root = document.documentElement;
+  const scrollbar = window.innerWidth - root.clientWidth;
+  pageScrollPrev = {
+    overflow: root.style.overflow,
+    paddingRight: document.body.style.paddingRight,
+  };
+  root.style.overflow = 'hidden';
+  if (scrollbar > 0) {
+    const current = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
+    document.body.style.paddingRight = `${current + scrollbar}px`;
+  }
+}
+
+function unlockPageScroll() {
+  if (--pageScrollLocks > 0) return;
+  pageScrollLocks = 0;
+  document.documentElement.style.overflow = pageScrollPrev?.overflow ?? '';
+  document.body.style.paddingRight = pageScrollPrev?.paddingRight ?? '';
+  pageScrollPrev = null;
+}
+
 export function Sheet({ title, onClose, children, full = false, right }) {
   const [zBase] = useState(() => allocOverlayZ(2));
+  useEffect(() => {
+    lockPageScroll();
+    return unlockPageScroll;
+  }, []);
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose?.();
