@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, HIDDEN } from '../lib/format';
 import { detectMerchantCode } from '../lib/merchantRules';
+import { billCategoryId } from '../lib/categories';
 import { sfx } from '../lib/soundFx';
 import SovereignCommandDeck from '../components/SovereignCommandDeck';
 import { IconPicker } from '../components/pickers';
@@ -1114,7 +1115,7 @@ function TaskFormSheet({ initial, onClose, onSave, onDelete }) {
   const [txType, setTxType] = useState(initLtx?.type || 'expense');
   const [txAmount, setTxAmount] = useState(initLtx?.amount ? String(initLtx.amount) : '');
   const [txWalletId, setTxWalletId] = useState(initLtx?.walletId || activeWallets[0]?.id || 'w-cash-default');
-  const [txCatId, setTxCatId] = useState(initLtx?.categoryId || 'exp-bills');
+  const [txCatId, setTxCatId] = useState(initLtx?.type === 'income' ? initLtx.categoryId || 'inc-salary' : billCategoryId(initLtx?.categoryId));
 
   const filteredCats = categories.filter((c) => !c.deletedAt && c.type === txType);
   const detectedBrand = detectMerchantCode(title);
@@ -1156,7 +1157,7 @@ function TaskFormSheet({ initial, onClose, onSave, onDelete }) {
               amount: amt,
               currency: chosenWallet?.currency || 'THB',
               walletId: txWalletId,
-              categoryId: txCatId || filteredCats[0]?.id || 'exp-bills',
+              categoryId: (filteredCats.some((c) => c.id === txCatId) ? txCatId : filteredCats[0]?.id) || 'exp-utility',
               merchantCode: detectedBrand || null,
             }
           : null,
@@ -1262,7 +1263,7 @@ function TaskFormSheet({ initial, onClose, onSave, onDelete }) {
                   className={txType === 'expense' ? 'on t-expense' : ''}
                   onClick={() => {
                     setTxType('expense');
-                    setTxCatId('exp-bills');
+                    setTxCatId('exp-utility');
                   }}
                 >
                   รายจ่าย / จ่ายบิล

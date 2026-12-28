@@ -1,4 +1,4 @@
-import { DEFAULT_CATEGORIES } from './categories';
+import { DEFAULT_CATEGORIES, billCategoryId } from './categories';
 import { round2, round4 } from './format';
 import { detectMerchantCode, merchantNameByCode } from './merchantRules';
 import { normalizeCounterpartyKey } from './slipIntelligence';
@@ -752,7 +752,7 @@ export const localEngine = {
         amount,
         currency: cur,
         fxRate: cur === 'THB' ? 1 : st.usdtRate || 34.5,
-        categoryId: merged.categoryId || (merged.type === 'income' ? 'inc-other' : 'exp-bills'),
+        categoryId: merged.type === 'income' ? merged.categoryId || 'inc-other' : billCategoryId(merged.categoryId),
         walletId: w?.id || 'w-cash-default',
         channel: w?.group === 'bank' ? 'BANK' : w?.group === 'ewallet' ? 'TRUEMONEY' : cur === 'USDT' ? 'USDT' : 'CASH',
         merchantCode: merged.merchantCode || detectMerchantCode(t.title) || null,

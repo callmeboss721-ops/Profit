@@ -341,6 +341,39 @@ await runCheck('transfer_restore_and_slip_text', async () => {
   }
 });
 
+await runCheck('quick_entry_categories', async () => {
+  const { parseQuickCommandLine, EXPENSE_CAT_RULES, INCOME_CAT_RULES } = await import('../src/lib/quickCommand.js');
+  const { DEFAULT_CATEGORIES, billCategoryId } = await import('../src/lib/categories.js');
+  assert.equal(billCategoryId('exp-bills'), 'exp-utility');
+  assert.equal(billCategoryId('exp-tax'), 'exp-tax');
+  for (const r of [...EXPENSE_CAT_RULES, ...INCOME_CAT_RULES]) {
+    assert.ok(DEFAULT_CATEGORIES.some((c) => c.id === r.id), `${r.id} is not a real category`);
+  }
+  const cat = (line, categories = DEFAULT_CATEGORIES) => parseQuickCommandLine(line, { categories }).categoryId;
+  const expected = {
+    'เติมน้ำมัน 1200 visa': 'exp-travel',
+    'ค่าน้ำมัน 500': 'exp-travel',
+    'ค่าไฟเดือนนี้ 2450 กสิกร': 'exp-utility',
+    'ค่าน้ำ 180': 'exp-utility',
+    'ดูหนัง 280': 'exp-fun',
+    'netflix 419': 'exp-fun',
+    'ยิงแอด tiktok 3000': 'exp-ads',
+    'chatgpt 700': 'exp-tools',
+    'ภาษี 1500': 'exp-tax',
+    'จ้างงานลูกน้อง 900': 'exp-labor',
+    'ซื้อยา 120': 'exp-health',
+    'เปลี่ยนยางรถ 4000': 'exp-other',
+    'กาแฟ 120 ทรูมันนี่': 'exp-food',
+    'ข้าวเที่ยง 185 promptpay': 'exp-food',
+    'เสื้อผ้า 590 truemoney': 'exp-shopping',
+    '+300 ดอกเบี้ย': 'inc-interest',
+    '+50000 เงินเดือน scb': 'inc-salary',
+    'รับงาน CE Vault 45000 กสิกร': 'inc-sales',
+  };
+  for (const [line, id] of Object.entries(expected)) assert.equal(cat(line), id, line);
+  assert.equal(cat('เติมน้ำมัน 1200', DEFAULT_CATEGORIES.filter((c) => c.id !== 'exp-travel')), 'exp-other');
+});
+
 await runCheck('cloud_merge_two_devices', async () => {
   const { applyRemote, pendingPush } = await import('../src/lib/cloudMerge.js');
   const cloud = new Map();

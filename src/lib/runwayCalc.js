@@ -4,6 +4,7 @@
  */
 
 import { DEFAULT_MARKET_RATES_THB } from './cryptoHub.js';
+import { billCategoryId } from './categories.js';
 
 function toYmd(dt) {
   const y = dt.getFullYear();
@@ -137,7 +138,7 @@ export function compute30DayRunway({
       amountTHB: Math.round(amtThb * 100) / 100,
       walletId: wStat?.id || null,
       walletName: wStat?.name || 'บัญชีหลัก',
-      categoryId: ltx.categoryId || 'exp-bills',
+      categoryId: ltx.type === 'income' ? ltx.categoryId || 'inc-other' : billCategoryId(ltx.categoryId),
     };
     upcomingItems.push(entry);
     if (wStat) {
