@@ -114,10 +114,10 @@ export default function App() {
   const [briefOpen, setBriefOpen] = useState(false);
   const [cloudHubOpen, setCloudHubOpen] = useState(false);
   const [cloudOpen, setCloudOpen] = useState(false);
-  const { recovery } = useCloud();
+  const { enabled: cloudEnabled, recovery, linkError } = useCloud();
   useEffect(() => {
-    if (recovery) setCloudOpen(true);
-  }, [recovery]);
+    if (recovery || (cloudEnabled && linkError)) setCloudOpen(true);
+  }, [recovery, cloudEnabled, linkError]);
   const [quickAdd, setQuickAdd] = useState(null);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);

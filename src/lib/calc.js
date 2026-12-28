@@ -41,6 +41,15 @@ export function txTHB(tx, rateOrMap = 34.5) {
   return 0;
 }
 
+/** Amount that reaches the destination wallet. `rate` is baht per 1 unit of the non-baht side (the source, if both are foreign). */
+export function transferToAmount({ amount, from = 'THB', to = 'THB', rate = 0, fxMap = {} }) {
+  if (from === to) return Number(amount) || 0;
+  const foreignRate = Number(rate) > 0 ? Number(rate) : resolveRateTHB(from === 'THB' ? to : from, fxMap);
+  const thb = from === 'THB' ? Number(amount) : Number(amount) * foreignRate;
+  const toRate = to === 'THB' ? 1 : from === 'THB' ? foreignRate : resolveRateTHB(to, fxMap);
+  return toRate > 0 ? roundByCurrency(thb / toRate, to) : 0;
+}
+
 /** Signed THB effect for net daily / monthly display (transfers only affect net by any fee). */
 export function signed(tx, fallbackRate = 34.5) {
   if (tx.type === 'income') return txTHB(tx, fallbackRate);

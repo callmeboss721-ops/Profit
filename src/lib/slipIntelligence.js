@@ -196,12 +196,13 @@ function normalizeYear(yNum) {
 }
 
 export function parseThaiDateFromText(text) {
-  const s = normalizeThaiOcr(text).replace(/\s+/g, ' ');
+  // OCR sometimes adds a stray vowel mark inside a short month name ("ธ.ุค.").
+  const s = normalizeThaiOcr(text).replace(/\.[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]+/g, '.').replace(/\s+/g, ' ');
   // Pattern 1: "3 ธ.ค. 69 14:25" or "03 ธันวาคม 2569 - 09:15"
   const monthKeys = Object.keys(TH_MONTH_MAP)
     .map((k) => k.replace(/\./g, '\\.'))
     .join('|');
-  const rx1 = new RegExp(`(\\d{1,2})\\s*(${monthKeys})\\s*(\\d{2,4})(?:[\\s,-เวลา]*([01]?\\d|2[0-3]):([0-5]\\d))?`, 'i');
+  const rx1 = new RegExp(`(\\d{1,2})\\s*(${monthKeys})\\s*(\\d{2,4})(?:[\\s,เวลา–-]*([01]?\\d|2[0-3]):([0-5]\\d))?`, 'i');
   const m1 = s.match(rx1);
   if (m1) {
     const day = parseInt(m1[1], 10);
@@ -318,8 +319,23 @@ export function parseSlipOcrText(rawText) {
       .filter((l) => l.length >= 2 && !/^(xxx|รหัส|จำนวน|ค่าธรรมเนียม|คำธรรมเนียม|\d{3}-)/i.test(l));
     if (toLines.length > 0) receiverName = toLines[0];
   } else {
-    senderBankCode = detectBankFromText(text);
-    senderLast4 = extractLast4FromSegment(text);
+    // Many bank apps print no "to" label: each side is a name, a bank and a masked account number.
+    const accounts = lines.flatMap((l, i) => (/[xX*•]{2,}[-\dxX*•]*\d{3,4}/.test(l) ? [i] : []));
+    if (accounts.length === 2) {
+      const side = (from, to) => lines.slice(Math.max(from, to - 2), to + 1);
+      const nameOf = (part) => cleanPartyName(part.slice(0, -1).find((l) => !detectBankFromText(l) && !/\d{2}/.test(l) && cleanPartyName(l).length >= 4) || '');
+      const a = side(0, accounts[0]);
+      const b = side(accounts[0] + 1, accounts[1]);
+      senderName = nameOf(a);
+      receiverName = nameOf(b);
+      senderBankCode = detectBankFromText(a.join('\n'));
+      receiverBankCode = detectBankFromText(b.join('\n'));
+      senderLast4 = extractLast4FromSegment(a.join('\n'));
+      receiverLast4 = extractLast4FromSegment(b.join('\n'));
+    } else {
+      senderBankCode = detectBankFromText(text);
+      senderLast4 = extractLast4FromSegment(text);
+    }
   }
 
   // 6. Memo / Note

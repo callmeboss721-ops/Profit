@@ -5,12 +5,12 @@
  */
 const LISTS = ['wallets', 'categories', 'transactions', 'budgets', 'recurring', 'notifications', 'history', 'lifeTasks', 'lifeHabits', 'lifeGoals', 'counterpartyRules'];
 // Never leaves the device.
-const PRIVATE_SETTING = /key|token|secret|password/i;
+export const PRIVATE_SETTING = /key|token|secret|password/i;
 
 const idOf = (kind, row) => (kind === 'counterpartyRules' ? row.key : row.id);
-const stampOf = (row) => row?.updatedAt || row?.changedAt || row?.createdAt || '';
+export const stampOf = (row) => row?.updatedAt || row?.changedAt || row?.createdAt || '';
 // Built-in wallets and categories get a fresh timestamp on every new device; they must not beat real edits.
-const isUntouched = (row) => Boolean(row?.createdAt) && row.createdAt === row.updatedAt;
+export const isUntouched = (row) => Boolean(row?.createdAt) && row.createdAt === row.updatedAt;
 
 function canonical(v) {
   if (Array.isArray(v)) return `[${v.map((x) => canonical(x === undefined ? null : x)).join(',')}]`;

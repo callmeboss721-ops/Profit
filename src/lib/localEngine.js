@@ -2,6 +2,9 @@ import { DEFAULT_CATEGORIES } from './categories';
 import { round2, round4 } from './format';
 import { detectMerchantCode, merchantNameByCode } from './merchantRules';
 import { normalizeCounterpartyKey } from './slipIntelligence';
+import { roundByCurrency } from './cryptoHub';
+import { PRIVATE_SETTING, hashRecord, isUntouched, sortAfterMerge, stampOf } from './cloudMerge';
+import { normalizeImageFile } from './fileIntake';
 
 /**
  * Crash-proof local persistence engine (IndexedDB / localStorage / Memory fallback).
@@ -186,6 +189,15 @@ function simplePinHash(pin) {
   return 'fnv:' + (h >>> 0).toString(16);
 }
 
+/** Browser storage holds about 5 MB in total, so a full-size phone photo is stored as a readable smaller copy. */
+async function shrinkSlip(blob) {
+  try {
+    return await normalizeImageFile(blob, { maxEdge: 1600, quality: 0.8, maxBytes: 400 * 1024 });
+  } catch {
+    return blob;
+  }
+}
+
 function fileToDataUrl(blob) {
   return new Promise((resolve, reject) => {
     const fr = new FileReader();
@@ -338,13 +350,13 @@ export const localEngine = {
     let slipId = prev?.slipId ?? null;
     if (slip instanceof Blob) {
       slipId = makeUid();
-      st.slips[slipId] = await fileToDataUrl(slip);
+      st.slips[slipId] = await fileToDataUrl(await shrinkSlip(slip));
     } else if (slip === null) {
       slipId = null;
     }
 
     const cur = String(draft.currency || 'THB').toUpperCase();
-    const amount = cur === 'USDT' ? round4(draft.amount) : round2(draft.amount);
+    const amount = roundByCurrency(draft.amount, cur);
     const fx = cur === 'THB' ? 1 : Number(draft.fxRate ?? 0);
     const amountTHB = cur === 'THB' ? round2(amount) : fx > 0 ? round2(amount * fx) : null;
 
@@ -1071,6 +1083,8 @@ export const localEngine = {
         lifeTasks: st.lifeTasks || [],
         lifeHabits: st.lifeHabits || [],
         lifeGoals: st.lifeGoals || [],
+        // Includes the encrypted vault; API keys and tokens stay on the device.
+        settings: Object.fromEntries(Object.entries(st.settings || {}).filter(([k]) => !PRIVATE_SETTING.test(k))),
       },
       slips: st.slips,
     };
@@ -1078,9 +1092,16 @@ export const localEngine = {
   },
 
   async importBackupFile(file) {
-    const data = JSON.parse(await file.text());
+    let data = null;
+    try {
+      data = JSON.parse(await file.text());
+    } catch {
+      /* reported below */
+    }
     if (!data?.stores) throw new Error('ไฟล์สำรองไม่ถูกต้อง');
     const st = loadState();
+    const now = new Date().toISOString();
+    const content = ({ createdAt, updatedAt, ...rest }) => hashRecord(rest);
     let merged = 0;
     const mergeArr = (target, incoming) => {
       for (const row of incoming || []) {
@@ -1089,7 +1110,15 @@ export const localEngine = {
         if (i < 0) {
           target.push(row);
           merged++;
-        } else if ((row.updatedAt || row.createdAt || '') >= (target[i].updatedAt || target[i].createdAt || '')) {
+          continue;
+        }
+        const mine = target[i];
+        if (content(mine) === content(row)) continue;
+        if (mine.deletedAt && !row.deletedAt) {
+          // Deleted after the backup was made: bringing it back is what a restore is for.
+          target[i] = { ...row, updatedAt: now };
+          merged++;
+        } else if (isUntouched(mine) || stampOf(row) > stampOf(mine)) {
           target[i] = row;
           merged++;
         }
@@ -1118,6 +1147,18 @@ export const localEngine = {
     if (data.slips && typeof data.slips === 'object') {
       st.slips = { ...st.slips, ...data.slips };
     }
+    // Settings carry no edit time, so only fill in what is still at its default here.
+    const defaults = defaultState().settings;
+    for (const [key, value] of Object.entries(data.stores.settings || {})) {
+      if (PRIVATE_SETTING.test(key) || value === undefined) continue;
+      const mine = st.settings[key];
+      if (mine !== undefined && hashRecord(mine) !== hashRecord(defaults[key])) continue;
+      if (hashRecord(mine) === hashRecord(value)) continue;
+      st.settings = { ...st.settings, [key]: value };
+      if (key === 'fxRates' && value?.USDT > 0) st.usdtRate = Number(value.USDT);
+      merged++;
+    }
+    sortAfterMerge(st);
     saveState(st);
     return merged;
   },
