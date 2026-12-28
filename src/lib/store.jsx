@@ -4,6 +4,7 @@ import { loadProviders } from './logos';
 import { round2, round4 } from './format';
 import { apiJson, apiUploadSlip, apiFetchSlipObjectUrl, apiDownloadCsv } from './api';
 import { inferChannelFromWallet } from './channels';
+import { loadSlipUrl, exportFullBackup } from './cloudSync';
 import { localEngine, safeSessionGet, safeSessionSet } from './localEngine';
 import { analyzeSlipClient } from './slipReader';
 import { configureSoundFx, sfx } from './soundFx';
@@ -442,12 +443,11 @@ export function StoreProvider({ children }) {
   const saveBatchTransactions = useCallback(
     async (items) => {
       let savedCount = 0;
-      for (const item of items) {
-        const { draft, file } = item;
-        if (isStandaloneRef.current) {
-          await localEngine.saveTransaction(draft, file);
-          savedCount++;
-        } else {
+      if (isStandaloneRef.current) {
+        savedCount = await localEngine.saveTransactionBatch(items);
+      } else {
+        for (const item of items) {
+          const { draft, file } = item;
           let slipId = null;
           let slipHash = draft.slipHash || null;
           if (file instanceof File || file instanceof Blob) {
@@ -513,7 +513,7 @@ export function StoreProvider({ children }) {
 
   const getSlipUrl = useCallback(async (slipId) => {
     if (!slipId) return null;
-    if (isStandaloneRef.current) return localEngine.getSlipUrl(slipId);
+    if (isStandaloneRef.current) return loadSlipUrl(slipId);
     const remote = await apiFetchSlipObjectUrl(slipId);
     if (remote) return remote;
     try {
@@ -766,8 +766,11 @@ export function StoreProvider({ children }) {
         }
       }
       if (isStandaloneRef.current) {
-        localEngine.updateSettings(patch);
-        await reload();
+        try {
+          localEngine.updateSettings(patch);
+        } finally {
+          await reload();
+        }
         return;
       }
       await apiJson('/api/settings', { method: 'PUT', body: patch });
@@ -963,7 +966,7 @@ export function StoreProvider({ children }) {
   }, []);
 
   const exportBackup = useCallback(async () => {
-    if (isStandaloneRef.current) return localEngine.exportBackupBlob();
+    if (isStandaloneRef.current) return exportFullBackup();
     const boot = await apiJson('/api/bootstrap');
     const data = {
       app: 'CE Money Tracker Pro',

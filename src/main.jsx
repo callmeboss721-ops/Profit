@@ -27,6 +27,7 @@ import './styles/ce-v21-component-fill.css';
 import App from './App';
 import { triggerHapticRipple } from './lib/ce-empire-v10-vfx-engine';
 import { StoreProvider } from './lib/store';
+import { CloudProvider } from './lib/cloudAccount';
 import { UiProvider } from './components/ui';
 import { initTelegram } from './lib/telegram';
 
@@ -52,9 +53,11 @@ if (typeof window !== 'undefined') {
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <StoreProvider>
-      <UiProvider>
-        <App />
-      </UiProvider>
+      <CloudProvider>
+        <UiProvider>
+          <App />
+        </UiProvider>
+      </CloudProvider>
     </StoreProvider>
   </React.StrictMode>,
 );

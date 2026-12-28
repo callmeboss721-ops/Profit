@@ -251,6 +251,94 @@ await runCheck('isolated_sqlite_api_server_e2e', async () => {
   }
 });
 
+await runCheck('local_storage_full_and_safe_to_spend', async () => {
+  const { createServer } = await import('vite');
+  const store = new Map();
+  let full = false;
+  const events = [];
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => {
+        if (full) throw new DOMException('full', 'QuotaExceededError');
+        store.set(k, v);
+      },
+    },
+    dispatchEvent: (e) => events.push(e.type),
+  };
+  const vite = await createServer({ root: ROOT, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  try {
+    const { localEngine } = await vite.ssrLoadModule('/src/lib/localEngine.js');
+    const { computeCashflowPulse } = await vite.ssrLoadModule('/src/lib/cashflowPulse.js');
+    const draft = (note) => ({ type: 'expense', amount: 10, currency: 'THB', categoryId: 'exp-other', walletId: 'w-cash-default', date: new Date().toISOString(), note });
+    const notes = () => localEngine.bootstrap().transactions.map((t) => t.note);
+
+    localEngine.bootstrap();
+    await localEngine.saveTransaction(draft('kept'));
+    full = true;
+    await assert.rejects(localEngine.saveTransaction(draft('lost')), { code: 'STORAGE_FULL' });
+    await assert.rejects(localEngine.saveTransactionBatch([{ draft: draft('b1') }, { draft: draft('b2') }]), { code: 'STORAGE_FULL' });
+    assert.deepEqual(notes(), ['kept'], 'A failed save must not appear as saved');
+    assert.equal(events.filter((e) => e === 'ce:storage-full').length, 2);
+    full = false;
+    assert.equal(await localEngine.saveTransactionBatch([{ draft: draft('b1') }, { draft: draft('b2') }]), 2);
+    assert.deepEqual(notes(), ['b2', 'b1', 'kept']);
+
+    const wallet = (initialBalance) => [{ id: 'w', currency: 'THB', initialBalance }];
+    const safe = (balance, monthlyBudget = 0) => computeCashflowPulse({ activeWallets: wallet(balance), monthlyBudget }).safePerDay;
+    assert.equal(safe(0), 0, 'No money means nothing is safe to spend');
+    assert.equal(safe(0, 20000), 0);
+    assert.equal(safe(120), 120);
+    assert.equal(safe(15000), 500);
+  } finally {
+    await vite.close();
+    delete globalThis.window;
+  }
+});
+
+await runCheck('cloud_merge_two_devices', async () => {
+  const { applyRemote, pendingPush } = await import('../src/lib/cloudMerge.js');
+  const cloud = new Map();
+  const device = (state) => ({ state: { wallets: [], categories: [], transactions: [], budgets: [], recurring: [], notifications: [], history: [], lifeTasks: [], lifeHabits: [], lifeGoals: [], counterpartyRules: [], settings: {}, ...state }, known: {} });
+  const sync = (d) => {
+    applyRemote(d.state, JSON.parse(JSON.stringify([...cloud.values()])), d.known);
+    const { rows, needsFullPull } = pendingPush(d.state, d.known);
+    for (const { hash, ...row } of rows) {
+      cloud.set(`${row.kind}/${row.id}`, JSON.parse(JSON.stringify(row)));
+      d.known[`${row.kind}/${row.id}`] = hash;
+    }
+    return { pushed: rows.length, needsFullPull };
+  };
+  const wallet = (name, createdAt, updatedAt) => ({ id: 'w', name, createdAt, updatedAt });
+  const tx = (id, amount, updatedAt) => ({ id, amount, date: updatedAt, createdAt: '2026-01-01', updatedAt });
+
+  const a = device({ wallets: [wallet('บัญชีหลัก', '2026-01-01', '2026-01-02')], transactions: [tx('t1', 10, '2026-01-02')], settings: { theme: 'daylight', geminiApiKey: 'private' }, counterpartyRules: [{ key: 'shop', updatedAt: '2026-01-02' }] });
+  const b = device({ wallets: [wallet('เงินสด', '2026-02-01', '2026-02-01')], transactions: [tx('t2', 20, '2026-02-01')], settings: { theme: 'slate' } });
+  sync(a);
+  sync(b);
+  sync(a);
+  assert.ok(![...cloud.keys()].some((k) => /key/i.test(k.split('/')[1]) && k.startsWith('settings/')), 'API keys must stay on the device');
+  assert.equal(b.state.wallets[0].name, 'บัญชีหลัก', 'A new device default must not overwrite a real edit');
+  assert.equal(b.state.settings.theme, 'daylight');
+  assert.equal(a.state.settings.geminiApiKey, 'private');
+  for (const d of [a, b]) assert.deepEqual(d.state.transactions.map((t) => t.id).sort(), ['t1', 't2']);
+  assert.equal(sync(a).pushed + sync(b).pushed, 0, 'Nothing changed, nothing is uploaded');
+
+  // Both edit the same entry offline: the later edit wins on both devices.
+  a.state.transactions = a.state.transactions.map((t) => (t.id === 't1' ? { ...t, amount: 11, updatedAt: '2026-03-01' } : t));
+  b.state.transactions = b.state.transactions.map((t) => (t.id === 't1' ? { ...t, amount: 12, updatedAt: '2026-03-02' } : t));
+  b.state.counterpartyRules = [];
+  sync(a);
+  sync(b);
+  sync(a);
+  for (const d of [a, b]) assert.equal(d.state.transactions.find((t) => t.id === 't1').amount, 12);
+  assert.equal(a.state.counterpartyRules.length, 0, 'A removed rule is removed everywhere');
+
+  a.state.transactions = [];
+  const lost = pendingPush(a.state, a.known);
+  assert.ok(lost.needsFullPull && lost.rows.length === 0, 'Lost local data must never delete cloud data');
+});
+
 const failed = checks.filter((c) => c.status === 'failed');
 const summary = {
   ok: failed.length === 0,

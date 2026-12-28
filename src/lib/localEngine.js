@@ -140,12 +140,39 @@ function loadState() {
   return memoryState;
 }
 
+const STORAGE_FULL_MESSAGE =
+  'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม การเปลี่ยนแปลงล่าสุดยังไม่ถูกบันทึก กรุณาดาวน์โหลดไฟล์สำรองที่ บัญชี & ตั้งค่า > สำรองและกู้คืนข้อมูล';
+
+function isQuotaError(err) {
+  return err?.name === 'QuotaExceededError' || err?.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err?.code === 22;
+}
+
+function hasPersistedState() {
+  try {
+    return window.localStorage.getItem(getStorageKey()) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Persist the whole state. When storage is full, drop the unsaved in-memory change
+ * (the next loadState() re-reads the last saved copy) and throw, so no screen can
+ * report success for data that would vanish on reload.
+ */
 function saveState(st) {
   memoryState = st;
   try {
     window.localStorage.setItem(getStorageKey(), JSON.stringify(st));
-  } catch {
-    /* quota or sandboxed iframe — keep in memoryState */
+    window.dispatchEvent(new CustomEvent('ce:local-saved'));
+  } catch (err) {
+    // Storage unavailable altogether (sandboxed iframe / private mode): memory-only session.
+    if (!isQuotaError(err) || !hasPersistedState()) return;
+    memoryState = null;
+    window.dispatchEvent(new CustomEvent('ce:storage-full', { detail: { message: STORAGE_FULL_MESSAGE } }));
+    const full = new Error(STORAGE_FULL_MESSAGE);
+    full.code = 'STORAGE_FULL';
+    throw full;
   }
 }
 
@@ -189,8 +216,14 @@ function runDueRecurringLocal(st) {
     let safety = 0;
     while (runDate <= today && safety < 24) {
       safety++;
-      const txId = makeUid();
       const now = new Date().toISOString();
+      // Same id on every device, so two devices posting the same due date do not create two entries.
+      const txId = `rec-${r.id}-${runDate}`;
+      if (st.transactions.some((t) => t.id === txId)) {
+        runDate = advanceDateStr(runDate, r.frequency);
+        changed = true;
+        continue;
+      }
       const txIso = new Date(`${runDate}T09:00:00`).toISOString();
       const fx = r.currency === 'THB' ? 1 : Number(r.fxRate || st.usdtRate || 34.5);
       const amtThb = r.currency === 'THB' ? round2(r.amount) : fx > 0 ? round2(r.amount * fx) : null;
@@ -234,9 +267,34 @@ function runDueRecurringLocal(st) {
 }
 
 export const localEngine = {
-  bootstrap() {
+  /* ---- Cloud sync access (see cloudSync.js) ---- */
+  peekState() {
+    return loadState();
+  },
+
+  /** Runs `fn` on the current state and saves only when it reports a change. */
+  mergeState(fn) {
     const st = loadState();
-    runDueRecurringLocal(st);
+    const n = fn(st);
+    if (n) saveState(st);
+    return n;
+  },
+
+  dropLocalSlip(id) {
+    const st = loadState();
+    delete st.slips[id];
+    saveState(st);
+  },
+
+  bootstrap() {
+    let st = loadState();
+    try {
+      runDueRecurringLocal(st);
+    } catch (err) {
+      // Storage full: still open the app with the saved data; due items retry next time.
+      if (err?.code !== 'STORAGE_FULL') throw err;
+      st = loadState();
+    }
     return {
       user: st.user,
       wallets: [...st.wallets],
@@ -259,7 +317,19 @@ export const localEngine = {
     };
   },
 
-  async saveTransaction(draft, slip) {
+  /** All-or-nothing: if storage fills up, none of the batch is kept, so a retry cannot duplicate rows. */
+  async saveTransactionBatch(items) {
+    try {
+      for (const { draft, file } of items) await this.saveTransaction(draft, file, { persist: false });
+    } catch (err) {
+      if (hasPersistedState()) memoryState = null;
+      throw err;
+    }
+    saveState(loadState());
+    return items.length;
+  },
+
+  async saveTransaction(draft, slip, { persist = true } = {}) {
     const st = loadState();
     const now = new Date().toISOString();
     const idx = draft.id ? st.transactions.findIndex((t) => t.id === draft.id) : -1;
@@ -369,7 +439,7 @@ export const localEngine = {
       }
     }
 
-    saveState(st);
+    if (persist) saveState(st);
     return rec;
   },
 

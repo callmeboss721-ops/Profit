@@ -9,7 +9,7 @@ function localDayKey(d) {
 /**
  * Shared CFO pulse used by the v17 flagship screens:
  * liquid assets, monthly burn (budget-aware), runway months and today's Safe-to-Spend.
- * Spending today lowers Safe-to-Spend; income raises it.
+ * Spending today lowers Safe-to-Spend, and it never exceeds the money actually available.
  */
 export function computeCashflowPulse({ activeTx = [], activeWallets = [], fxMap = {}, monthlyBudget = 0, now = new Date() } = {}) {
   const liquid = Math.max(0, Number(scopeBalance(activeWallets, activeTx, null, fxMap) || 0));
@@ -33,10 +33,11 @@ export function computeCashflowPulse({ activeTx = [], activeWallets = [], fxMap 
   const runwayMonths = burn > 0 ? liquid / burn : 12;
   const dailyAllowance = burn / 30;
   const daysLeftInMonth = Math.max(1, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1);
-  const safePerDay =
+  const plannedPerDay =
     budget > 0
       ? Math.max(0, Math.round((budget - monthExpense) / daysLeftInMonth))
       : Math.max(0, Math.round(dailyAllowance - spentToday));
+  const safePerDay = Math.min(plannedPerDay, Math.floor(liquid));
   const runwayDeg = Math.round(Math.max(18, Math.min(360, (Math.min(runwayMonths, 18) / 18) * 360)));
 
   return {
