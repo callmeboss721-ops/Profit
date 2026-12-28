@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
-import { computeCashflowPulse } from '../lib/cashflowPulse';
+import { balanceTrend, computeCashflowPulse } from '../lib/cashflowPulse';
 import { CategoryIcon, Menu26Icon } from '../components/ui';
-import MiniIcon from '../components/MiniIcon';
+import { CeIcon3D } from '../components/ui/icon-3d';
+import { CountUp, Curve, RingGauge } from '../components/V22Kit';
 import V17QuickCapture from '../components/V17QuickCapture';
 
 const FILTERS = [
@@ -31,77 +32,81 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
   const recent = useMemo(() => (filter === 'all' ? activeTx : activeTx.filter((t) => t.type === filter)), [activeTx, filter]);
   const rows = recent.slice(0, 8);
 
+  const trend = useMemo(
+    () => balanceTrend({ activeTx, activeWallets, fxMap, balance: pulse.liquid }),
+    [activeTx, activeWallets, fxMap, pulse.liquid],
+  );
+  const net = trend[trend.length - 1] - trend[0];
+
+  const budgetLeft = pulse.monthlyBudget > 0 ? Math.max(0, 100 - (pulse.monthExpense / pulse.monthlyBudget) * 100) : null;
+  const saved = pulse.monthIncome > 0 ? Math.max(0, (pulse.netThisMonth / pulse.monthIncome) * 100) : null;
+  const runway = pulse.runwayMonths >= 24 ? '24+' : pulse.runwayMonths.toFixed(1);
+  const legend = [
+    { tone: 'cyan', label: 'เงินอยู่ได้', value: `${runway} เดือน`, pct: (pulse.runwayMonths / 12) * 100 },
+    { tone: 'emerald', label: 'งบเหลือ', value: budgetLeft === null ? 'ยังไม่ตั้ง' : `${Math.round(budgetLeft)}%`, pct: budgetLeft },
+    { tone: 'gold', label: 'เก็บได้', value: saved === null ? 'รอรายรับ' : `${Math.round(saved)}%`, pct: saved },
+  ];
+
   const quick = [
-    { icon: 'income', label: '+ รายรับ', tone: 'inc', run: () => openQuickAdd('income') },
-    { icon: 'expense', label: '− รายจ่าย', tone: 'exp', run: () => openQuickAdd('expense') },
-    { icon: 'scan', label: 'สแกนสลิป', tone: '', run: () => openBatchSlips() },
-    { icon: 'transfer', label: 'โอนกระเป๋า', tone: '', run: () => go('wallets') },
+    { icon: 'act-income-in', label: 'รายรับ', tone: 'emerald', run: () => openQuickAdd('income') },
+    { icon: 'act-expense-out', label: 'รายจ่าย', tone: 'ruby', run: () => openQuickAdd('expense') },
+    { icon: 'act-scan-slip', label: 'สแกนสลิป', tone: 'cyan', run: () => openBatchSlips() },
+    { icon: 'act-transfer', label: 'โอนเงิน', tone: 'cobalt', run: () => go('wallets') },
   ];
 
   return (
     <div className="v17-stack" data-layer="screen/overview">
-      <section aria-label="ทางลัดด่วน" className="v17-quick">
+      <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
+        <RingGauge rings={legend} label={legend.map((l) => `${l.label} ${l.value}`).join(', ')}>
+          <span className="v22-gauge-label">ใช้ได้วันนี้</span>
+          <span className={`v22-gauge-amt v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>
+            <CountUp value={pulse.safePerDay} format={(v) => fmtTHB(v).replace(/\.\d+$/, '')} />
+          </span>
+          <span className="v22-gauge-sub">
+            จาก <span className={`v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>{fmtTHB(Math.round(pulse.liquid)).replace(/\.\d+$/, '')}</span>
+          </span>
+        </RingGauge>
+        <ul className="v22-legend">
+          {legend.map((l) => (
+            <li key={l.tone}>
+              <i className={`v22-dot v22-tone--${l.tone}`} aria-hidden="true" />
+              <span>{l.label}</span>
+              <b>{l.value}</b>
+            </li>
+          ))}
+        </ul>
+        {pulse.assumedBurn && pulse.burn > 0 && (
+          <p className="v17-pulse-assume">
+            คิดจากรายจ่ายประมาณ {hide ? '••••' : fmtTHB(Math.round(pulse.burn))} ต่อเดือน
+          </p>
+        )}
+      </section>
+
+      <section aria-label="ทางลัดด่วน" className="v22-actions">
         {quick.map((q) => (
-          <button key={q.label} type="button" className={`v17-quick-btn ${q.tone ? `v17-quick-btn--${q.tone}` : ''}`} onClick={q.run}>
-            <MiniIcon name={q.icon} size={19} tile tone={q.tone} />
+          <button key={q.label} type="button" className="v22-action v17-quick-btn" onClick={q.run}>
+            <span className={`v22-action-tile v22-action-tile--${q.tone}`}>
+              <CeIcon3D name={q.icon} alt="" />
+            </span>
             <span>{q.label}</span>
           </button>
         ))}
       </section>
 
-      <section data-layer="card/safe-to-spend" aria-label="Safe-to-Spend และ Runway" className="v17-card v17-card--gold">
-        <div className="v17-pulse">
-          <div
-            role="img"
-            aria-label={`Runway ${pulse.runwayMonths.toFixed(1)} เดือน`}
-            className={`v17-ring ${pulse.runwayMonths > 0 ? '' : 'v17-ring--empty'}`}
-            style={
-              pulse.runwayMonths > 0
-                ? {
-                    background: `conic-gradient(from 215deg, #3fe0ff 0deg, #44d895 ${Math.round(pulse.runwayDeg * 0.65)}deg, #d4af37 ${pulse.runwayDeg}deg, rgba(255,255,255,0.09) ${pulse.runwayDeg}deg)`,
-                  }
-                : undefined
-            }
-          >
-            <div className="v17-ring-inner">
-              <span className={`v17-ring-val ${pulse.runwayMonths > 0 ? '' : 'v17-ring-val--empty'}`}>
-                {pulse.runwayMonths >= 24 ? '24+' : pulse.runwayMonths.toFixed(1)}
-              </span>
-              <span className="v17-ring-cap">เดือน RUNWAY</span>
-            </div>
-          </div>
-          <div className="v17-pulse-main">
-            <p className="v17-pulse-label">ใช้ได้อย่างปลอดภัยวันนี้ (Safe-to-Spend)</p>
-            <p className={`v17-pulse-amount v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>
-              {fmtTHB(pulse.safePerDay)}
-            </p>
-            <p className="v17-pulse-sub">
-              สภาพคล่องพร้อมใช้: <span className={`v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(Math.round(pulse.liquid))}</span>
-            </p>
-            {pulse.assumedBurn && pulse.burn > 0 && (
-              <p className="v17-pulse-assume">
-                อิงสมมติฐานรายจ่าย {hide ? '••••' : fmtTHB(Math.round(pulse.burn))}/เดือน
-              </p>
-            )}
-          </div>
+      <section aria-label="ยอดเงินรวม 14 วัน" className="v17-card v22-flow">
+        <div className="v17-card-head">
+          <h2 className="v17-h">ยอดเงิน 14 วันล่าสุด</h2>
+          <b className={`v17-amt ${net < 0 ? 'v17-amt--exp' : 'v17-amt--inc'}`}>
+            {hide ? '••••' : `${net < 0 ? '−' : net > 0 ? '+' : ''}${fmtTHB(net)}`}
+          </b>
         </div>
-        <div
-          style={{
-            display: 'flex',
-            gap: 14,
-            flexWrap: 'wrap',
-            marginTop: 12,
-            paddingTop: 10,
-            borderTop: '1px solid var(--line-2)',
-            fontSize: '0.72rem',
-            color: 'var(--text-2)',
-          }}
-        >
+        <Curve points={trend} label={hide ? 'กราฟยอดเงิน 14 วัน' : `จาก ${fmtTHB(trend[0])} เป็น ${fmtTHB(pulse.liquid)}`} />
+        <div className="v22-split">
           <span>
-            เดือนนี้รับ <b className={`v17-amt v17-amt--inc v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(pulse.monthIncome)}</b>
+            รับเดือนนี้ <b className={`v17-amt v17-amt--inc v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(pulse.monthIncome)}</b>
           </span>
           <span>
-            จ่าย <b className={`v17-amt v17-amt--exp v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(pulse.monthExpense)}</b>
+            จ่ายเดือนนี้ <b className={`v17-amt v17-amt--exp v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(pulse.monthExpense)}</b>
           </span>
         </div>
       </section>
@@ -145,7 +150,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
               const sign = t.type === 'income' ? '+' : '−';
               return (
                 <button key={t.id} type="button" className="v17-tx" onClick={() => openTx(t)}>
-                  <CategoryIcon cat={cat} transfer={isTransfer} size={38} />
+                  <CategoryIcon cat={cat} transfer={isTransfer} size={42} />
                   <span className="v17-tx-body">
                     <span className="v17-tx-title">
                       {t.note || cat?.name || (isTransfer ? 'โอนย้ายเงิน' : 'รายการ')}

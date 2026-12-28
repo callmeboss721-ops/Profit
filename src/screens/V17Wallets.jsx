@@ -6,6 +6,8 @@ import { fmtCurrency, fmtTHB, round2 } from '../lib/format';
 import { GROUPS } from '../lib/logos';
 import { Menu26Icon, WalletLogo, useUi } from '../components/ui';
 import MiniIcon from '../components/MiniIcon';
+import { CeIcon3D } from '../components/ui/icon-3d';
+import { CountUp, WalletStack } from '../components/V22Kit';
 const WalletForm = lazy(() => import('../components/forms').then((m) => ({ default: m.WalletForm })));
 
 /* fmtCurrency/fmtTHB return absolute values — prefix the sign so debts stay unambiguous */
@@ -78,13 +80,14 @@ export default function V17Wallets({ openWalletManager }) {
   };
 
   const quick = [
-    { key: 'add', icon: 'plus', label: 'เพิ่มกระเป๋า', tone: 'gold', run: () => setAdding(true) },
-    { key: 'transfer', icon: 'transfer', label: 'โอนย้าย', tone: '', run: focusTransfer },
-    { key: 'hide', icon: hide ? 'eye' : 'eyeOff', label: hide ? 'แสดงยอด' : 'ซ่อนยอด', tone: '', pressed: hide, run: toggleHide },
+    { key: 'add', icon: 'act-add-plus', label: 'เพิ่มกระเป๋า', tone: 'gold', run: () => setAdding(true) },
+    { key: 'transfer', icon: 'act-transfer', label: 'โอนย้าย', tone: 'cobalt', run: focusTransfer },
+    { key: 'hide', icon: 'hdr-eye-aqua', label: hide ? 'แสดงยอด' : 'ซ่อนยอด', tone: 'cyan', pressed: hide, run: toggleHide },
     openWalletManager
-      ? { key: 'manage', icon: 'settings', label: 'จัดการบัญชี', tone: 'violet', run: openWalletManager }
+      ? { key: 'manage', icon: 'act-settings', label: 'จัดการบัญชี', tone: 'violet', run: openWalletManager }
       : null,
   ].filter(Boolean);
+  const assets = rows.reduce((s, r) => s + Math.max(0, r.thb), 0);
 
   const executeTransfer = async () => {
     if (busy || !from || !to) return;
@@ -134,48 +137,29 @@ export default function V17Wallets({ openWalletManager }) {
 
   return (
     <div className="v17-stack" data-layer="screen/wallets">
-      <section aria-label="ทรัพย์สินรวมทุกกระเป๋า" className="v17-card v17-card--gold">
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ minWidth: 0 }}>
-            <p className="v17-note">ทรัพย์สินและสภาพคล่องทุกกระเป๋า</p>
-            <p className={`v17-pulse-amount v17-blur ${hide ? 'is-hidden' : ''}`} style={{ margin: '4px 0 0', color: 'var(--gold-2)' }}>
-              {hide ? '฿ ••••••' : `${signed(netWorth)}${fmtTHB(netWorth)}`}
-            </p>
-          </div>
-          <MiniIcon name="wallet" size={26} tile tone="gold" className="v18-mini-tile--lg" />
-        </div>
-        <div className="v18-mini-stats">
-          <span className="v18-mini-stat">
-            <MiniIcon name="wallet" size={15} tile className="v18-mini-tile--sm" />
-            <span>
-              <b className="num">{activeWallets.length}</b> กระเป๋า
-            </span>
-          </span>
-          <span className="v18-mini-stat">
-            <MiniIcon name="globe" size={15} tile tone="gold" className="v18-mini-tile--sm" />
-            <span>
-              <b className="num">{currencyCount}</b> สกุลเงิน
-            </span>
-          </span>
-          <span className="v18-mini-stat">
-            <MiniIcon name="receipt" size={15} tile tone="inc" className="v18-mini-tile--sm" />
-            <span>
-              <b className="num">{activeTx.length}</b> รายการ
-            </span>
-          </span>
-        </div>
+      <section aria-label="ทรัพย์สินรวมทุกกระเป๋า" className="v22-hero">
+        <p className="v22-gauge-label">เงินรวมทุกกระเป๋า</p>
+        <p className={`v22-total v17-blur ${hide ? 'is-hidden' : ''}`}>
+          {hide ? '฿ ••••••' : <CountUp value={netWorth} format={(v) => `${signed(v)}${fmtTHB(v)}`} />}
+        </p>
+        <p className="v17-note">
+          {activeWallets.length} กระเป๋า · {currencyCount} สกุลเงิน · {activeTx.length} รายการ
+        </p>
+        {rows.length > 0 && <WalletStack rows={rows} hide={hide} onOpen={setEditing} />}
       </section>
 
-      <section aria-label="ทางลัดกระเป๋า" className="v17-quick" style={quick.length < 4 ? { gridTemplateColumns: `repeat(${quick.length}, 1fr)` } : undefined}>
+      <section aria-label="ทางลัดกระเป๋า" className="v22-actions" style={{ gridTemplateColumns: `repeat(${quick.length}, 1fr)` }}>
         {quick.map((q) => (
           <button
             key={q.key}
             type="button"
-            className="v17-quick-btn"
+            className="v22-action v17-quick-btn"
             aria-pressed={q.pressed === undefined ? undefined : q.pressed}
             onClick={q.run}
           >
-            <MiniIcon name={q.icon} size={19} tile tone={q.tone} />
+            <span className={`v22-action-tile v22-action-tile--${q.tone}`}>
+              <CeIcon3D name={q.icon} alt="" />
+            </span>
             <span>{q.label}</span>
           </button>
         ))}
@@ -189,7 +173,7 @@ export default function V17Wallets({ openWalletManager }) {
         style={{ scrollMarginTop: 84 }}
       >
         <div className="v17-card-head">
-          <h2 className="v17-h">โอนย้ายเงินระหว่างกระเป๋า (1-Tap Transfer)</h2>
+          <h2 className="v17-h">โอนเงินระหว่างกระเป๋า</h2>
           <MiniIcon name="transfer" size={19} tile />
         </div>
 
@@ -300,6 +284,11 @@ export default function V17Wallets({ openWalletManager }) {
                         {w.last4 ? ` ••${w.last4}` : ''}
                       </span>
                     </span>
+                    {!hide && assets > 0 && thb > 0 && (
+                      <span className="v22-share" aria-hidden="true">
+                        <i style={{ width: `${Math.max(2, (thb / assets) * 100)}%` }} />
+                      </span>
+                    )}
                   </span>
                   <span style={{ textAlign: 'right', flexShrink: 0 }}>
                     <span className={`v17-amt v17-blur ${hide ? 'is-hidden' : ''} ${negative ? 'v17-amt--exp' : ''}`}>

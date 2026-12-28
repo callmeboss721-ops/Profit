@@ -1,29 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { budgetLevel, categorySpent } from '../lib/calc';
-import { computeCashflowPulse, expenseByCategory } from '../lib/cashflowPulse';
+import { balanceTrend, computeCashflowPulse, expenseByCategory } from '../lib/cashflowPulse';
 import { fmtTHB } from '../lib/format';
-import { CE_CANONICAL_ASSETS } from '../lib/asset-map';
 import { Menu26Icon } from '../components/ui';
+import { Curve } from '../components/V22Kit';
 import { CeLoadingCircle } from '../components/CeLoadingCircles';
 
 const TOPICS = [
-  { id: 'runway', label: 'วิเคราะห์ Runway ล่าสุด', icon: 'stat-cashflow-bars' },
-  { id: 'leak', label: 'ตรวจจุดเงินรั่ว / Subscription', icon: 'act-search' },
-  { id: 'weekly', label: 'สรุปผู้บริหาร 7 วันล่าสุด', icon: 'badge-sovereign-crest' },
+  { id: 'runway', label: 'เงินอยู่ได้นานแค่ไหน', icon: 'stat-cashflow-bars' },
+  { id: 'leak', label: 'เงินรั่วตรงไหน', icon: 'act-search' },
+  { id: 'weekly', label: 'สรุป 7 วันล่าสุด', icon: 'badge-sovereign-crest' },
 ];
-
-function buildAssetGroups() {
-  const groups = new Map();
-  for (const [, path] of Object.entries(CE_CANONICAL_ASSETS)) {
-    const parts = path.split('/');
-    const group = parts[3] || 'ui';
-    const file = parts[4] || path;
-    if (!groups.has(group)) groups.set(group, []);
-    groups.get(group).push(file);
-  }
-  return [...groups.entries()].map(([group, files]) => ({ group, files })).sort((a, b) => b.files.length - a.files.length);
-}
 
 export default function V17AiCfo({ openCloudHub }) {
   const { activeTx, activeWallets, activeBudgets, activeRecurring, activeLifeGoals, categories, transactions, fxMap, settings } = useStore();
@@ -32,7 +20,6 @@ export default function V17AiCfo({ openCloudHub }) {
 
   const [topic, setTopic] = useState('runway');
   const [thinking, setThinking] = useState(null);
-  const [showAssets, setShowAssets] = useState(false);
   const timerRef = useRef(null);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
@@ -182,8 +169,10 @@ export default function V17AiCfo({ openCloudHub }) {
     return lines.join('\n');
   }, [topic, hide, byCat, recurringMonthly, budgetsNearCap, week, pulse]);
 
-  const assetGroups = useMemo(() => buildAssetGroups(), []);
-  const assetTotal = assetGroups.reduce((s, g) => s + g.files.length, 0);
+  const trend = useMemo(
+    () => balanceTrend({ activeTx, activeWallets, fxMap, balance: pulse.liquid, now }),
+    [activeTx, activeWallets, fxMap, pulse.liquid, now],
+  );
 
   const signals = [
     { label: 'กระเป๋าเงินที่ใช้งาน', value: `${activeWallets.length} ใบ`, icon: 'nav-portfolio-emerald' },
@@ -195,20 +184,37 @@ export default function V17AiCfo({ openCloudHub }) {
 
   return (
     <div className="v17-stack" data-layer="screen/ai-cfo">
-      <section aria-label="CE Personal CFO Agent" className="v17-card v17-card--gold">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-          <Menu26Icon name="nav-ai-robot" size={56} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 className="v17-h" style={{ fontSize: '0.95rem' }}>
-              CE Personal CFO Agent
-            </h2>
-            <p className="v17-note" style={{ marginTop: 2 }}>
-              วิเคราะห์สภาพคล่อง บิลประจำ และจุดเงินรั่วไหลจากข้อมูลจริงแบบเรียลไทม์
-            </p>
+      <section aria-label="ผู้ช่วยการเงิน" className="v22-hero">
+        <Menu26Icon name="nav-ai-robot" size={150} className="v22-float" />
+        <h2 className="v22-headline">วันนี้ให้ช่วยดูเรื่องอะไร</h2>
+        <p className="v17-note">คำตอบคิดจากรายการที่คุณบันทึกไว้</p>
+      </section>
+
+      <section aria-label="ตัวเลขสำคัญ" className="v22-duo">
+        <div className="v17-card">
+          <span className="v17-note">เงินอยู่ได้</span>
+          <b className="v22-stat">{pulse.runwayMonths >= 24 ? '24+' : pulse.runwayMonths.toFixed(1)} เดือน</b>
+          <Curve points={trend} height={56} tone="violet" label="กราฟยอดเงิน 14 วัน" />
+        </div>
+        <div className="v17-card">
+          <span className="v17-note">เดือนนี้เหลือสุทธิ</span>
+          <b className="v22-stat">{hide ? '••••' : `${pulse.netThisMonth < 0 ? '−' : ''}${fmtTHB(pulse.netThisMonth).replace(/\.\d+$/, '')}`}</b>
+          <div className="v22-bars" aria-hidden="true">
+            {[
+              ['emerald', 'รับ', pulse.monthIncome],
+              ['ruby', 'จ่าย', pulse.monthExpense],
+            ].map(([tone, label, v]) => (
+              <span key={tone}>
+                <i className={`v22-tone--${tone}`} style={{ width: `${(v / Math.max(1, pulse.monthIncome, pulse.monthExpense)) * 100}%` }} />
+                <em>{label}</em>
+              </span>
+            ))}
           </div>
         </div>
+      </section>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginTop: 12 }}>
+      <section aria-label="ถาม AI CFO" className="v17-card">
+        <div className="v22-topics">
           {TOPICS.map((t) => (
             <button
               key={t.id}
@@ -259,37 +265,6 @@ export default function V17AiCfo({ openCloudHub }) {
             </div>
           ))}
         </div>
-      </section>
-
-      <section aria-label="คลังไอคอนมาตรฐาน v17" className="v17-card">
-        <button
-          type="button"
-          className="v17-card-head"
-          style={{ width: '100%', marginBottom: showAssets ? 10 : 0, textAlign: 'left' }}
-          aria-expanded={showAssets}
-          onClick={() => setShowAssets((v) => !v)}
-        >
-          <h2 className="v17-h">
-            คลังไอคอนมาตรฐาน v17 ({assetTotal} ไฟล์ · {assetGroups.length} กลุ่ม · 0 ไฟล์ซ้ำ)
-          </h2>
-          <span className="v17-note">{showAssets ? 'ซ่อน' : 'ดูรายการ'}</span>
-        </button>
-        {showAssets && (
-          <div>
-            {assetGroups.map((g) => (
-              <div key={g.group} className="v17-asset-group">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <strong style={{ fontSize: '0.76rem', color: 'var(--cyan)' }}>/assets/ui/{g.group}/</strong>
-                  <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--income)' }}>{g.files.length} ไฟล์</span>
-                </div>
-                <p className="v17-note" style={{ marginTop: 3, fontSize: '0.66rem' }}>
-                  {g.files.slice(0, 5).join(', ')}
-                  {g.files.length > 5 ? ` +${g.files.length - 5} ไฟล์` : ''}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
       </section>
     </div>
   );
