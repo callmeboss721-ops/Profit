@@ -1,35 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { WalletLogo } from './ui';
-import { fmtCurrency } from '../lib/format';
+import { useId } from 'react';
 
-/* Building blocks of the v22 look: hero gauge, balance curve, stacked wallet cards. */
-
-const reducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-/** Rolls a figure from its previous value to the new one (320ms, motion spec 04). */
-export function CountUp({ value, format }) {
-  const [shown, setShown] = useState(value);
-  const last = useRef(value);
-  useEffect(() => {
-    const from = last.current;
-    last.current = value;
-    if (from === value || reducedMotion()) {
-      setShown(value);
-      return undefined;
-    }
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / 320);
-      setShown(k < 1 ? from + (value - from) * (1 - (1 - k) ** 3) : value);
-      if (k < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-  return <>{format(shown)}</>;
-}
+/* Building blocks of the v22 look: hero gauge and balance curve. */
 
 const clampPct = (v) => Math.max(0, Math.min(100, Number(v) || 0));
 
@@ -38,6 +9,7 @@ export function RingGauge({ rings, size = 232, stroke = 11, gap = 6, label, chil
   return (
     <div className="v22-gauge" style={{ width: size, height: size }} role="img" aria-label={label}>
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">
+        {size > 160 && <circle className="v22-gauge-ticks" cx={size / 2} cy={size / 2} r={size / 2 + 5} fill="none" />}
         {rings.map((r, i) => {
           const radius = size / 2 - stroke / 2 - 4 - i * (stroke + gap);
           const len = 2 * Math.PI * radius;
@@ -96,39 +68,5 @@ export function Curve({ points, height = 76, tone = 'cyan', label }) {
       <path d={line} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
       <circle cx={ex} cy={ey} r="4.5" fill="currentColor" />
     </svg>
-  );
-}
-
-const CARD_SKINS = ['obsidian', 'gold', 'emerald', 'ruby'];
-
-/** The largest wallets as a fanned stack of metal cards; the first one is the front card. */
-export function WalletStack({ rows, hide, onOpen }) {
-  const cards = rows.slice(0, CARD_SKINS.length);
-  return (
-    <div className="v22-stack" style={{ '--n': cards.length }}>
-      {cards.map(({ wallet: w, native }, i) => (
-        <button
-          key={w.id}
-          type="button"
-          className={`v22-metal v22-metal--${CARD_SKINS[i]}`}
-          style={{ '--i': cards.length - 1 - i }}
-          onClick={() => onOpen(w)}
-        >
-          <span className="v22-metal-row">
-            <WalletLogo code={w.providerCode} size={28} />
-            <span className="v22-metal-name">{w.name}</span>
-            <b className="v22-metal-amt">
-              {hide ? '••••' : `${native < 0 ? '−' : ''}${fmtCurrency(native, w.currency || 'THB')}`}
-            </b>
-          </span>
-          {i === 0 && (
-            <span className="v22-metal-foot" aria-hidden="true">
-              <i className="v22-chip" />
-              <span>{w.last4 ? `•••• ${w.last4}` : (w.currency || 'THB').toUpperCase()}</span>
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
   );
 }

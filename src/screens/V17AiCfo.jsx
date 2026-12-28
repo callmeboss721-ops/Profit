@@ -5,7 +5,7 @@ import { balanceTrend, computeCashflowPulse, expenseByCategory } from '../lib/ca
 import { fmtTHB } from '../lib/format';
 import { Menu26Icon } from '../components/ui';
 import { Curve } from '../components/V22Kit';
-import { CeLoadingCircle } from '../components/CeLoadingCircles';
+import { HoloStage } from '../components/V22Widgets';
 
 const TOPICS = [
   { id: 'runway', label: 'เงินอยู่ได้นานแค่ไหน', icon: 'stat-cashflow-bars' },
@@ -185,7 +185,7 @@ export default function V17AiCfo({ openCloudHub }) {
   return (
     <div className="v17-stack" data-layer="screen/ai-cfo">
       <section aria-label="ผู้ช่วยการเงิน" className="v22-hero">
-        <Menu26Icon name="nav-ai-robot" size={150} className="v22-float" />
+        <HoloStage icon="nav-ai-robot" size={146} busy={Boolean(thinking)} />
         <h2 className="v22-headline">วันนี้ให้ช่วยดูเรื่องอะไร</h2>
         <p className="v17-note">คำตอบคิดจากรายการที่คุณบันทึกไว้</p>
       </section>
@@ -233,11 +233,11 @@ export default function V17AiCfo({ openCloudHub }) {
         <div className="v17-ai-reply" role="status" aria-live="polite" aria-busy={Boolean(thinking)}>
           {thinking ? (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <CeLoadingCircle tier="medium" size={26} />
+              <span className="v22-wave" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((i) => <i key={i} style={{ '--i': i }} />)}</span>
               <span>AI CFO กำลังคำนวณจากรายการล่าสุด…</span>
             </span>
           ) : (
-            reply
+            reply.split('\n').map((l, i) => <span key={`${topic}${i}`} className="v22-line" style={{ '--i': i }}>{l}</span>)
           )}
         </div>
 

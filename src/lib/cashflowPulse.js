@@ -128,3 +128,21 @@ export function balanceTrend({ activeTx = [], activeWallets = [], fxMap = {}, ba
   }
   return out;
 }
+
+/** Per-day expense total and "has any entry" flag for the last `days` days, oldest first. */
+export function dailyActivity({ activeTx = [], days = 7, now = new Date() } = {}) {
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const spend = new Array(days).fill(0);
+  const logged = new Array(days).fill(false);
+  for (const tx of activeTx) {
+    if (!tx?.date || tx.deletedAt) continue;
+    const d = new Date(tx.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const ago = Math.round((startOfToday - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (ago < 0 || ago >= days) continue;
+    logged[days - 1 - ago] = true;
+    const amt = Number(tx.amountTHB ?? tx.amount ?? 0);
+    if (tx.type === 'expense' && Number.isFinite(amt)) spend[days - 1 - ago] += amt;
+  }
+  return { spend, logged };
+}

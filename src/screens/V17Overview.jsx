@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
-import { balanceTrend, computeCashflowPulse } from '../lib/cashflowPulse';
+import { balanceTrend, computeCashflowPulse, dailyActivity, expenseByCategory, spendingStreak } from '../lib/cashflowPulse';
 import { CategoryIcon, Menu26Icon } from '../components/ui';
 import { CeIcon3D } from '../components/ui/icon-3d';
-import { CountUp, Curve, RingGauge } from '../components/V22Kit';
+import { RingGauge } from '../components/V22Kit';
+import { BalanceScrubber, CategoryRing, ForecastArc, Odometer, SpendBars, StreakWidget } from '../components/V22Widgets';
 import V17QuickCapture from '../components/V17QuickCapture';
 
 const FILTERS = [
@@ -36,7 +37,9 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
     () => balanceTrend({ activeTx, activeWallets, fxMap, balance: pulse.liquid }),
     [activeTx, activeWallets, fxMap, pulse.liquid],
   );
-  const net = trend[trend.length - 1] - trend[0];
+  const activity = useMemo(() => dailyActivity({ activeTx }), [activeTx]);
+  const streak = useMemo(() => spendingStreak(activeTx), [activeTx]);
+  const byCat = useMemo(() => expenseByCategory(activeTx, categories, fxMap), [activeTx, categories, fxMap]);
 
   const budgetLeft = pulse.monthlyBudget > 0 ? Math.max(0, 100 - (pulse.monthExpense / pulse.monthlyBudget) * 100) : null;
   const saved = pulse.monthIncome > 0 ? Math.max(0, (pulse.netThisMonth / pulse.monthIncome) * 100) : null;
@@ -60,7 +63,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
         <RingGauge rings={legend} label={legend.map((l) => `${l.label} ${l.value}`).join(', ')}>
           <span className="v22-gauge-label">ใช้ได้วันนี้</span>
           <span className={`v22-gauge-amt v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>
-            <CountUp value={pulse.safePerDay} format={(v) => fmtTHB(v).replace(/\.\d+$/, '')} />
+            <Odometer text={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')} />
           </span>
           <span className="v22-gauge-sub">
             จาก <span className={`v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>{fmtTHB(Math.round(pulse.liquid)).replace(/\.\d+$/, '')}</span>
@@ -94,13 +97,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
       </section>
 
       <section aria-label="ยอดเงินรวม 14 วัน" className="v17-card v22-flow">
-        <div className="v17-card-head">
-          <h2 className="v17-h">ยอดเงิน 14 วันล่าสุด</h2>
-          <b className={`v17-amt ${net < 0 ? 'v17-amt--exp' : 'v17-amt--inc'}`}>
-            {hide ? '••••' : `${net < 0 ? '−' : net > 0 ? '+' : ''}${fmtTHB(net)}`}
-          </b>
-        </div>
-        <Curve points={trend} label={hide ? 'กราฟยอดเงิน 14 วัน' : `จาก ${fmtTHB(trend[0])} เป็น ${fmtTHB(pulse.liquid)}`} />
+        <BalanceScrubber points={trend} hide={hide} yearFormat={settings?.yearFormat} />
         <div className="v22-split">
           <span>
             รับเดือนนี้ <b className={`v17-amt v17-amt--inc v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(pulse.monthIncome)}</b>
@@ -110,6 +107,13 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           </span>
         </div>
       </section>
+
+      <div className="v22-bento">
+        <SpendBars days={activity.spend} hide={hide} />
+        <CategoryRing byCat={byCat} hide={hide} />
+        <ForecastArc spent={pulse.monthExpense} budget={pulse.monthlyBudget} hide={hide} onOpen={() => go('budgets')} />
+        <StreakWidget streak={streak} logged={activity.logged} onOpen={() => go('goals')} />
+      </div>
 
       <V17QuickCapture openBatchSlips={openBatchSlips} onOpenAi={() => go('ai')} />
 

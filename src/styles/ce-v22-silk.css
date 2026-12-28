@@ -224,26 +224,6 @@
 .v22-split--flush { margin-top: 0; padding-top: 0; border-top: 0; }
 
 /* ---------- Metal wallet stack ---------- */
-.v22-stack { position: relative; width: 100%; max-width: 330px; margin-top: 16px; display: flex; flex-direction: column-reverse; }
-.v22-metal {
-  position: relative;
-  z-index: calc(var(--i) + 1);
-  width: calc(100% - (var(--n) - 1 - var(--i)) * 16px);
-  align-self: center;
-  height: 112px;
-  margin-bottom: -64px;
-  padding: 11px 15px;
-  border-radius: 18px;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  color: #f7f3e6;
-  overflow: hidden;
-  box-shadow: 0 -10px 24px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: transform 0.28s cubic-bezier(0.22, 1.28, 0.36, 1);
-}
-.v22-metal:active { transform: translateY(-6px); }
 .v22-metal:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; }
 .v22-metal-row { display: flex; align-items: center; gap: 9px; }
 .v22-metal-name { flex: 1; min-width: 0; font-size: 0.86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -251,7 +231,7 @@
 .v22-metal-foot { display: flex; align-items: center; justify-content: space-between; font-family: var(--f-num); font-size: 0.84rem; letter-spacing: 0.08em; opacity: 0.9; }
 .v22-metal .logo-fallback { background: #0d1c31; border-color: rgba(255, 255, 255, 0.24); }
 .v22-chip { width: 34px; height: 25px; border-radius: 6px; background: linear-gradient(90deg, transparent 47%, rgba(90, 60, 0, 0.5) 47% 53%, transparent 53%), linear-gradient(transparent 44%, rgba(90, 60, 0, 0.45) 44% 54%, transparent 54%), linear-gradient(135deg, #f8e6a4, #c89a34); }
-.v22-metal--obsidian { height: 158px; margin-bottom: 0; border: 1px solid rgba(240, 215, 123, 0.6); background: repeating-radial-gradient(circle at 112% 118%, rgba(240, 215, 123, 0.17) 0 1px, transparent 1px 13px), linear-gradient(140deg, #3a3d45 0%, #15171c 46%, #26282e 100%); }
+.v22-metal--obsidian { border: 1px solid rgba(240, 215, 123, 0.6); background: repeating-radial-gradient(circle at 112% 118%, rgba(240, 215, 123, 0.17) 0 1px, transparent 1px 13px), linear-gradient(140deg, #3a3d45 0%, #15171c 46%, #26282e 100%); }
 .v22-metal--gold { color: #2b1e02; background: linear-gradient(118deg, #b8892a 0%, #f3dc92 38%, #cfa140 66%, #9c701a 100%); }
 .v22-metal--emerald { background: linear-gradient(118deg, #0c4a34 0%, #1c7d58 42%, #0a3a29 100%); }
 .v22-metal--ruby { background: linear-gradient(118deg, #a42e38 0%, #e4666b 42%, #8c222d 100%); }

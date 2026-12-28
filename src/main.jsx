@@ -25,6 +25,7 @@ import './styles/ce-v18-atelier.css';
 import './styles/ce-v21-atelier-refine.css';
 import './styles/ce-v21-component-fill.css';
 import './styles/ce-v22-silk.css';
+import './styles/ce-v22-fx.css';
 import App from './App';
 import { triggerHapticRipple } from './lib/ce-empire-v10-vfx-engine';
 import { StoreProvider } from './lib/store';

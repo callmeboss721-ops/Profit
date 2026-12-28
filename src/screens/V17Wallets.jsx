@@ -7,7 +7,7 @@ import { GROUPS } from '../lib/logos';
 import { Menu26Icon, WalletLogo, useUi } from '../components/ui';
 import MiniIcon from '../components/MiniIcon';
 import { CeIcon3D } from '../components/ui/icon-3d';
-import { CountUp, WalletStack } from '../components/V22Kit';
+import { Odometer, WalletDeck } from '../components/V22Widgets';
 const WalletForm = lazy(() => import('../components/forms').then((m) => ({ default: m.WalletForm })));
 
 /* fmtCurrency/fmtTHB return absolute values — prefix the sign so debts stay unambiguous */
@@ -140,12 +140,12 @@ export default function V17Wallets({ openWalletManager }) {
       <section aria-label="ทรัพย์สินรวมทุกกระเป๋า" className="v22-hero">
         <p className="v22-gauge-label">เงินรวมทุกกระเป๋า</p>
         <p className={`v22-total v17-blur ${hide ? 'is-hidden' : ''}`}>
-          {hide ? '฿ ••••••' : <CountUp value={netWorth} format={(v) => `${signed(v)}${fmtTHB(v)}`} />}
+          {hide ? '฿ ••••••' : <Odometer text={`${signed(netWorth)}${fmtTHB(netWorth)}`} />}
         </p>
         <p className="v17-note">
           {activeWallets.length} กระเป๋า · {currencyCount} สกุลเงิน · {activeTx.length} รายการ
         </p>
-        {rows.length > 0 && <WalletStack rows={rows} hide={hide} onOpen={setEditing} />}
+        {rows.length > 0 && <WalletDeck rows={rows} hide={hide} onOpen={setEditing} />}
       </section>
 
       <section aria-label="ทางลัดกระเป๋า" className="v22-actions" style={{ gridTemplateColumns: `repeat(${quick.length}, 1fr)` }}>

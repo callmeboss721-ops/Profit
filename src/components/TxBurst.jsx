@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fmtCurrency } from '../lib/format';
 import { useStore } from '../lib/store';
 import MiniIcon from './MiniIcon';
+import { CoinBurst } from './V22Widgets';
 
 /**
  * Floating confirmation that blooms whenever `ce:tx-saved` fires
@@ -37,6 +38,8 @@ export default function TxBurst() {
   const amount = Number(burst.amount) > 0 ? fmtCurrency(burst.amount, burst.currency) : '';
 
   return (
+    <>
+    {isIncome && <CoinBurst key={burst.key} />}
     <div className="v18-burst" role="status" aria-live="polite">
       <span className={`v18-burst-ring v18-burst-ring--${tone}`} aria-hidden="true" />
       <span key={burst.key} className={`v18-burst-pill v18-burst-pill--${tone}`}>
@@ -47,5 +50,6 @@ export default function TxBurst() {
         {hidden && <MiniIcon name="check" size={15} />}
       </span>
     </div>
+    </>
   );
 }

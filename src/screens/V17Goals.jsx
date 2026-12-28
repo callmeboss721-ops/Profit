@@ -3,8 +3,8 @@ import { useStore } from '../lib/store';
 import { budgetLevel, categorySpent } from '../lib/calc';
 import { computeCashflowPulse, spendingStreak } from '../lib/cashflowPulse';
 import { daysInMonth, fmtTHB } from '../lib/format';
-import { Menu26Icon } from '../components/ui';
 import { RingGauge } from '../components/V22Kit';
+import { HoloStage } from '../components/V22Widgets';
 import GoalsAndDebts from './GoalsAndDebts';
 import Budgets from './Budgets';
 
@@ -72,7 +72,7 @@ export default function V17Goals() {
             </RingGauge>
             <span>{budget.cap > 0 ? 'ใช้งบไป' : 'ยังไม่ตั้งงบ'}</span>
           </div>
-          <Menu26Icon name="nav-goals-trophy" size={132} className="v22-float" />
+          <HoloStage icon="nav-goals-trophy" size={124} />
           <div className="v22-side">
             <RingGauge
               size={86}
