@@ -661,9 +661,10 @@ export function UiProvider({ children }) {
     [],
   );
   const showToast = useCallback((msg) => {
-    setToast({ msg, zBase: allocOverlayZ(2) });
+    const ms = String(msg).length > 60 ? 7000 : 2200;
+    setToast({ msg, ms, zBase: allocOverlayZ(2) });
     clearTimeout(window.__toastT);
-    window.__toastT = setTimeout(() => setToast(null), String(msg).length > 60 ? 7000 : 2200);
+    window.__toastT = setTimeout(() => setToast(null), ms);
   }, []);
 
   useEffect(() => {
@@ -710,7 +711,7 @@ export function UiProvider({ children }) {
           document.body,
         )}
       {slipModal && <SlipLightbox {...slipModal} onClose={() => setSlipModal(null)} />}
-      {toast && <div className="toast" role="status" style={{ zIndex: toast.zBase }}>{toast.msg}</div>}
+      {toast && <div className="toast" role="status" style={{ zIndex: toast.zBase, animationDuration: `${toast.ms}ms` }}>{toast.msg}</div>}
     </UiCtx.Provider>
   );
 }
