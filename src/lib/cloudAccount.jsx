@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from './store';
-import { cloudAvailable, claimDevice, createSupabaseRemote, getCloudClient, hasStoredCloudSession, setSlipRemote, syncOnce } from './cloudSync';
+import { cloudAvailable, claimDevice, createSupabaseRemote, getCloudClient, hasStoredCloudSession, setSlipRemote, syncOnce, takeLinkError } from './cloudSync';
 
 const CloudCtx = createContext({ enabled: false });
 export const useCloud = () => useContext(CloudCtx);
@@ -31,6 +31,7 @@ export function CloudProvider({ children }) {
   const [error, setError] = useState('');
   const [lastSyncAt, setLastSyncAt] = useState(null);
   const [recovery, setRecovery] = useState(false);
+  const [linkError] = useState(takeLinkError);
   const [connected, setConnected] = useState(false);
   const remoteRef = useRef(null);
   const userId = user?.id || null;
@@ -142,6 +143,7 @@ export function CloudProvider({ children }) {
       error,
       lastSyncAt,
       recovery,
+      linkError,
       syncNow,
       async signIn(email, password) {
         const data = await call((auth) => auth.signInWithPassword({ email, password }));
@@ -168,7 +170,7 @@ export function CloudProvider({ children }) {
         await call((auth) => auth.signOut({ scope: 'local' }));
       },
     };
-  }, [enabled, user, status, error, lastSyncAt, recovery, syncNow, connect]);
+  }, [enabled, user, status, error, lastSyncAt, recovery, linkError, syncNow, connect]);
 
   return <CloudCtx.Provider value={value}>{children}</CloudCtx.Provider>;
 }

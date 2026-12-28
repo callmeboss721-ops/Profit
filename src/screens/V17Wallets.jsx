@@ -1,6 +1,6 @@
 import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
-import { resolveRateTHB, walletBalance, walletBalanceTHB } from '../lib/calc';
+import { resolveRateTHB, transferToAmount, walletBalance, walletBalanceTHB } from '../lib/calc';
 import { inferChannelFromWallet } from '../lib/channels';
 import { fmtCurrency, fmtTHB, round2 } from '../lib/format';
 import { GROUPS } from '../lib/logos';
@@ -96,9 +96,12 @@ export default function V17Wallets({ openWalletManager }) {
     const fromCur = (from.currency || 'THB').toUpperCase();
     const toCur = (to.currency || 'THB').toUpperCase();
     const fromRate = fromCur === 'THB' ? 1 : resolveRateTHB(fromCur, fxMap) || 1;
-    const toRate = toCur === 'THB' ? 1 : resolveRateTHB(toCur, fxMap) || 1;
     const amountTHB = round2(amt * fromRate);
-    const toAmount = fromCur === toCur ? amt : round2(amountTHB / toRate);
+    const toAmount = transferToAmount({ amount: amt, from: fromCur, to: toCur, fxMap });
+    if (!(toAmount > 0)) {
+      toast(`ยังไม่มีเรท ${fromCur} → ${toCur} ตั้งเรทก่อนที่ บัญชี & ตั้งค่า`);
+      return;
+    }
     setBusy(true);
     try {
       await saveTransaction({

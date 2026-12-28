@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
-import { findDuplicate, walletBalance, collectAllTags, txTHB } from '../lib/calc';
+import { findDuplicate, transferToAmount, walletBalance, collectAllTags, txTHB } from '../lib/calc';
 import { fmtTHB, fmtCurrency, toLocalInput, dateTimeLabel, maskLast4, round2, round4 } from '../lib/format';
 import { findProvider } from '../lib/logos';
 import { findMerchant, detectMerchantCode, merchantsForCategory, resolveTxMerchant } from '../lib/merchants';
@@ -8,7 +8,7 @@ import { CHANNELS, channelInfo, inferChannelFromWallet } from '../lib/channels';
 import { parseBankNotification } from '../lib/bankParser';
 import { haptic } from '../lib/telegram';
 import { sfx } from '../lib/soundFx';
-import { WALLET_CURRENCIES, fetchPublicAddressBalance, DEFAULT_MARKET_RATES_THB } from '../lib/cryptoHub';
+import { WALLET_CURRENCIES, fetchPublicAddressBalance, roundByCurrency, DEFAULT_MARKET_RATES_THB } from '../lib/cryptoHub';
 import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, TxRealAvatar, useUi, PngIcon, Steps, NumericStepper } from './ui';
 import { CategoryGrid, WalletSelect, ProviderPicker, IconPicker, ColorPicker } from './pickers';
 
@@ -88,7 +88,14 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
   const [currency, setCurrency] = useState(initial?.currency || defaultWallet?.currency || 'THB');
   const [amount, setAmount] = useState(isEdit ? String(initial.amount) : '');
   const [fxRate, setFxRate] = useState(String(initial?.fxRate && initial.fxRate !== 1 ? initial.fxRate : fxMap[initial?.currency] || usdtRate || 34.5));
-  const [toAmount, setToAmount] = useState(isEdit && initial?.toAmount != null ? String(initial.toAmount) : '');
+  // Only a received amount typed by hand is kept; otherwise it follows the amount being edited.
+  const [toAmount, setToAmount] = useState(() => {
+    if (!isEdit || initial.type !== 'transfer' || !(initial.toAmount > 0)) return '';
+    const from = initial.currency || 'THB';
+    const to = secondWallet?.currency || 'THB';
+    const auto = transferToAmount({ amount: initial.amount, from, to, rate: from === 'THB' ? 0 : initial.fxRate, fxMap });
+    return from === to || auto === Number(initial.toAmount) ? '' : String(initial.toAmount);
+  });
   const [fee, setFee] = useState(isEdit && initial?.fee ? String(initial.fee) : '');
 
   const [categoryId, setCategoryId] = useState(initial?.categoryId && initial.categoryId !== 'transfer' ? initial.categoryId : null);
@@ -148,19 +155,27 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
   const destCur = toWallet?.currency || 'THB';
   const crossCurrency = type === 'transfer' && wallet && toWallet && currency !== destCur;
   const needsFx = currency !== 'THB' || crossCurrency;
+  const rateCur = currency !== 'THB' ? currency : crossCurrency ? destCur : 'THB';
+  const prevRateCur = useRef(null);
+  useEffect(() => {
+    const first = prevRateCur.current === null;
+    if (prevRateCur.current === rateCur) return;
+    prevRateCur.current = rateCur;
+    if (rateCur !== 'THB' && !(first && isEdit && currency !== 'THB') && fxMap[rateCur]) setFxRate(String(fxMap[rateCur]));
+  }, [rateCur]); // eslint-disable-line
 
   const rawEvaluatedAmt = evalSafeMathExpr(amount);
-  const amt = currency === 'THB' ? round2(rawEvaluatedAmt) : round4(rawEvaluatedAmt);
+  const amt = roundByCurrency(rawEvaluatedAmt, currency);
   const hasMathExpr = /[+\-*/()]/.test(String(amount));
-  const rateNum = parseFloat(String(fxRate).replace(/,/g, '')) || fxMap[currency] || usdtRate || 34.5;
+  const rateNum = parseFloat(String(fxRate).replace(/,/g, '')) || fxMap[rateCur] || usdtRate || 34.5;
   const feeNum = parseFloat(String(fee).replace(/,/g, '')) || 0;
   const computedThb = currency !== 'THB' ? round2(amt * rateNum) : round2(amt);
 
   const autoDestAmt = useMemo(() => {
     if (!amt || type !== 'transfer') return 0;
-    if (currency === destCur) return amt;
-    return currency !== 'THB' && destCur === 'THB' ? round2(amt * rateNum) : round4(amt / rateNum);
-  }, [amt, type, currency, destCur, rateNum]);
+    return transferToAmount({ amount: amt, from: currency, to: destCur, rate: rateNum, fxMap });
+  }, [amt, type, currency, destCur, rateNum, fxMap]);
+  const customToAmt = crossCurrency ? parseFloat(String(toAmount).replace(/,/g, '')) || 0 : 0;
 
   const selectChannel = (chCode) => {
     setChannel(chCode);
@@ -331,8 +346,8 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
       toWalletId: type === 'transfer' ? toWalletId : null,
       toAmount:
         type === 'transfer'
-          ? toAmount && parseFloat(toAmount) > 0
-            ? parseFloat(toAmount)
+          ? customToAmt > 0
+            ? customToAmt
             : autoDestAmt
           : null,
       fee: type === 'transfer' ? feeNum : 0,

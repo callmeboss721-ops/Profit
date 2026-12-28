@@ -25,9 +25,23 @@ export function getCloudClient() {
 /** True when signed in before, or when opened from a confirmation or password-reset email link. */
 export function hasStoredCloudSession() {
   try {
-    return Boolean(window.localStorage.getItem(SESSION_KEY)) || /access_token=|error_code=/.test(window.location.hash);
+    return Boolean(window.localStorage.getItem(SESSION_KEY)) || /access_token=/.test(window.location.hash);
   } catch {
     return false;
+  }
+}
+
+/** A confirmation or reset link that is used up comes back with an error in the address; read it once. */
+export function takeLinkError() {
+  try {
+    const code = new URLSearchParams(window.location.hash.slice(1)).get('error_code');
+    if (!code) return '';
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return code === 'otp_expired'
+      ? 'ลิงก์ในอีเมลหมดอายุหรือถูกใช้ไปแล้ว ถ้ายืนยันอีเมลแล้วให้ล็อกอินได้เลย ถ้าจะตั้งรหัสผ่านใหม่ให้กดลืมรหัสผ่านอีกครั้ง'
+      : 'เปิดลิงก์จากอีเมลไม่สำเร็จ กรุณาขอลิงก์ใหม่';
+  } catch {
+    return '';
   }
 }
 

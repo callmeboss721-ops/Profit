@@ -4,6 +4,7 @@ import { resolveCloudApiUrl } from './cloudConnectors';
 import {
   parseEmvSlipQr,
   classifyAndEnrichSlip,
+  parseSlipOcrText,
   findSlipDuplicate,
 } from './slipIntelligence';
 
@@ -247,8 +248,15 @@ export async function analyzeSlipClient(file, { isStandalone = false, settings =
     }
   }
 
-  // 2. Standalone / Offline fallback: local Mini-QR + optional Gemini key if configured
-  const vision = settings?.geminiApiKey ? await callDirectGeminiInStandalone(file, settings.geminiApiKey) : null;
+  // 2. No server account: local Mini-QR + optional Gemini key, else read the text on this device
+  let vision = settings?.geminiApiKey ? await callDirectGeminiInStandalone(file, settings.geminiApiKey) : null;
+  if (!(vision?.amount > 0)) {
+    const text = await import('./slipOcr').then((m) => m.readSlipText(file)).catch(() => '');
+    if (text) {
+      const found = Object.fromEntries(Object.entries(vision || {}).filter(([, v]) => v != null && v !== ''));
+      vision = { visionSource: 'tesseract_browser', ...parseSlipOcrText(text), ...found };
+    }
+  }
   const mergedRaw = {
     ...(vision || {}),
     reference: localQr?.reference || vision?.reference || '',

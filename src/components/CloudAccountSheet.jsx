@@ -3,14 +3,14 @@ import { useCloud } from '../lib/cloudAccount';
 import { Sheet, useUi } from './ui';
 
 export default function CloudAccountSheet({ onClose }) {
-  const { user, status, error, lastSyncAt, recovery, syncNow, signIn, signUp, sendReset, setPassword, signOut } = useCloud();
+  const { user, status, error, lastSyncAt, recovery, linkError, syncNow, signIn, signUp, sendReset, setPassword, signOut } = useCloud();
   const { toast } = useUi();
   const [mode, setMode] = useState('in'); // in | up
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [problem, setProblem] = useState('');
+  const [problem, setProblem] = useState(linkError || '');
 
   const run = async (fn) => {
     setBusy(true);

@@ -188,7 +188,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
     if (!ok) return;
     try {
       const n = await importBackup(f);
-      toast(`กู้คืนสำเร็จ ${n} รายการ`);
+      toast(n > 0 ? `กู้คืนสำเร็จ ${n} รายการ` : 'ข้อมูลในเครื่องครบตามไฟล์สำรองอยู่แล้ว');
     } catch (err) {
       toast(err.message || 'ไฟล์ไม่ถูกต้อง');
     }

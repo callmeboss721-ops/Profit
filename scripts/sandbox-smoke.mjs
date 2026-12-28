@@ -296,6 +296,51 @@ await runCheck('local_storage_full_and_safe_to_spend', async () => {
   }
 });
 
+await runCheck('transfer_restore_and_slip_text', async () => {
+  const { createServer } = await import('vite');
+  const newDevice = () => {
+    const store = new Map();
+    globalThis.window = {
+      localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+      dispatchEvent: () => {},
+    };
+  };
+  const vite = await createServer({ root: ROOT, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  try {
+    newDevice();
+    const { localEngine } = await vite.ssrLoadModule('/src/lib/localEngine.js');
+    const { transferToAmount } = await vite.ssrLoadModule('/src/lib/calc.js');
+    const { parseSlipOcrText } = await vite.ssrLoadModule('/src/lib/slipIntelligence.js');
+
+    assert.equal(transferToAmount({ amount: 300, from: 'THB', to: 'THB' }), 300);
+    assert.equal(transferToAmount({ amount: 3450, from: 'THB', to: 'USDT', rate: 34.5 }), 100);
+    assert.equal(transferToAmount({ amount: 1000, from: 'THB', to: 'BTC', rate: 2950000 }), 0.00033898, 'Small BTC amounts must not become 0');
+
+    const draft = (note) => ({ type: 'expense', amount: 10, currency: 'THB', categoryId: 'exp-other', walletId: 'w-cash-default', date: new Date().toISOString(), note });
+    const live = () => localEngine.bootstrap().transactions.filter((t) => !t.deletedAt).map((t) => t.note).sort();
+    localEngine.bootstrap();
+    await localEngine.saveTransaction(draft('a'));
+    await localEngine.saveTransaction(draft('b'));
+    const text = await localEngine.exportBackupBlob().text();
+    const file = { text: async () => text };
+
+    newDevice();
+    localEngine.bootstrap();
+    await localEngine.importBackupFile(file);
+    assert.deepEqual(live(), ['a', 'b']);
+    await localEngine.importBackupFile(file);
+    assert.deepEqual(live(), ['a', 'b'], 'Restoring twice must not duplicate');
+    await assert.rejects(localEngine.importBackupFile({ text: async () => 'not json' }), /ไฟล์สำรอง/);
+
+    const slip = parseSlipOcrText('โอนเงินสำเร็จ\n28 ธ.ค. 69 14:25 น.\nจำนวน:\n1,250.00 บาท\nค่าธรรมเนียม:\n0.00 บาท');
+    assert.equal(slip.amount, 1250);
+    assert.equal(slip.dateIso, '2026-12-28T07:25:00.000Z');
+  } finally {
+    await vite.close();
+    delete globalThis.window;
+  }
+});
+
 await runCheck('cloud_merge_two_devices', async () => {
   const { applyRemote, pendingPush } = await import('../src/lib/cloudMerge.js');
   const cloud = new Map();
