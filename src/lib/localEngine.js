@@ -164,6 +164,7 @@ function saveState(st) {
   memoryState = st;
   try {
     window.localStorage.setItem(getStorageKey(), JSON.stringify(st));
+    window.dispatchEvent(new CustomEvent('ce:local-saved'));
   } catch (err) {
     // Storage unavailable altogether (sandboxed iframe / private mode): memory-only session.
     if (!isQuotaError(err) || !hasPersistedState()) return;
@@ -215,8 +216,14 @@ function runDueRecurringLocal(st) {
     let safety = 0;
     while (runDate <= today && safety < 24) {
       safety++;
-      const txId = makeUid();
       const now = new Date().toISOString();
+      // Same id on every device, so two devices posting the same due date do not create two entries.
+      const txId = `rec-${r.id}-${runDate}`;
+      if (st.transactions.some((t) => t.id === txId)) {
+        runDate = advanceDateStr(runDate, r.frequency);
+        changed = true;
+        continue;
+      }
       const txIso = new Date(`${runDate}T09:00:00`).toISOString();
       const fx = r.currency === 'THB' ? 1 : Number(r.fxRate || st.usdtRate || 34.5);
       const amtThb = r.currency === 'THB' ? round2(r.amount) : fx > 0 ? round2(r.amount * fx) : null;
@@ -260,6 +267,25 @@ function runDueRecurringLocal(st) {
 }
 
 export const localEngine = {
+  /* ---- Cloud sync access (see cloudSync.js) ---- */
+  peekState() {
+    return loadState();
+  },
+
+  /** Runs `fn` on the current state and saves only when it reports a change. */
+  mergeState(fn) {
+    const st = loadState();
+    const n = fn(st);
+    if (n) saveState(st);
+    return n;
+  },
+
+  dropLocalSlip(id) {
+    const st = loadState();
+    delete st.slips[id];
+    saveState(st);
+  },
+
   bootstrap() {
     let st = loadState();
     try {

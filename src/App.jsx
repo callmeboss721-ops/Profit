@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from './lib/store';
+import { useCloud } from './lib/cloudAccount';
 import { fmtCurrency, dateTimeLabel } from './lib/format';
 import { channelInfo, inferChannelFromWallet } from './lib/channels';
 import { resolveTxMerchant } from './lib/merchants';
@@ -28,6 +29,7 @@ const SoundStudioSheet = lazy(() => import('./components/ProfileStudio').then((m
 const RunwayRadarSheet = lazy(() => import('./components/ExecutiveSuites').then((m) => ({ default: m.RunwayRadarSheet })));
 const ExecutiveBriefSheet = lazy(() => import('./components/ExecutiveSuites').then((m) => ({ default: m.ExecutiveBriefSheet })));
 const CloudIntegrationsSheet = lazy(() => import('./components/CloudIntegrationsSheet'));
+const CloudAccountSheet = lazy(() => import('./components/CloudAccountSheet'));
 const LifeOS = lazy(() => import('./screens/LifeOS'));
 const Summary = lazy(() => import('./screens/Summary'));
 const Account = lazy(() => import('./screens/Account'));
@@ -111,6 +113,11 @@ export default function App() {
   const [runwayOpen, setRunwayOpen] = useState(false);
   const [briefOpen, setBriefOpen] = useState(false);
   const [cloudHubOpen, setCloudHubOpen] = useState(false);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  const { recovery } = useCloud();
+  useEffect(() => {
+    if (recovery) setCloudOpen(true);
+  }, [recovery]);
   const [quickAdd, setQuickAdd] = useState(null);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -333,11 +340,13 @@ export default function App() {
             openRunway={() => { setAppMenu(false); setRunwayOpen(true); }}
             openExecutiveBrief={() => { setAppMenu(false); setBriefOpen(true); }}
             openCloudHub={() => { setAppMenu(false); setCloudHubOpen(true); }}
+            openCloudAccount={() => { setAppMenu(false); setCloudOpen(true); }}
             openRules={() => { setAppMenu(false); setRulesOpen(true); }}
             openSearch={() => { setAppMenu(false); setSearch(true); }}
             openNotifications={() => { setAppMenu(false); setNotif(true); }}
           />
         )}
+        {cloudOpen && <CloudAccountSheet onClose={() => setCloudOpen(false)} />}
         {cloudHubOpen && <CloudIntegrationsSheet onClose={() => setCloudHubOpen(false)} />}
         {profileStudio && <ProfileStudioSheet onClose={() => setProfileStudio(false)} />}
         {soundStudio && <SoundStudioSheet onClose={() => setSoundStudio(false)} />}
@@ -476,11 +485,13 @@ function CommandMenuSheet({
   openRunway,
   openExecutiveBrief,
   openCloudHub,
+  openCloudAccount,
   openRules,
   openSearch,
   openNotifications,
 }) {
   const { activeWallets, activeBudgets, activeLifeTasks, activeLifeHabits, notifications, settings, updateSettings } = useStore();
+  const cloud = useCloud();
   const pendingTasks = activeLifeTasks.filter((t) => t.status !== 'done').length;
   const unreadCount = (notifications || []).filter((n) => !n.read).length;
   const isDark = settings.theme !== 'daylight';
@@ -507,6 +518,18 @@ function CommandMenuSheet({
             </span>
             <PngIcon name="chevron-right" size={15} />
           </button>
+          {cloud.enabled && (
+            <button type="button" id="menu-cloud-account" className="inset-row" onClick={openCloudAccount}>
+              <Menu26Icon name="act-cloud-sync" size={38} />
+              <span className="col grow" style={{ gap: 1, minWidth: 0 }}>
+                <span style={{ fontWeight: 600 }}>บัญชีคลาวด์</span>
+                <span className="label-xs truncate">
+                  {!cloud.user ? 'ข้อมูลอยู่ในเครื่องนี้เท่านั้น · ล็อกอินเพื่อเก็บขึ้นคลาวด์' : cloud.status === 'error' ? 'ซิงก์ไม่สำเร็จ · แตะเพื่อดู' : cloud.user.email}
+                </span>
+              </span>
+              <PngIcon name="chevron-right" size={15} />
+            </button>
+          )}
         </div>
 
         <div className="inset-group">
