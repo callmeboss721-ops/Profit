@@ -463,6 +463,11 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
       </section>
 
       <p className="disclaimer">{DISCLAIMER}</p>
+      {/* Attribution required by CC BY 4.0 for the two icons made on Meshy's free plan. */}
+      <p id="icon-credit" className="disclaimer">
+        ไอคอนกาแฟและน้ำมันสร้างด้วย <a href="https://www.meshy.ai" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Meshy</a>{' '}
+        (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>CC BY 4.0</a>) ปรับสีและแสงเพิ่มเติม
+      </p>
       <p className="label-xs en" style={{ textAlign: 'center', margin: 0 }}>CE Money Tracker Pro · v35 CE EMPIRE Complete Master v3</p>
 
       {/* Add / Edit FX Rate Sheet */}
