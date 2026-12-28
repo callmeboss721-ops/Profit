@@ -46,10 +46,10 @@ import {
 
 /* Unified 4-screen flagship: 5-slot dock = 2 tabs + gold FAB + 2 tabs */
 const TAB_BG = {
-  overview: '/assets/ui/backgrounds/bg-v18-overview.webp',
-  wallets: '/assets/ui/backgrounds/bg-v18-wallets.webp',
-  goals: '/assets/ui/backgrounds/bg-v18-goals.webp',
-  ai: '/assets/ui/backgrounds/bg-v18-ai.webp',
+  overview: '/assets/ui/v22/bg/overview.webp',
+  wallets: '/assets/ui/v22/bg/wallets.webp',
+  goals: '/assets/ui/v22/bg/goals.webp',
+  ai: '/assets/ui/v22/bg/ai.webp',
 };
 
 const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
@@ -58,22 +58,22 @@ const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security',
    a flash of empty tiles the first time the menu opens. */
 const MENU_ICON_WARM = [
   '/assets/ui/nav/nav-portfolio-emerald.png',
-  '/assets/ui/actions/act-calendar-bills.png',
-  '/assets/ui/actions/act-biometric-lock.png',
-  '/assets/ui/badges/stat-alert-bell.png',
+  '/assets/ui/v22/icons/act-calendar-bills.webp',
+  '/assets/ui/v22/icons/act-biometric-lock.webp',
+  '/assets/ui/v22/icons/stat-alert-bell.webp',
   '/assets/ui/png/badge/menu-wallets.png',
-  '/assets/ui/actions/act-budget-target.png',
+  '/assets/ui/v22/icons/act-budget-target.webp',
   '/assets/ui/categories/cat-misc-box.png',
   '/assets/ui/actions/act-bolt-fast.png',
   '/assets/ui/png/badge/menu-recurring.png',
   '/assets/ui/png/badge/menu-reports.png',
-  '/assets/ui/badges/stat-budget-ring.png',
-  '/assets/ui/actions/act-search.png',
-  '/assets/ui/actions/act-scan-slip.png',
+  '/assets/ui/v22/icons/stat-budget-ring.webp',
+  '/assets/ui/v22/icons/act-search.webp',
+  '/assets/ui/v22/icons/act-scan-slip.webp',
   '/assets/ui/nav/nav-goals-trophy.png',
-  '/assets/ui/badges/badge-goal-diamond.png',
+  '/assets/ui/v22/icons/badge-goal-diamond.webp',
   '/assets/ui/nav/nav-overview-chart.png',
-  '/assets/ui/actions/act-cloud-sync.png',
+  '/assets/ui/v22/icons/act-cloud-sync.webp',
   '/assets/ui/png/badge/menu-security.png',
   '/assets/ui/png/badge/menu-trash.png',
   '/assets/ui/nav/nav-ai-robot.png',
@@ -237,12 +237,12 @@ export default function App() {
       className="v17-shell"
       data-tab={tab}
       data-layer="frame/ce-empire-v17-flagship"
-      style={{ backgroundImage: `url("${TAB_BG[tab]}")` }}
+      style={{ '--tab-bg': `url("${TAB_BG[tab]}")` }}
     >
       <header className="v17-top" data-layer="header/top-bar">
         <div style={{ minWidth: 0 }}>
           <h1 className="v17-title">
-            CE EMPIRE <span className="v17-title-badge">v18</span>
+            CE EMPIRE
           </h1>
           <p className="v17-sub">{activeTab.subtitle}</p>
         </div>

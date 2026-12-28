@@ -3,7 +3,8 @@ import { useStore } from '../lib/store';
 import { budgetLevel, categorySpent } from '../lib/calc';
 import { computeCashflowPulse, spendingStreak } from '../lib/cashflowPulse';
 import { daysInMonth, fmtTHB } from '../lib/format';
-import { Menu26Icon } from '../components/ui';
+import { RingGauge } from '../components/V22Kit';
+import { HoloStage } from '../components/V22Widgets';
 import GoalsAndDebts from './GoalsAndDebts';
 import Budgets from './Budgets';
 
@@ -50,56 +51,68 @@ export default function V17Goals() {
     };
   }, [activeBudgets, activeTx, transactions, categories, fxMap, settings?.monthlySpendTarget, now, pulse.monthExpense]);
 
-  const goalCount = activeLifeGoals.filter((g) => g.area === 'finance' || !g.unit || ['บาท', 'THB', '฿'].includes(String(g.unit).trim())).length;
+  const moneyGoals = activeLifeGoals.filter((g) => g.area === 'finance' || !g.unit || ['บาท', 'THB', '฿'].includes(String(g.unit).trim()));
+  const goalCount = moneyGoals.length;
+  const goalTarget = moneyGoals.reduce((s, g) => s + (Number(g.targetValue) || 0), 0);
+  const goalSaved = moneyGoals.reduce((s, g) => s + (Number(g.currentValue) || 0), 0);
+  const goalPct = goalTarget > 0 ? Math.min(100, Math.round((goalSaved / goalTarget) * 100)) : null;
 
   return (
     <div className="v17-stack" data-layer="screen/goals">
-      <section aria-label="วินัยการเงิน" className="v17-card v17-card--gold">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <Menu26Icon name="badge-streak-flame" size={56} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 className="v17-h" style={{ fontSize: '0.95rem' }}>
-              {streak > 0 ? `วินัยการเงินต่อเนื่อง ${streak} วัน` : 'เริ่มสร้างวินัยการเงินวันนี้'}
-            </h2>
-            <p className="v17-note" style={{ marginTop: 3 }}>
-              {streak > 0
-                ? 'บันทึกรายการต่อเนื่องทุกวัน — ระบบคุม Safe-to-Spend ให้อัตโนมัติ'
-                : 'บันทึกรายการแรกวันนี้ แล้วสถิติต่อเนื่องจะเริ่มนับให้ทันที'}
-            </p>
+      <section aria-label="วินัยการเงิน" className="v22-hero">
+        <div className="v22-podium">
+          <div className="v22-side">
+            <RingGauge
+              size={86}
+              stroke={7}
+              rings={[{ tone: budget.over ? 'ruby' : 'emerald', pct: budget.pct }]}
+              label={budget.cap > 0 ? `ใช้งบไป ${hide ? 'ซ่อนอยู่' : `${budget.pct}%`}` : 'ยังไม่ตั้งงบ'}
+            >
+              <b>{budget.cap > 0 ? `${hide ? '••' : budget.pct}%` : '–'}</b>
+            </RingGauge>
+            <span>{budget.cap > 0 ? 'ใช้งบไป' : 'ยังไม่ตั้งงบ'}</span>
+          </div>
+          <HoloStage icon="nav-goals-trophy" size={124} />
+          <div className="v22-side">
+            <RingGauge
+              size={86}
+              stroke={7}
+              rings={[{ tone: 'gold', pct: goalPct }]}
+              label={goalPct === null ? 'ยังไม่มีเป้าออม' : `ออมถึงเป้าแล้ว ${hide ? 'ซ่อนอยู่' : `${goalPct}%`}`}
+            >
+              <b>{goalPct === null ? '–' : `${hide ? '••' : goalPct}%`}</b>
+            </RingGauge>
+            <span>{goalPct === null ? 'ยังไม่มีเป้า' : 'ถึงเป้าออม'}</span>
           </div>
         </div>
+        <h2 className="v22-headline">{streak > 0 ? `บันทึกต่อเนื่อง ${streak} วัน` : 'เริ่มนับวันแรกวันนี้'}</h2>
+        <p className="v17-note">
+          {streak > 0 ? 'จดวันละรายการ สถิติก็เดินต่อ' : 'บันทึกรายการแรก แล้วระบบจะเริ่มนับวันต่อเนื่องให้'}
+        </p>
+      </section>
 
-        <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
-          <div style={{ flex: 1, padding: '10px 12px', borderRadius: 14, background: 'rgba(6,16,32,0.45)', border: '1px solid var(--line-2)' }}>
-            <p className="v17-kicker">ใช้ได้/วัน</p>
-            <p className="v17-num-md num" style={{ margin: '3px 0 0', fontSize: '1.05rem', fontWeight: 800, color: 'var(--income)' }}>
-              {fmtTHB(pulse.safePerDay)}
-            </p>
-          </div>
-          <div style={{ flex: 1, padding: '10px 12px', borderRadius: 14, background: 'rgba(6,16,32,0.45)', border: '1px solid var(--line-2)' }}>
-            <p className="v17-kicker">{budget.cap > 0 ? `งบเดือนนี้ · เหลือ ${budget.daysLeft} วัน` : 'งบเดือนนี้'}</p>
-            <p
-              className={budget.cap > 0 ? 'num' : ''}
-              style={{ margin: '3px 0 0', fontSize: '1.05rem', fontWeight: 800, color: budget.over ? 'var(--expense)' : 'var(--gold-2)' }}
-            >
-              {budget.cap > 0 ? `${hide ? '••' : budget.pct}%` : 'ยังไม่ตั้ง'}
-            </p>
-            {budget.cap > 0 && (
-              <div className="v17-prog" aria-hidden="true" style={{ marginTop: 6 }}>
-                <i
-                  style={{
-                    width: `${Math.min(100, budget.pct)}%`,
-                    background: budget.over ? 'var(--expense)' : 'var(--gold)',
-                  }}
-                />
-              </div>
-            )}
-          </div>
+      <section aria-label="งบเดือนนี้" className="v17-card v17-card--gold">
+        <div className="v22-split v22-split--flush">
+          <span>
+            ใช้ได้ต่อวัน <b className="v17-amt v17-amt--inc">{hide ? '••••' : fmtTHB(pulse.safePerDay)}</b>
+          </span>
+          <span>
+            {budget.cap > 0 ? `งบเดือนนี้ เหลือ ${budget.daysLeft} วัน` : 'งบเดือนนี้'}{' '}
+            <b className={`v17-amt ${budget.over ? 'v17-amt--exp' : ''}`}>
+              {budget.cap > 0 ? (hide ? '••••' : fmtTHB(budget.cap)) : 'ยังไม่ตั้ง'}
+            </b>
+          </span>
         </div>
         {budget.cap > 0 && (
-          <p className="v17-note" style={{ marginTop: 9 }}>
-            ใช้ไป {hide ? '••••' : fmtTHB(budget.spent)} จากงบ {hide ? '••••' : fmtTHB(budget.cap)} · {budget.count} หมวด
-          </p>
+          <>
+            <div className={`v22-slider ${budget.over ? 'v22-slider--over' : ''}`} aria-hidden="true">
+              <i style={{ width: `${hide ? 0 : Math.min(100, budget.pct)}%` }} />
+            </div>
+            <p className="v17-note">
+              ใช้ไป {hide ? '••••' : fmtTHB(budget.spent)}
+              {budget.count > 0 ? ` · ตั้งงบไว้ ${budget.count} หมวด` : ''}
+            </p>
+          </>
         )}
       </section>
 

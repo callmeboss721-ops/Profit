@@ -13,6 +13,7 @@ import {
 import { suggestCategoryId } from '../lib/autoRules';
 import { detectMerchantCode } from '../lib/merchantRules';
 import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, PngBadge, PngIcon, Steps, useUi } from './ui';
+import { LaserScan } from './V22Widgets';
 
 export default function BatchSlipSheet({ onClose, initialPick = null }) {
   const {
@@ -456,6 +457,7 @@ export default function BatchSlipSheet({ onClose, initialPick = null }) {
             เลือกไฟล์ในเครื่อง (PDF · CSV · TXT · JSON)
           </button>
 
+          {scanning && progress.total > 0 && <LaserScan done={progress.done} total={progress.total} />}
           {scanning && progress.total > 0 && (
             <div className="progress" style={{ height: 6 }}>
               <i

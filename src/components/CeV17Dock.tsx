@@ -5,10 +5,10 @@ import { CeIcon3D, type CeLiteralIconName } from '@/components/ui/icon-3d';
 export type V17TabId = 'overview' | 'wallets' | 'goals' | 'ai';
 
 export const V17_TABS: { id: V17TabId; label: string; icon: CeLiteralIconName; subtitle: string }[] = [
-  { id: 'overview', label: 'ภาพรวม', icon: 'nav-overview-chart', subtitle: 'Safe-to-Spend • บันทึกด่วน • รายการล่าสุด' },
-  { id: 'wallets', label: 'กระเป๋าเงิน', icon: 'nav-portfolio-emerald', subtitle: 'สินทรัพย์รวม • โอนย้าย 1 แตะ' },
-  { id: 'goals', label: 'เป้าหมาย', icon: 'nav-goals-trophy', subtitle: 'วินัยการเงิน • เป้าหมายออม • งบรายหมวด' },
-  { id: 'ai', label: 'AI CFO', icon: 'nav-ai-robot', subtitle: 'Runway • จุดรั่วไหล • สรุปผู้บริหาร' },
+  { id: 'overview', label: 'ภาพรวม', icon: 'nav-overview-chart', subtitle: 'เงินที่ใช้ได้วันนี้' },
+  { id: 'wallets', label: 'กระเป๋าเงิน', icon: 'nav-portfolio-emerald', subtitle: 'เงินทุกกระเป๋า' },
+  { id: 'goals', label: 'เป้าหมาย', icon: 'nav-goals-trophy', subtitle: 'เป้าออมและงบ' },
+  { id: 'ai', label: 'AI CFO', icon: 'nav-ai-robot', subtitle: 'ผู้ช่วยการเงิน' },
 ];
 
 const FAN_ITEMS: {
@@ -25,10 +25,10 @@ const FAN_ITEMS: {
 
 /* Fan offsets (px from the FAB centre) drawn from the v17 spec's 4-arc layout. */
 const FAN_OFFSETS = [
-  { x: -118, y: -58 },
-  { x: -44, y: -118 },
-  { x: 44, y: -118 },
-  { x: 118, y: -58 },
+  { x: -118, y: -70 },
+  { x: -44, y: -128 },
+  { x: 44, y: -128 },
+  { x: 118, y: -70 },
 ];
 
 export default function CeV17Dock({
@@ -136,6 +136,7 @@ export default function CeV17Dock({
   return (
     <>
       <nav data-layer="nav/bottom-dock" className={`v17-dock ${open ? 'v17-dock--open' : ''}`} aria-label="เมนูหลัก">
+        <span className="v22-dock-pill" data-slot={V17_TABS.findIndex((t) => t.id === tab)} aria-hidden="true" />
         {V17_TABS.slice(0, 2).map(renderTab)}
         <div className="v17-dock-fab-slot">
           <button

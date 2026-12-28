@@ -1,4 +1,4 @@
-import { periodTotals, scopeBalance } from './calc';
+import { periodTotals, scopeBalance, signed } from './calc';
 
 const FALLBACK_CADENCE_DAYS = 14.5;
 
@@ -103,4 +103,46 @@ export function expenseByCategory(activeTx = [], categories = [], fxMap = {}, no
     }))
     .sort((a, b) => b.amount - a.amount);
   return { total, rows };
+}
+
+/**
+ * End-of-day balance for the last `days` days, oldest first, walked back from the
+ * current balance. Transfers between wallets only count by their fee.
+ */
+export function balanceTrend({ activeTx = [], activeWallets = [], fxMap = {}, balance = 0, days = 14, now = new Date() } = {}) {
+  const live = new Set(activeWallets.map((w) => w.id));
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const deltas = new Array(days).fill(0);
+  for (const tx of activeTx) {
+    if (!tx?.date || tx.deletedAt || !live.has(tx.walletId)) continue;
+    const d = new Date(tx.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const ago = Math.round((startOfToday - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (ago < days) deltas[Math.max(0, ago)] += signed(tx, fxMap);
+  }
+  const out = [];
+  let running = Number(balance) || 0;
+  for (let ago = 0; ago < days; ago += 1) {
+    out.unshift(running);
+    running -= deltas[ago];
+  }
+  return out;
+}
+
+/** Per-day expense total and "has any entry" flag for the last `days` days, oldest first. */
+export function dailyActivity({ activeTx = [], days = 7, now = new Date() } = {}) {
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const spend = new Array(days).fill(0);
+  const logged = new Array(days).fill(false);
+  for (const tx of activeTx) {
+    if (!tx?.date || tx.deletedAt) continue;
+    const d = new Date(tx.date);
+    if (Number.isNaN(d.getTime())) continue;
+    const ago = Math.round((startOfToday - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (ago < 0 || ago >= days) continue;
+    logged[days - 1 - ago] = true;
+    const amt = Number(tx.amountTHB ?? tx.amount ?? 0);
+    if (tx.type === 'expense' && Number.isFinite(amt)) spend[days - 1 - ago] += amt;
+  }
+  return { spend, logged };
 }

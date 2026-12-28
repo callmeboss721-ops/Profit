@@ -1,20 +1,22 @@
 // src/lib/categoryArt.js — category visuals for the luxury icon system (v19.1).
 //
-// Two asset families are bound here, each category to ONE meaning-first mark so
-// neighbouring categories never repeat the same gold briefcase / violet ticket:
-//   art     → public/assets/ui/categories/*.png      (3D glass render)
-//   optical → public/assets/ui/optical-v41/categories/*.webp (Optical v4.1 glyph)
+// Each category is bound to one 3D glass render from the canonical registry
+// (src/lib/asset-map.ts).
 // Anything not listed falls through to the category's own line glyph
 // (`cat.icon` → public/assets/ui/png/glyph), which is unique per meaning.
 import { CE_CANONICAL_ASSETS } from './asset-map';
 
-const OPTICAL_BASE = '/assets/ui/optical-v41/categories';
-
 const ART = {
   // food & drink
+  utensils: ['cat-food-meal', '#FF8C42'],
+  coffee: ['cat-coffee-cup', '#FFB86B'],
   wine: ['cat-entertainment-violet', '#A855F7'],
   beer: ['cat-entertainment-violet', '#FFB86B'],
   // daily life
+  car: ['cat-transport-cyan', '#3FE0FF'],
+  fuel: ['cat-fuel-pump', '#F5C542'],
+  zap: ['cat-bills-utility', '#F0D77B'],
+  'shopping-bag': ['cat-shopping-magenta', '#FF69B4'],
   bus: ['cat-transport-cyan', '#3FE0FF'],
   plane: ['cat-transport-cyan', '#3FE0FF'],
   wifi: ['cat-bills-utility', '#3FE0FF'],
@@ -26,12 +28,16 @@ const ART = {
   gift: ['cat-shopping-magenta', '#FF5C8A'],
   package: ['cat-misc-box', '#C98B4B'],
   // health
+  'heart-pulse': ['cat-health-mint', '#44D895'],
   pill: ['cat-health-mint', '#44D895'],
   // fun
+  'party-popper': ['cat-entertainment-violet', '#A855F7'],
   film: ['cat-entertainment-violet', '#A855F7'],
   'gamepad-2': ['cat-entertainment-violet', '#A855F7'],
   music: ['cat-entertainment-violet', '#A855F7'],
   // business & money
+  percent: ['cat-salary-emerald', '#44D895'],
+  'piggy-bank': ['cat-salary-emerald', '#44D895'],
   store: ['cat-business-gold', '#D4AF37'],
   // bills, fees & admin
   receipt: ['cat-bills-utility', '#F0D77B'],
@@ -40,7 +46,7 @@ const ART = {
 
 /**
  * Accent glow for categories that show their own line glyph
- * (public/assets/ui/png/glyph/<cat.icon>.png) without a 3D / Optical render.
+ * (public/assets/ui/png/glyph/<cat.icon>.png) without a 3D render.
  */
 const TONE = {
   dices: '#E879F9',
@@ -48,30 +54,13 @@ const TONE = {
   'hand-coins': '#F5C542',
 };
 
-/** Category icons rendered with the Optical v4.1 set (public/assets/ui/optical-v41/categories). */
-const OPTICAL = {
-  utensils: ['cat-food-meal', '#FF8C42'],
-  coffee: ['cat-coffee-cup', '#FFB86B'],
-  car: ['cat-transport-cyan', '#3FE0FF'],
-  fuel: ['cat-fuel-pump', '#F5C542'],
-  zap: ['cat-bills-utility', '#F0D77B'],
-  'shopping-bag': ['cat-shopping-magenta', '#FF69B4'],
-  'heart-pulse': ['cat-health-mint', '#44D895'],
-  'piggy-bank': ['cat-salary-emerald', '#44D895'],
-};
-
 /**
- * Resolve a category's visual: `{ kind, src, tone }` for 3D / Optical art,
+ * Resolve a category's visual: `{ kind, src, tone }` for 3D art,
  * `{ tone }` when the category shows its own line glyph, or `null` when it
  * needs no accent tone at all.
  */
 export function categoryArt(cat) {
   const icon = cat?.icon;
-
-  const optical = OPTICAL[icon];
-  if (optical) {
-    return { kind: 'optical', src: `${OPTICAL_BASE}/${optical[0]}.webp`, tone: optical[1] };
-  }
 
   const tone = TONE[icon];
   if (tone) return { tone };
