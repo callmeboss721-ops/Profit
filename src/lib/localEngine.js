@@ -140,12 +140,38 @@ function loadState() {
   return memoryState;
 }
 
+const STORAGE_FULL_MESSAGE =
+  'พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม การเปลี่ยนแปลงล่าสุดยังไม่ถูกบันทึก กรุณาดาวน์โหลดไฟล์สำรองที่ บัญชี & ตั้งค่า > สำรองและกู้คืนข้อมูล';
+
+function isQuotaError(err) {
+  return err?.name === 'QuotaExceededError' || err?.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err?.code === 22;
+}
+
+function hasPersistedState() {
+  try {
+    return window.localStorage.getItem(getStorageKey()) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Persist the whole state. When storage is full, drop the unsaved in-memory change
+ * (the next loadState() re-reads the last saved copy) and throw, so no screen can
+ * report success for data that would vanish on reload.
+ */
 function saveState(st) {
   memoryState = st;
   try {
     window.localStorage.setItem(getStorageKey(), JSON.stringify(st));
-  } catch {
-    /* quota or sandboxed iframe — keep in memoryState */
+  } catch (err) {
+    // Storage unavailable altogether (sandboxed iframe / private mode): memory-only session.
+    if (!isQuotaError(err) || !hasPersistedState()) return;
+    memoryState = null;
+    window.dispatchEvent(new CustomEvent('ce:storage-full', { detail: { message: STORAGE_FULL_MESSAGE } }));
+    const full = new Error(STORAGE_FULL_MESSAGE);
+    full.code = 'STORAGE_FULL';
+    throw full;
   }
 }
 
@@ -235,8 +261,14 @@ function runDueRecurringLocal(st) {
 
 export const localEngine = {
   bootstrap() {
-    const st = loadState();
-    runDueRecurringLocal(st);
+    let st = loadState();
+    try {
+      runDueRecurringLocal(st);
+    } catch (err) {
+      // Storage full: still open the app with the saved data; due items retry next time.
+      if (err?.code !== 'STORAGE_FULL') throw err;
+      st = loadState();
+    }
     return {
       user: st.user,
       wallets: [...st.wallets],
@@ -259,7 +291,19 @@ export const localEngine = {
     };
   },
 
-  async saveTransaction(draft, slip) {
+  /** All-or-nothing: if storage fills up, none of the batch is kept, so a retry cannot duplicate rows. */
+  async saveTransactionBatch(items) {
+    try {
+      for (const { draft, file } of items) await this.saveTransaction(draft, file, { persist: false });
+    } catch (err) {
+      if (hasPersistedState()) memoryState = null;
+      throw err;
+    }
+    saveState(loadState());
+    return items.length;
+  },
+
+  async saveTransaction(draft, slip, { persist = true } = {}) {
     const st = loadState();
     const now = new Date().toISOString();
     const idx = draft.id ? st.transactions.findIndex((t) => t.id === draft.id) : -1;
@@ -369,7 +413,7 @@ export const localEngine = {
       }
     }
 
-    saveState(st);
+    if (persist) saveState(st);
     return rec;
   },
 

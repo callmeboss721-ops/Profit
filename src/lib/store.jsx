@@ -442,12 +442,11 @@ export function StoreProvider({ children }) {
   const saveBatchTransactions = useCallback(
     async (items) => {
       let savedCount = 0;
-      for (const item of items) {
-        const { draft, file } = item;
-        if (isStandaloneRef.current) {
-          await localEngine.saveTransaction(draft, file);
-          savedCount++;
-        } else {
+      if (isStandaloneRef.current) {
+        savedCount = await localEngine.saveTransactionBatch(items);
+      } else {
+        for (const item of items) {
+          const { draft, file } = item;
           let slipId = null;
           let slipHash = draft.slipHash || null;
           if (file instanceof File || file instanceof Blob) {
@@ -766,8 +765,11 @@ export function StoreProvider({ children }) {
         }
       }
       if (isStandaloneRef.current) {
-        localEngine.updateSettings(patch);
-        await reload();
+        try {
+          localEngine.updateSettings(patch);
+        } finally {
+          await reload();
+        }
         return;
       }
       await apiJson('/api/settings', { method: 'PUT', body: patch });

@@ -663,8 +663,14 @@ export function UiProvider({ children }) {
   const showToast = useCallback((msg) => {
     setToast({ msg, zBase: allocOverlayZ(2) });
     clearTimeout(window.__toastT);
-    window.__toastT = setTimeout(() => setToast(null), 2200);
+    window.__toastT = setTimeout(() => setToast(null), String(msg).length > 60 ? 7000 : 2200);
   }, []);
+
+  useEffect(() => {
+    const onStorageFull = (e) => showToast(e.detail.message);
+    window.addEventListener('ce:storage-full', onStorageFull);
+    return () => window.removeEventListener('ce:storage-full', onStorageFull);
+  }, [showToast]);
 
   const openSlip = useCallback((opts) => {
     setSlipModal({ ...opts, zBase: allocOverlayZ(2) });

@@ -251,6 +251,51 @@ await runCheck('isolated_sqlite_api_server_e2e', async () => {
   }
 });
 
+await runCheck('local_storage_full_and_safe_to_spend', async () => {
+  const { createServer } = await import('vite');
+  const store = new Map();
+  let full = false;
+  const events = [];
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => {
+        if (full) throw new DOMException('full', 'QuotaExceededError');
+        store.set(k, v);
+      },
+    },
+    dispatchEvent: (e) => events.push(e.type),
+  };
+  const vite = await createServer({ root: ROOT, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+  try {
+    const { localEngine } = await vite.ssrLoadModule('/src/lib/localEngine.js');
+    const { computeCashflowPulse } = await vite.ssrLoadModule('/src/lib/cashflowPulse.js');
+    const draft = (note) => ({ type: 'expense', amount: 10, currency: 'THB', categoryId: 'exp-other', walletId: 'w-cash-default', date: new Date().toISOString(), note });
+    const notes = () => localEngine.bootstrap().transactions.map((t) => t.note);
+
+    localEngine.bootstrap();
+    await localEngine.saveTransaction(draft('kept'));
+    full = true;
+    await assert.rejects(localEngine.saveTransaction(draft('lost')), { code: 'STORAGE_FULL' });
+    await assert.rejects(localEngine.saveTransactionBatch([{ draft: draft('b1') }, { draft: draft('b2') }]), { code: 'STORAGE_FULL' });
+    assert.deepEqual(notes(), ['kept'], 'A failed save must not appear as saved');
+    assert.equal(events.length, 2);
+    full = false;
+    assert.equal(await localEngine.saveTransactionBatch([{ draft: draft('b1') }, { draft: draft('b2') }]), 2);
+    assert.deepEqual(notes(), ['b2', 'b1', 'kept']);
+
+    const wallet = (initialBalance) => [{ id: 'w', currency: 'THB', initialBalance }];
+    const safe = (balance, monthlyBudget = 0) => computeCashflowPulse({ activeWallets: wallet(balance), monthlyBudget }).safePerDay;
+    assert.equal(safe(0), 0, 'No money means nothing is safe to spend');
+    assert.equal(safe(0, 20000), 0);
+    assert.equal(safe(120), 120);
+    assert.equal(safe(15000), 500);
+  } finally {
+    await vite.close();
+    delete globalThis.window;
+  }
+});
+
 const failed = checks.filter((c) => c.status === 'failed');
 const summary = {
   ok: failed.length === 0,
