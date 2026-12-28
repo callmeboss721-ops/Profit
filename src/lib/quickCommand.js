@@ -4,7 +4,7 @@
  *  - "กาแฟอเมซอน 65 kbank" -> expense, 65 THB, exp-food, CAFE_AMAZON, KBANK
  *  - "+50000 เงินเดือน scb" -> income, 50000 THB, inc-salary, SCB
  *  - "รับเงินลูกค้า 12500 bbl" -> income, 12500 THB, inc-sales, BBL
- *  - "เติมน้ำมัน ปตท 1200 ktc" -> expense, 1200 THB, exp-transport, PTT, KTC
+ *  - "เติมน้ำมัน ปตท 1200 ktc" -> expense, 1200 THB, exp-travel, PTT, KTC
  *  - "ซื้อเหรียญ 150 usdt" -> expense, 150 USDT, USDT
  */
 import { detectMerchantCode } from './merchantRules.js';
@@ -68,19 +68,25 @@ const PAYMENT_TOKEN_RX = [
   alias(['mastercard'], []),
 ];
 
-const EXPENSE_CAT_RULES = [
-  { id: 'exp-food', rx: /กาแฟ|ข้าว|อาหาร|ชาไข่มุก|ชานม|ขนม|มื้อ|ก๋วยเตี๋ยว|หมูกระทะ|ชาบู|บุฟเฟต์|น้ำดื่ม|เซเว่น|7-11|cafe|coffee|food|lunch|dinner|grabfood|lineman/i },
-  { id: 'exp-transport', rx: /น้ำมัน|ปตท|บางจาก|เชลล์|ทางด่วน|รถไฟฟ้า|bts|mrt|แท็กซี่|วิน|เดินทาง|จอดรถ|grab|bolt|ค่ารถ/i },
-  { id: 'exp-bills', rx: /ค่าไฟ|ค่าน้ำ|ค่าเน็ต|โทรศัพท์|บิล|ประกัน|บัตรเครดิต|เช่าบ้าน|คอนโด|ส่วนกลาง|pea|mea|ais|true|dtac|3bb/i },
-  { id: 'exp-shopping', rx: /ช้อป|เสื้อผ้า|รองเท้า|ของใช้|shopee|lazada|tiktok|central|ikea|uniqlo|ซื้อของ/i },
-  { id: 'exp-entertainment', rx: /ดูหนัง|เกม|ปาร์ตี้|ท่องเที่ยว|โรงแรม|ตั๋ว|netflix|youtube|spotify|apple|บันเทิง/i },
-  { id: 'exp-health', rx: /ยา|หาหมอ|คลินิก|โรงพยาบาล|ฟิตเนส|วิตามิน|ทำฟัน|สุขภาพ/i },
-  { id: 'exp-work', rx: /โฆษณา|ยิงแอด|เซิร์ฟเวอร์|โดเมน|ซอฟต์แวร์|อุปกรณ์งาน|ลูกน้อง|จ้างงาน|ภาษี|ธุรกิจ|chatgpt|vercel|notion/i },
+// Ids must exist in categories.js: an unknown id used to fall back to the first category (ค่าข้าว).
+// First match wins, so specific rules come before broad ones.
+export const EXPENSE_CAT_RULES = [
+  { id: 'exp-ads', rx: /โฆษณา|ยิงแอด|บูสต์โพสต์|\bads\b/i },
+  { id: 'exp-tax', rx: /ภาษี|สรรพากร|ประกันสังคม/i },
+  { id: 'exp-food', rx: /กาแฟ|ข้าว|อาหาร|ชาไข่มุก|ชานม|ขนม|มื้อ|ก๋วยเตี๋ยว|หมูกระทะ|ชาบู|บุฟเฟต์|น้ำดื่ม|เซเว่น|7-11|cafe|coffee|food|lunch|dinner|lineman/i },
+  { id: 'exp-travel', rx: /น้ำมัน|ปตท|บางจาก|เชลล์|ทางด่วน|รถไฟฟ้า|\bbts\b|\bmrt\b|แท็กซี่|วิน(?!เทจ|โดว)|เดินทาง|จอดรถ|\bgrab\b|\bbolt\b|ค่ารถ|โรงแรม|ตั๋วเครื่องบิน|ตั๋วรถ/i },
+  { id: 'exp-utility', rx: /ค่าไฟ|ค่าน้ำ|ค่าเน็ต|โทรศัพท์|บิล|ส่วนกลาง|\bpea\b|\bmea\b|\bais\b|\btrue\b|\bdtac\b|\b3bb\b/i },
+  { id: 'exp-tools', rx: /เซิร์ฟเวอร์|โดเมน|ซอฟต์แวร์|chatgpt|vercel|notion|icloud|\bapple\b/i },
+  { id: 'exp-labor', rx: /ลูกน้อง|จ้างงาน/i },
+  { id: 'exp-health', rx: /(?:^|\s|ซื้อ|ค่า|ร้าน)ยา(?=$|\s|แก้|ลด|คุม)|หาหมอ|คลินิก|โรงพยาบาล|ฟิตเนส|วิตามิน|ทำฟัน|สุขภาพ|ประกันชีวิต/i },
+  { id: 'exp-fun', rx: /ดูหนัง|เกม|ปาร์ตี้|เที่ยว|ตั๋ว|netflix|youtube|spotify|บันเทิง/i },
+  { id: 'exp-shopping', rx: /ช้อป|เสื้อผ้า|รองเท้า|ของใช้|shopee|lazada|tiktok|\bcentral\b|\bikea\b|uniqlo|ซื้อของ/i },
 ];
 
-const INCOME_CAT_RULES = [
+export const INCOME_CAT_RULES = [
   { id: 'inc-salary', rx: /เงินเดือน|โบนัส|salary|bonus/i },
-  { id: 'inc-invest', rx: /ปันผล|ดอกเบี้ย|กำไรหุ้น|คริปโต|เทรด|dividend|profit/i },
+  { id: 'inc-interest', rx: /ปันผล|ดอกเบี้ย|dividend/i },
+  { id: 'inc-fx', rx: /กำไรหุ้น|คริปโต|เทรด|profit/i },
   { id: 'inc-sales', rx: /ขายของ|ลูกค้า|ค่าจ้าง|ฟรีแลนซ์|คอมมิชชั่น|รับงาน|ยอดขาย/i },
 ];
 
@@ -163,8 +169,9 @@ export function parseQuickCommandLine(rawInput, { wallets = [], categories = [] 
   // Match category
   let categoryId = type === 'income' ? 'inc-other' : 'exp-other';
   const rules = type === 'income' ? INCOME_CAT_RULES : EXPENSE_CAT_RULES;
+  // Only the cleaned note: the wallet name in the raw line (truemoney) is not what was bought.
   for (const r of rules) {
-    if (r.rx.test(`${note} ${raw}`)) {
+    if (r.rx.test(note || raw)) {
       categoryId = r.id;
       break;
     }
@@ -174,7 +181,9 @@ export function parseQuickCommandLine(rawInput, { wallets = [], categories = [] 
     const exactNameCat = activeCats.find((c) => c.name && note.toLowerCase().includes(c.name.toLowerCase()));
     if (exactNameCat) categoryId = exactNameCat.id;
     else if (!activeCats.some((c) => c.id === categoryId) && activeCats[0]) {
-      categoryId = activeCats[0].id;
+      // The person removed that category: "other" is honest, the first one in the list is a wrong guess.
+      const other = type === 'income' ? 'inc-other' : 'exp-other';
+      categoryId = (activeCats.find((c) => c.id === other) || activeCats[0]).id;
     }
   }
 

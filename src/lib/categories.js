@@ -47,6 +47,9 @@ export const DEFAULT_CATEGORIES = [
   deletedAt: null,
 }));
 
+// Life OS bills used to be saved with 'exp-bills', which was never a real category.
+export const billCategoryId = (id) => (!id || id === 'exp-bills' ? 'exp-utility' : id);
+
 // 16 colours for user-defined categories.
 export const CATEGORY_COLORS = [
   '#FF6B6B', '#FF5C8A', '#FF8A3D', '#F59E0B', '#F5C542', '#FFD166', '#D4AF37', '#C98B4B',

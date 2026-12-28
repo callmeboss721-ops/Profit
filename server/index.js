@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { authenticateRequest, signSlipToken, verifySlipToken } from './auth.js';
 import { detectMerchantCode, merchantNameByCode } from '../src/lib/merchantRules.js';
+import { billCategoryId } from '../src/lib/categories.js';
 import { fetchLiveMarketRatesTHB, sanitizeWalletCurrency } from '../src/lib/cryptoHub.js';
 import {
   db,
@@ -1176,7 +1177,7 @@ async function handleApi(req, res, url) {
       const channel = walletRow?.grp === 'bank' ? 'BANK' : walletRow?.grp === 'ewallet' ? 'TRUEMONEY' : currency === 'USDT' ? 'USDT' : 'CASH';
       const fxRate = currency === 'THB' ? 1 : Number(db.prepare('SELECT usdt_rate FROM users WHERE id = ?').get(user.id)?.usdt_rate || 34.5);
       const amtThb = currency === 'THB' ? amount : roundAmount(amount * fxRate, 'THB');
-      const catId = mergedTx.categoryId || (type === 'income' ? 'inc-other' : 'exp-bills');
+      const catId = type === 'income' ? mergedTx.categoryId || 'inc-other' : billCategoryId(mergedTx.categoryId);
       const mCode = mergedTx.merchantCode || detectMerchantCode(taskRow.title) || null;
 
       db.prepare(
@@ -1261,7 +1262,7 @@ async function handleApi(req, res, url) {
               type: body.linkedTx.type === 'income' ? 'income' : 'expense',
               amount: ltAmt,
               currency: body.linkedTx.currency === 'USDT' ? 'USDT' : 'THB',
-              categoryId: String(body.linkedTx.categoryId || (body.linkedTx.type === 'income' ? 'inc-other' : 'exp-bills')),
+              categoryId: String(body.linkedTx.type === 'income' ? body.linkedTx.categoryId || 'inc-other' : billCategoryId(body.linkedTx.categoryId)),
               walletId: body.linkedTx.walletId ? String(body.linkedTx.walletId) : null,
               merchantCode: body.linkedTx.merchantCode ? String(body.linkedTx.merchantCode).slice(0, 32) : null,
             })
