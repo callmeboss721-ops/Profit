@@ -20,7 +20,6 @@ import CeLoader from './components/CeLoader';
 import TxBurst from './components/TxBurst';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
-import { User, Cloud, Receipt, CalendarDays, Archive, Bell, Wallet, PiggyBank, Package, Zap, Repeat, BarChart3, Target, Search, ScanLine, Sparkles, Gem, TrendingUp, ChartColumn, ShieldCheck, Tag, Bot, Volume2, VolumeX, MonitorSmartphone } from 'lucide-react';
 const BatchSlipSheet = lazy(() => import('./components/BatchSlipSheet'));
 const Appointments = lazy(() => import('./screens/Appointments'));
 const Vault = lazy(() => import('./screens/Vault'));
@@ -476,25 +475,6 @@ function NotificationsSheet({ onClose }) {
 }
 
 /** Grouped shortcuts for everything that is not one of the four v17 flagship screens. */
-// One line-icon set for the command menu: same stroke, same tile, same gold.
-const MENU_LINE_ICONS = {
-  'menu-profile': User, 'act-cloud-sync': Cloud, 'menu-ledger-all': Receipt, 'act-calendar': CalendarDays,
-  'onboard-vault-biometric': Archive, 'stat-alert-bell': Bell, 'menu-wallets': Wallet, 'menu-budgets': PiggyBank,
-  'cat-misc-box': Package, 'act-bolt-fast': Zap, 'menu-subscriptions': Repeat, 'menu-reports': BarChart3,
-  'stat-budget-ring': Target, 'hdr-search': Search, 'act-scan-slip': ScanLine, 'menu-life': Sparkles,
-  'badge-goal-diamond': Gem, 'nav-overview-chart': TrendingUp, 'stat-cashflow-bars': ChartColumn,
-  'menu-security': ShieldCheck, 'cat-misc-pearl': Tag, 'menu-ai': Bot, 'menu-sound': Volume2,
-  'menu-sound-off': VolumeX, 'menu-display': MonitorSmartphone,
-};
-function MenuLineIcon({ name, size = 34 }) {
-  const Icon = MENU_LINE_ICONS[name] || Tag;
-  return (
-    <span className="ce-menu-ico" style={{ width: size, height: size }} aria-hidden="true">
-      <Icon size={Math.round(size * 0.5)} strokeWidth={1.9} />
-    </span>
-  );
-}
-
 function CommandMenuSheet({
   onClose,
   go,
@@ -531,7 +511,7 @@ function CommandMenuSheet({
 
         <div className="inset-group">
           <button type="button" id="menu-open-account" className="inset-row" onClick={() => go('account')}>
-            <MenuLineIcon name="menu-profile" size={38} />
+            <Menu26Icon name="menu-profile" size={38} />
             <span className="col grow" style={{ gap: 1, minWidth: 0 }}>
               <span style={{ fontWeight: 600 }}>บัญชี &amp; ตั้งค่า</span>
               <span className="label-xs truncate">โปรไฟล์ · ความปลอดภัย · สำรองข้อมูล · อัตราแลกเปลี่ยน</span>
@@ -540,7 +520,7 @@ function CommandMenuSheet({
           </button>
           {cloud.enabled && (
             <button type="button" id="menu-cloud-account" className="inset-row" onClick={openCloudAccount}>
-              <MenuLineIcon name="act-cloud-sync" size={38} />
+              <Menu26Icon name="act-cloud-sync" size={38} />
               <span className="col grow" style={{ gap: 1, minWidth: 0 }}>
                 <span style={{ fontWeight: 600 }}>บัญชีคลาวด์</span>
                 <span className="label-xs truncate">
@@ -554,22 +534,22 @@ function CommandMenuSheet({
 
         <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('transactions')}>
-            <MenuLineIcon name="menu-ledger-all" size={34} />
+            <Menu26Icon name="menu-ledger-all" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>รายการทั้งหมด</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('appointments')}>
-            <MenuLineIcon name="act-calendar" size={34} />
+            <Menu26Icon name="act-calendar" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>นัดหมาย &amp; เตือนความจำ</span>
             {pendingTasks > 0 ? <span className="c-pill">{pendingTasks}</span> : <PngIcon name="chevron-right" size={15} />}
           </button>
           <button type="button" className="inset-row" onClick={() => go('vault')}>
-            <MenuLineIcon name="onboard-vault-biometric" size={34} />
+            <Menu26Icon name="onboard-vault-biometric" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>คลังเอกสาร (Vault)</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openNotifications}>
-            <MenuLineIcon name="stat-alert-bell" size={34} />
+            <Menu26Icon name="stat-alert-bell" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>การแจ้งเตือน</span>
             {unreadCount > 0 ? <span className="c-pill">{unreadCount > 99 ? '99+' : unreadCount}</span> : <PngIcon name="chevron-right" size={15} />}
           </button>
@@ -577,47 +557,47 @@ function CommandMenuSheet({
 
         <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('wallets')}>
-            <MenuLineIcon name="menu-wallets" size={34} />
+            <Menu26Icon name="menu-wallets" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>บัญชี &amp; วอลเล็ท</span>
             <span className="c-pill">{activeWallets.length}</span>
           </button>
           <button type="button" className="inset-row" onClick={() => go('budgets')}>
-            <MenuLineIcon name="menu-budgets" size={34} />
+            <Menu26Icon name="menu-budgets" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>งบรายเดือน</span>
             <span className="c-pill">{activeBudgets.length}</span>
           </button>
           <button type="button" className="inset-row" onClick={() => go('categories')}>
-            <MenuLineIcon name="cat-misc-box" size={34} />
+            <Menu26Icon name="cat-misc-box" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>หมวดหมู่</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openRules}>
-            <MenuLineIcon name="act-bolt-fast" size={34} />
+            <Menu26Icon name="act-bolt-fast" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>กฎจัดหมวดอัตโนมัติ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('recurring')}>
-            <MenuLineIcon name="menu-subscriptions" size={34} />
+            <Menu26Icon name="menu-subscriptions" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>รายการประจำ / Subscription</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('reports')}>
-            <MenuLineIcon name="menu-reports" size={34} />
+            <Menu26Icon name="menu-reports" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>รายงานขั้นสูง (PDF / CSV)</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('reportsTab')}>
-            <MenuLineIcon name="stat-budget-ring" size={34} />
+            <Menu26Icon name="stat-budget-ring" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>สรุปรายสัปดาห์ &amp; รายงาน</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openSearch}>
-            <MenuLineIcon name="hdr-search" size={34} />
+            <Menu26Icon name="hdr-search" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>ค้นหารายการ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openBatchSlips}>
-            <MenuLineIcon name="act-scan-slip" size={34} />
+            <Menu26Icon name="act-scan-slip" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>สแกนสลิป</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
@@ -625,22 +605,22 @@ function CommandMenuSheet({
 
         <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('life')}>
-            <MenuLineIcon name="menu-life" size={34} />
+            <Menu26Icon name="menu-life" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>สิ่งที่ต้องทำ &amp; กิจวัตร</span>
             <span className="c-pill">{pendingTasks}</span>
           </button>
           <button type="button" className="inset-row" onClick={() => go('goalsFull')}>
-            <MenuLineIcon name="badge-goal-diamond" size={34} />
+            <Menu26Icon name="badge-goal-diamond" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>เป้าหมาย &amp; หนี้สิน (มุมมองเต็ม)</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openRunway}>
-            <MenuLineIcon name="nav-overview-chart" size={34} />
+            <Menu26Icon name="nav-overview-chart" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>พยากรณ์เงินคงเหลือ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openExecutiveBrief}>
-            <MenuLineIcon name="stat-cashflow-bars" size={34} />
+            <Menu26Icon name="stat-cashflow-bars" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>การ์ดสรุปผู้บริหาร</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
@@ -648,39 +628,39 @@ function CommandMenuSheet({
 
         <div className="inset-group">
           <button type="button" className="inset-row" onClick={() => go('bot')}>
-            <MenuLineIcon name="act-cloud-sync" size={34} />
+            <Menu26Icon name="act-cloud-sync" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>บอท Telegram &amp; สรุปอัตโนมัติ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('security')}>
-            <MenuLineIcon name="menu-security" size={34} />
+            <Menu26Icon name="menu-security" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>PIN ล็อกแอป</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={() => go('trash')}>
-            <MenuLineIcon name="cat-misc-pearl" size={34} />
+            <Menu26Icon name="cat-misc-pearl" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>ถังขยะ &amp; ประวัติ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           {openCloudHub && (
             <button type="button" className="inset-row" onClick={openCloudHub}>
-              <MenuLineIcon name="menu-ai" size={34} />
+              <Menu26Icon name="menu-ai" size={34} />
               <span className="grow" style={{ fontWeight: 500 }}>AI &amp; Cloud สำรองข้อมูล</span>
               <PngIcon name="chevron-right" size={15} />
             </button>
           )}
           <button type="button" className="inset-row" onClick={openProfileStudio}>
-            <MenuLineIcon name="menu-profile" size={34} />
+            <Menu26Icon name="menu-profile" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>โปรไฟล์</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openSoundStudio}>
-            <MenuLineIcon name={soundOn ? 'menu-sound' : 'menu-sound-off'} size={34} />
+            <Menu26Icon name={soundOn ? 'menu-sound' : 'menu-sound-off'} size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>เสียง &amp; การสั่น</span>
             <span className="c-pill">{soundOn ? 'เปิด' : 'ปิด'}</span>
           </button>
           <button type="button" className="inset-row" onClick={() => updateSettings({ theme: isDark ? 'daylight' : 'slate' })}>
-            <MenuLineIcon name="menu-display" size={34} />
+            <Menu26Icon name="menu-display" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>ธีม</span>
             <span className="c-pill">{isDark ? 'มืด' : 'สว่าง'}</span>
           </button>
