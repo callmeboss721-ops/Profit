@@ -11,7 +11,6 @@ import {
 } from '../lib/uiAssets';
 import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
 import { ICON_MAP } from '../lib/iconSet';
-import { UI_LINE_ICONS } from '../lib/uiLineIcons';
 import { useStore } from '../lib/store';
 import { resolveCeAsset } from '../lib/asset-map';
 import { categoryArt } from '../lib/categoryArt';
@@ -23,18 +22,6 @@ const STROKE = 1.75;
 export function PngIcon({ name, size = ICON_SIZE, className = '', style, alt = '' }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [name]);
-  const LineCmp = UI_LINE_ICONS[name];
-  if (LineCmp) {
-    return (
-      <LineCmp
-        size={size}
-        strokeWidth={STROKE}
-        aria-hidden={alt ? undefined : 'true'}
-        className={`ce-line-ic ${className}`.trim()}
-        style={style}
-      />
-    );
-  }
   const key = name || 'ellipsis';
   const src = pngGlyphUrl(key);
   if (src && !failed) {
