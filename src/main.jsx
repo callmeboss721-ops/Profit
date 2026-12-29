@@ -52,6 +52,17 @@ if (typeof window !== 'undefined') {
   }
 }
 
+// Phones: keep the app upright. Android Chrome and installed PWAs honour the lock;
+// iOS Safari ignores it, so the layout also stays fluid in landscape.
+if (typeof window !== 'undefined' && window.matchMedia('(max-width: 900px) and (pointer: coarse)').matches) {
+  const lockPortrait = () => {
+    const o = window.screen && window.screen.orientation;
+    if (o && typeof o.lock === 'function') o.lock('portrait').catch(() => {});
+  };
+  lockPortrait();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) lockPortrait(); });
+}
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <StoreProvider>

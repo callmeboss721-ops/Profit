@@ -1,7 +1,7 @@
 {
-  "name": "CE Life OS",
-  "short_name": "CE Life",
-  "description": "ระบบจัดการเงิน วินัย และโฟกัสส่วนตัว — Money • Habit • Focus",
+  "name": "CE EMPIRE",
+  "short_name": "CE EMPIRE",
+  "description": "การเงินส่วนตัว กระเป๋าเงิน เป้าหมาย และ AI CFO",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -27,5 +27,16 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "/",
+  "lang": "th",
+  "dir": "ltr",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }

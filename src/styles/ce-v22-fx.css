@@ -208,3 +208,15 @@
 
 /* Plain line icons (transfers) stay visible on white rows */
 :root[data-theme='daylight'] .v17-tx .cat-ic:not(.cat-ic-art) img { filter: brightness(0.3); }
+
+/* ---------- Phone fit: fill the real screen in every orientation and keep safe areas clear ---------- */
+html, body, #root { min-height: 100%; }
+body { min-height: 100dvh; overflow-x: hidden; }
+.v17-shell { min-height: 100dvh; width: 100%; box-sizing: border-box; }
+@supports (height: 100svh) {
+  .v17-shell { min-height: 100svh; }
+}
+@media (display-mode: standalone) {
+  .v17-top { padding-top: max(12px, env(safe-area-inset-top, 0px)); }
+  .v17-dock { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+}
