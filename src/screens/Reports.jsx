@@ -4,6 +4,7 @@ import { PngIcon, useUi } from '../components/ui';
 import { buildWeeklyReport, reportToText } from '../lib/weeklyReport';
 import { fmtTHB } from '../lib/format';
 import { apiJson } from '../lib/api';
+import { Odometer } from '../components/V22Widgets';
 
 export default function Reports() {
   const { activeTx, categories, settings, updateSettings, fxMap, botConfigured } = useStore();
@@ -84,6 +85,22 @@ export default function Reports() {
           <PngIcon name="chevron-right" size={17} />
         </button>
       </div>
+
+      <section className="c-card" aria-label="สรุปสัปดาห์" style={{ display: 'grid', gap: 8 }}>
+        <span className="c-label">อัตราการออม</span>
+        <b className="c-amount-sm" style={{ fontSize: 26 }}>
+          {report.income > 0 && !settings?.hideBalance ? `${Math.round((report.net / report.income) * 100)}%` : '—'}
+        </b>
+        <div style={{ display: 'flex', height: 10, borderRadius: 999, overflow: 'hidden', background: 'var(--line-2)' }} aria-hidden="true">
+          <span style={{ width: `${report.income + report.expense > 0 ? (report.income / (report.income + report.expense)) * 100 : 0}%`, background: 'var(--income)', transition: 'width .6s cubic-bezier(.2,.8,.2,1)' }} />
+          <span style={{ flex: 1, background: 'var(--expense)' }} />
+        </div>
+        <span className="c-sub">
+          {settings?.hideBalance ? '••••' : (
+            <>รับ <Odometer text={fmtTHB(report.income)} /> · จ่าย <Odometer text={fmtTHB(report.expense)} /></>
+          )}
+        </span>
+      </section>
 
       <section className="c-card">
         <div className="c-split" style={{ gap: 14 }}>
