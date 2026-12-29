@@ -4,6 +4,13 @@ import { PngIcon, Sheet, useUi } from '../components/ui';
 import { REMINDER_LEADS, addDaysYmd, reminderLabel, splitAppointments, timeText, ymd } from '../lib/appointments';
 import { TH_DAYS, TH_MONTHS_SHORT, yearOf } from '../lib/format';
 
+// Same values Life OS uses, so a task marked there shows the same tag here.
+const PRIORITIES = [
+  { value: 'normal', label: 'ปกติ' },
+  { value: 'high', label: 'สำคัญ', tag: 'gold' },
+  { value: 'urgent', label: 'ด่วน', tag: 'rose' },
+];
+
 function dayHeading(ymdStr, yearFormat) {
   const [y, m, d] = String(ymdStr).split('-').map(Number);
   const date = new Date(y, (m || 1) - 1, d || 1);
@@ -120,6 +127,7 @@ function AppointmentSheet({ initial, onClose }) {
   const [time, setTime] = useState(initial.dueTime || '');
   const [lead, setLead] = useState(Number(initial.reminderLead) || 0);
   const [notes, setNotes] = useState(initial.notes || '');
+  const [priority, setPriority] = useState(initial.priority || 'normal');
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
@@ -137,7 +145,7 @@ function AppointmentSheet({ initial, onClose }) {
         reminderLead: Number(lead) || 0,
         notes: notes.trim(),
         area: initial.area || 'personal',
-        priority: initial.priority || 'normal',
+        priority,
         status: initial.status === 'done' ? 'done' : 'todo',
         recurrence: initial.recurrence || 'none',
         subtasks: initial.subtasks || [],
@@ -187,6 +195,23 @@ function AppointmentSheet({ initial, onClose }) {
         </div>
 
         <div className="stack" style={{ gap: 8 }}>
+          <span className="c-label">ความสำคัญ</span>
+          <div className="c-chips">
+            {PRIORITIES.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                className={`c-chip ${priority === o.value ? 'on' : ''}`}
+                aria-pressed={priority === o.value}
+                onClick={() => setPriority(o.value)}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="stack" style={{ gap: 8 }}>
           <span className="c-label">เตือนล่วงหน้า</span>
           <div className="c-chips">
             {REMINDER_LEADS.map((o) => (
@@ -232,13 +257,18 @@ function AppointmentGroup({ title, items, tone, onOpen, onComplete, yearFormat }
         <span className="c-pill">{items.length}</span>
       </div>
       <div className="c-group">
-        {items.map((t) => (
+        {items.map((t) => {
+          const mark = PRIORITIES.find((o) => o.value === t.priority)?.tag;
+          return (
           <div key={t.id} className="c-row">
             <span className="c-time" style={tone === 'warn' ? { color: 'var(--expense)' } : undefined}>
               {timeText(t) || '—'}
             </span>
             <button type="button" className="col grow" style={{ gap: 1, minWidth: 0, textAlign: 'left' }} onClick={() => onOpen(t)}>
-              <span className="truncate c-row-title">{t.title}</span>
+              <span className="row" style={{ gap: 8, minWidth: 0 }}>
+                <span className="truncate c-row-title">{t.title}</span>
+                {mark && <span className={`ce-tag ce-tag--${mark}`} style={{ flexShrink: 0 }}>{PRIORITIES.find((o) => o.value === t.priority).label}</span>}
+              </span>
               <span className="c-row-sub truncate">
                 {t.dueDate === ymd() ? 'วันนี้' : dayHeading(t.dueDate, yearFormat)}
                 {Number(t.reminderLead) > 0 ? ` · เตือนก่อน ${reminderLabel(t.reminderLead)}` : ''}
@@ -249,7 +279,8 @@ function AppointmentGroup({ title, items, tone, onOpen, onComplete, yearFormat }
               <PngIcon name="circle-outline" size={18} />
             </button>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
