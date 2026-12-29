@@ -3,6 +3,7 @@ import { useStore } from '../lib/store';
 import { categorySpent, budgetLevel } from '../lib/calc';
 import { fmtTHB, monthLabel, daysInMonth } from '../lib/format';
 import { CategoryIcon, EmptyVisual, PngIcon, Menu26Icon, useUi } from '../components/ui';
+import { ForecastArc } from '../components/V22Widgets';
 const BudgetForm = lazy(() => import('../components/forms').then((m) => ({ default: m.BudgetForm })));
 
 const LEVEL_COLOR = { ok: 'var(--ok)', warn: 'var(--warn)', over: 'var(--expense)' };
@@ -122,6 +123,10 @@ export default function Budgets({ embedded = false }) {
           </button>
         </div>
       </div>
+
+      {rows.length > 0 && (
+        <ForecastArc spent={totalSpent} budget={totalBudget} hide={settings.hideBalance} onOpen={() => {}} />
+      )}
 
       {rows.length > 0 && (
         <section

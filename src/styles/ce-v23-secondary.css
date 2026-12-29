@@ -39,3 +39,14 @@
   .inset-row, .v17-tx { transition: none !important; }
   .inset-row:active, .v17-tx:active { transform: none !important; }
 }
+
+/* Round two: reports, budgets, vault, appointments and recurring cards get the same glass,
+   on the dark theme only. Light theme keeps its own surfaces. */
+:root[data-theme="slate"] .c-screen .c-split,
+:root[data-theme="slate"] .c-screen .c-section,
+:root[data-theme="slate"] .legacy-overlay .card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+}
