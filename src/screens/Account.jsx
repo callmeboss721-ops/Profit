@@ -84,7 +84,8 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
   const [fxVal, setFxVal] = useState('34.50');
   const [ownerAliasesDraft, setOwnerAliasesDraft] = useState(settings.ownerAliases || '');
   const [geminiKeyDraft, setGeminiKeyDraft] = useState(settings.geminiApiKey || '');
-  const [canInstall, setCanInstall] = useState(() => Boolean(typeof window !== 'undefined' && window.__ceInstallPrompt));
+  const isIosSafari = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.navigator.standalone;
+  const [canInstall, setCanInstall] = useState(() => Boolean(typeof window !== 'undefined' && (window.__ceInstallPrompt || isIosSafari)));
   const fileRef = useRef();
 
   useEffect(() => {
@@ -99,7 +100,10 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
 
   const installPwa = async () => {
     const promptEvt = window.__ceInstallPrompt;
-    if (!promptEvt) return;
+    if (!promptEvt) {
+      toast('บน iPhone: แตะปุ่มแชร์ของ Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"');
+      return;
+    }
     promptEvt.prompt();
     const choice = await promptEvt.userChoice.catch(() => null);
     if (choice?.outcome === 'accepted') {
