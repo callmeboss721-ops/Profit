@@ -13,7 +13,6 @@ import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
 import { ICON_MAP } from '../lib/iconSet';
 import { useStore } from '../lib/store';
 import { resolveCeAsset } from '../lib/asset-map';
-import { categoryArt } from '../lib/categoryArt';
 
 const ICON_SIZE = 20;
 const STROKE = 1.75;
@@ -392,35 +391,20 @@ export function MerchantLogo({ code, size = 42, rounded = 12, optical = false })
   );
 }
 
+/** One line-icon style for every category: lucide glyph in a solid category-colour tile. */
+export function CatLineIcon({ name, size = 20 }) {
+  const Cmp = ICON_MAP[name] || ICON_MAP.ellipsis;
+  return <Cmp size={size} strokeWidth={1.9} aria-hidden="true" />;
+}
+
 export function CategoryIcon({ cat, transfer, size = 40 }) {
-  const art = transfer ? null : categoryArt(cat);
-  const isOptical = art?.kind === 'optical';
-  const isArt = art?.kind === 'art';
-  const style = {
-    width: size,
-    height: size,
-    background: transfer || isArt || isOptical ? undefined : cat?.color || '#7A8497',
-    '--lux-tone': art?.tone,
-  };
   const icSz = Math.round(size * 0.56);
   return (
     <span
-      className={`cat-ic ${transfer ? 'repeat' : ''} ${isArt || isOptical ? 'cat-ic-art' : ''} ${isOptical ? 'cat-ic-opt' : ''}`}
-      style={style}
+      className={`cat-ic ${transfer ? 'repeat' : ''}`}
+      style={{ width: size, height: size, background: cat?.color || '#7A8497', color: '#ffffff' }}
     >
-      {transfer ? (
-        <PngIcon name="repeat" size={icSz} />
-      ) : isArt || isOptical ? (
-        <img
-          className={isOptical ? 'cat-ic-opt-img' : 'cat-ic-3d'}
-          src={art.src}
-          alt=""
-          draggable={false}
-          decoding="sync"
-        />
-      ) : (
-        <PngIcon name={cat?.icon || 'ellipsis'} size={icSz} />
-      )}
+      <CatLineIcon name={transfer ? 'arrow-left-right' : cat?.icon || 'ellipsis'} size={icSz} />
     </span>
   );
 }
@@ -553,7 +537,7 @@ export function TxRealAvatar({ tx, size = 44, interactivePhoto = false }) {
           style={{ width: miniSz, height: miniSz, background: cat?.color || '#7A8497' }}
           title={cat?.name || ''}
         >
-          <PngIcon name={cat?.icon || 'ellipsis'} size={Math.round(miniSz * 0.62)} />
+          <CatLineIcon name={cat?.icon || 'ellipsis'} size={Math.round(miniSz * 0.62)} />
         </span>
       </span>
     );
