@@ -234,7 +234,7 @@ export default function App() {
 
   return (
     <div
-      className="v17-shell"
+      className="v17-shell ce-kit"
       data-tab={tab}
       data-layer="frame/ce-empire-v17-flagship"
       style={{ '--tab-bg': `url("${TAB_BG[tab]}")` }}
@@ -309,7 +309,7 @@ export default function App() {
         {page === 'bot' && <BotSettingsPage onClose={() => setPage(null)} />}
 
         {legacy && (
-          <div className="legacy-overlay">
+          <div className="legacy-overlay ce-kit">
             <div className="legacy-bar">
               <button type="button" className="c-icon-btn" onClick={() => setLegacy(null)} aria-label="ย้อนกลับ">
                 <PngIcon name="chevron-left" size={18} />

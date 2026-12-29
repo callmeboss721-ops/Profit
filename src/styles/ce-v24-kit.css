@@ -1,0 +1,175 @@
+/* v24: one button / card / tag / colour set, used by the secondary pages that still looked plain
+   (categories, PIN security, Telegram bot). Scoped to .ce-kit so nothing else changes. */
+.ce-kit {
+  --kit-gold: #e7c15a;
+  --kit-gold-deep: #b8891f;
+  --kit-cyan: #5ee3ff;
+  --kit-violet: #a78bfa;
+  --kit-emerald: #34d399;
+  --kit-rose: #fb7185;
+  --kit-ink: #0f172a;
+  --kit-glass: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  --kit-line: rgba(231, 193, 90, 0.18);
+  --kit-text: #e6edf7;
+  --kit-muted: rgba(230, 237, 247, 0.62);
+  color: var(--kit-text);
+}
+/* Cards */
+.ce-kit .card {
+  background: var(--kit-glass);
+  border: 1px solid var(--kit-line);
+  border-radius: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(12px);
+}
+/* Primary button: gold gradient, one per screen */
+.ce-kit .btn-gold {
+  background: linear-gradient(135deg, #f7dc85 0%, #e7c15a 45%, #b8891f 100%);
+  color: #1a1204;
+  border: 0;
+  border-radius: 16px;
+  min-height: 46px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 24px rgba(231, 193, 90, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
+}
+.ce-kit .btn-gold:active { transform: scale(0.97); }
+.ce-kit .btn-gold:disabled { opacity: 0.55; box-shadow: none; }
+/* Secondary button: glass pill with a gold hairline */
+.ce-kit .btn-ghost {
+  background: var(--kit-glass);
+  color: var(--kit-text);
+  border: 1px solid var(--kit-line);
+  border-radius: 14px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s;
+}
+.ce-kit .btn-ghost:active { transform: scale(0.97); border-color: rgba(231, 193, 90, 0.5); }
+/* Segmented control */
+.ce-kit .seg {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--kit-line);
+  border-radius: 16px;
+  padding: 4px;
+  gap: 4px;
+}
+.ce-kit .seg button {
+  border-radius: 12px;
+  min-height: 38px;
+  color: var(--kit-muted);
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+}
+.ce-kit .seg button.on,
+.ce-kit .seg button.on.t-expense,
+.ce-kit .seg button.on.t-income {
+  background: linear-gradient(135deg, #f7dc85, #c9962c);
+  color: #1a1204;
+  box-shadow: 0 6px 16px rgba(231, 193, 90, 0.28);
+}
+/* List rows */
+.ce-kit .item {
+  border-radius: 16px;
+  padding: 12px 10px;
+  transition: background 0.18s, transform 0.16s;
+}
+.ce-kit .item:active { background: rgba(231, 193, 90, 0.08); transform: scale(0.99); }
+/* Fields */
+.ce-kit input,
+.ce-kit select,
+.ce-kit textarea {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--kit-line);
+  border-radius: 14px;
+  color: var(--kit-text);
+}
+.ce-kit input:focus,
+.ce-kit select:focus,
+.ce-kit textarea:focus { outline: none; border-color: rgba(231, 193, 90, 0.7); box-shadow: 0 0 0 3px rgba(231, 193, 90, 0.18); }
+/* Tags: one small pill style, five colours */
+.ce-kit .ce-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--tag);
+  background: color-mix(in srgb, var(--tag) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag) 40%, transparent);
+}
+.ce-kit .ce-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--tag); box-shadow: 0 0 8px var(--tag); }
+.ce-kit .ce-tag--gold { --tag: var(--kit-gold); }
+.ce-kit .ce-tag--cyan { --tag: var(--kit-cyan); }
+.ce-kit .ce-tag--violet { --tag: var(--kit-violet); }
+.ce-kit .ce-tag--emerald { --tag: var(--kit-emerald); }
+.ce-kit .ce-tag--rose { --tag: var(--kit-rose); }
+/* Section label */
+.ce-kit .ce-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--kit-gold);
+}
+.ce-kit .ce-stat {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(120deg, #fff3c4, #e7c15a 55%, #b8891f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Sheets (add entry, search, menu, settings) use their own class names: same gold, glass and fields */
+:root:not([data-theme="daylight"]) .sheet.ce-kit .c-btn-primary { background: linear-gradient(135deg, #f7dc85 0%, #e7c15a 45%, #b8891f 100%); color: #1a1204; border: 0; border-radius: 16px; box-shadow: 0 10px 24px rgba(231, 193, 90, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+:root:not([data-theme="daylight"]) .sheet.ce-kit .c-btn-primary:disabled { opacity: 0.55; box-shadow: none; }
+.sheet.ce-kit .c-btn-soft,
+.sheet.ce-kit .c-btn-line { background: var(--kit-glass); color: var(--kit-text); border: 1px solid var(--kit-line); border-radius: 14px; }
+.sheet.ce-kit .c-input { background-color: rgba(255, 255, 255, 0.05); border: 1px solid var(--kit-line); border-radius: 14px; color: var(--kit-text); }
+.sheet.ce-kit .c-input:focus { border-color: rgba(231, 193, 90, 0.7); box-shadow: 0 0 0 3px rgba(231, 193, 90, 0.18); }
+.sheet.ce-kit .c-chip,
+.sheet.ce-kit .f-chip { border: 1px solid var(--kit-line); }
+.sheet.ce-kit .c-chip.on,
+.sheet.ce-kit .f-chip.on { background: linear-gradient(135deg, #f7dc85, #c9962c); border-color: transparent; color: #1a1204; font-weight: 700; box-shadow: 0 6px 16px rgba(231, 193, 90, 0.28); }
+:root[data-theme="daylight"] .sheet.ce-kit .c-input { background-color: #ffffff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-kit .btn-gold, .ce-kit .btn-ghost, .ce-kit .item { transition: none !important; }
+  .ce-kit .btn-gold:active, .ce-kit .btn-ghost:active, .ce-kit .item:active { transform: none !important; }
+}
+
+/* Light theme: same shapes, white glass and deeper gold */
+:root[data-theme="daylight"] .ce-kit {
+  --kit-glass: linear-gradient(160deg, #ffffff, #f6f8fc);
+  --kit-line: rgba(184, 137, 31, 0.28);
+  --kit-text: #0f172a;
+  --kit-muted: rgba(15, 23, 42, 0.6);
+  --kit-gold: #a86f0c;
+  --kit-cyan: #0e7490;
+  --kit-violet: #6d28d9;
+  --kit-emerald: #047857;
+  --kit-rose: #be123c;
+}
+:root[data-theme="daylight"] .ce-kit .card { box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08); }
+:root[data-theme="daylight"] .ce-kit .seg { background: #eef2f8; }
+:root[data-theme="daylight"] .ce-kit .seg button { color: rgba(15, 23, 42, 0.6); }
+:root[data-theme="daylight"] .ce-kit input,
+:root[data-theme="daylight"] .ce-kit select,
+:root[data-theme="daylight"] .ce-kit textarea { background-color: #ffffff; }
+:root[data-theme="daylight"] .ce-kit .ce-stat { background: linear-gradient(120deg, #a86f0c, #d4a22c 55%, #8a5a06); -webkit-background-clip: text; background-clip: text; }
+:root[data-theme="daylight"] .ce-kit .seg button.on,
+:root[data-theme="daylight"] .ce-kit .seg button.on.t-expense,
+:root[data-theme="daylight"] .ce-kit .seg button.on.t-income {
+  background: linear-gradient(135deg, #f0cd6a, #c9962c);
+  color: #1a1204;
+  box-shadow: 0 6px 16px rgba(184, 137, 31, 0.3);
+}

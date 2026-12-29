@@ -110,15 +110,20 @@ function buildGoogleCalendarAddUrl(task) {
   );
   const ymd = (task.dueDate || localTodayYmd()).replace(/-/g, '');
   let datesParam = `${ymd}/${ymd}`;
-  if (task.dueDate && task.dueTime && /^\d{2}:\d{2}$/.test(task.dueTime)) {
-    const start = new Date(`${task.dueDate}T${task.dueTime}:00+07:00`);
+  const toG = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const validDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !Number.isNaN(new Date(`${v}T00:00:00Z`).getTime());
+  const start = task.dueDate && task.dueTime && /^\d{2}:\d{2}$/.test(task.dueTime) && validDate(task.dueDate)
+    ? new Date(`${task.dueDate}T${task.dueTime}:00+07:00`)
+    : null;
+  if (start && !Number.isNaN(start.getTime())) {
     const end = new Date(start.getTime() + 45 * 60 * 1000);
-    const toG = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
     datesParam = `${toG(start)}/${toG(end)}`;
   } else {
-    const baseStr = task.dueDate || localTodayYmd();
+    // Malformed or missing date: fall back to a plain all-day range instead of throwing RangeError.
+    const baseStr = validDate(task.dueDate) ? task.dueDate : localTodayYmd();
     const [y, m, d] = baseStr.split('-').map(Number);
-    const nextYmd = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10).replace(/-/g, '');
+    const next = new Date(Date.UTC(y, m - 1, d + 1));
+    const nextYmd = Number.isNaN(next.getTime()) ? ymd : next.toISOString().slice(0, 10).replace(/-/g, '');
     datesParam = `${ymd}/${nextYmd}`;
   }
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${datesParam}&details=${details}`;

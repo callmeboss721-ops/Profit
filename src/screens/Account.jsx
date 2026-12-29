@@ -789,7 +789,7 @@ export function CategoriesPage({ onClose }) {
   const list = categories.filter((c) => c.type === type && !c.deletedAt);
   return (
     <Sheet title="หมวดหมู่" onClose={onClose} full right={<button id="btn-add-cat" className="icon-btn" onClick={() => setForm({})} aria-label="เพิ่มหมวดหมู่"><PngIcon name="plus" size={20} /></button>}>
-      <div className="stack">
+      <div className="stack ce-kit">
         <div className="seg">
           <button className={type === 'expense' ? 'on t-expense' : ''} onClick={() => setType('expense')}>รายจ่าย</button>
           <button className={type === 'income' ? 'on t-income' : ''} onClick={() => setType('income')}>รายรับ</button>
