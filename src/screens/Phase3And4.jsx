@@ -758,7 +758,7 @@ export function SecurityPinPage({ onClose }) {
 
   return (
     <Sheet title="ความปลอดภัยและรหัส PIN" onClose={onClose} full>
-      <div className="stack">
+      <div className="stack ce-kit">
         <section className="card stack" style={{ gap: 10 }}>
           <div className="between">
             <div className="row" style={{ gap: 11 }}>
@@ -989,7 +989,7 @@ export function BotSettingsPage({ onClose }) {
 
   return (
     <Sheet title="บอทแจ้งเตือน Telegram (24 ชม.)" onClose={onClose} full>
-      <div className="stack">
+      <div className="stack ce-kit">
         <section className="card stack" style={{ gap: 10 }}>
           <div className="row" style={{ gap: 12 }}>
             <PngBadge name={botConfigured ? 'act-bot-online' : 'menu-bot'} size={44} />
