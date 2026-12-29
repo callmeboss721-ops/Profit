@@ -83,7 +83,7 @@
 .ce-kit input,
 .ce-kit select,
 .ce-kit textarea {
-  background: rgba(255, 255, 255, 0.05);
+  background-color: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--kit-line);
   border-radius: 14px;
   color: var(--kit-text);
@@ -129,6 +129,19 @@
   background-clip: text;
   color: transparent;
 }
+/* Sheets (add entry, search, menu, settings) use their own class names: same gold, glass and fields */
+:root:not([data-theme="daylight"]) .sheet.ce-kit .c-btn-primary { background: linear-gradient(135deg, #f7dc85 0%, #e7c15a 45%, #b8891f 100%); color: #1a1204; border: 0; border-radius: 16px; box-shadow: 0 10px 24px rgba(231, 193, 90, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+:root:not([data-theme="daylight"]) .sheet.ce-kit .c-btn-primary:disabled { opacity: 0.55; box-shadow: none; }
+.sheet.ce-kit .c-btn-soft,
+.sheet.ce-kit .c-btn-line { background: var(--kit-glass); color: var(--kit-text); border: 1px solid var(--kit-line); border-radius: 14px; }
+.sheet.ce-kit .c-input { background-color: rgba(255, 255, 255, 0.05); border: 1px solid var(--kit-line); border-radius: 14px; color: var(--kit-text); }
+.sheet.ce-kit .c-input:focus { border-color: rgba(231, 193, 90, 0.7); box-shadow: 0 0 0 3px rgba(231, 193, 90, 0.18); }
+.sheet.ce-kit .c-chip,
+.sheet.ce-kit .f-chip { border: 1px solid var(--kit-line); }
+.sheet.ce-kit .c-chip.on,
+.sheet.ce-kit .f-chip.on { background: linear-gradient(135deg, #f7dc85, #c9962c); border-color: transparent; color: #1a1204; font-weight: 700; box-shadow: 0 6px 16px rgba(231, 193, 90, 0.28); }
+:root[data-theme="daylight"] .sheet.ce-kit .c-input { background-color: #ffffff; }
+
 @media (prefers-reduced-motion: reduce) {
   .ce-kit .btn-gold, .ce-kit .btn-ghost, .ce-kit .item { transition: none !important; }
   .ce-kit .btn-gold:active, .ce-kit .btn-ghost:active, .ce-kit .item:active { transform: none !important; }
@@ -151,7 +164,7 @@
 :root[data-theme="daylight"] .ce-kit .seg button { color: rgba(15, 23, 42, 0.6); }
 :root[data-theme="daylight"] .ce-kit input,
 :root[data-theme="daylight"] .ce-kit select,
-:root[data-theme="daylight"] .ce-kit textarea { background: #ffffff; }
+:root[data-theme="daylight"] .ce-kit textarea { background-color: #ffffff; }
 :root[data-theme="daylight"] .ce-kit .ce-stat { background: linear-gradient(120deg, #a86f0c, #d4a22c 55%, #8a5a06); -webkit-background-clip: text; background-clip: text; }
 :root[data-theme="daylight"] .ce-kit .seg button.on,
 :root[data-theme="daylight"] .ce-kit .seg button.on.t-expense,

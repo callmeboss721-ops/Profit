@@ -628,7 +628,7 @@ export function Sheet({ title, onClose, children, full = false, right }) {
   return createPortal(
     <>
       <div className="backdrop" style={{ zIndex: zBase }} onClick={onClose} />
-      <section className={`sheet ${full ? 'full' : ''}`} style={{ zIndex: zBase + 1 }} role="dialog" aria-modal="true" aria-label={title}>
+      <section className={`sheet ce-kit ${full ? 'full' : ''}`} style={{ zIndex: zBase + 1 }} role="dialog" aria-modal="true" aria-label={title}>
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
           <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
