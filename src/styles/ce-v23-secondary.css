@@ -65,7 +65,8 @@
 
 /* Light theme: monochrome UI glyphs (search, filter, chevrons) were white on white. Draw them dark. */
 :root[data-theme="daylight"] .legacy-overlay img[src*="/glyph/"],
-:root[data-theme="daylight"] .v17-shell img[src*="/glyph/"] {
+:root[data-theme="daylight"] .v17-shell img[src*="/glyph/"],
+:root[data-theme="daylight"] .sheet img[src*="/glyph/"] {
   filter: brightness(0) opacity(0.72);
 }
 
