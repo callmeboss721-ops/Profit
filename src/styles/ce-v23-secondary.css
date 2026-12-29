@@ -31,9 +31,10 @@
 /* Phone width: nothing spills sideways out of a secondary screen */
 .legacy-overlay { overflow-x: hidden; }
 /* Goals tab strip: fits 390px without a hidden sideways scroll */
-.goals-tabs { gap: 4px; flex: 1 1 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.goals-tabs { gap: 4px; flex: 1 1 100%; min-width: 0; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; overflow: visible; }
+.goals-tabs > button { flex: 1 1 auto; }
 @media (max-width: 430px) {
-  .goals-tabs button { padding-left: 10px; padding-right: 10px; font-size: 13px; }
+  .goals-tabs > button { padding-left: 8px; padding-right: 8px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .inset-row, .v17-tx { transition: none !important; }
@@ -60,4 +61,20 @@
 :root[data-theme="daylight"] .legacy-overlay .c-icon-btn svg,
 :root[data-theme="daylight"] .legacy-overlay .c-icon-btn img {
   filter: brightness(0) saturate(100%) invert(10%);
+}
+
+/* Light theme: monochrome UI glyphs (search, filter, chevrons) were white on white. Draw them dark. */
+:root[data-theme="daylight"] .legacy-overlay img[src*="/glyph/"],
+:root[data-theme="daylight"] .v17-shell img[src*="/glyph/"] {
+  filter: brightness(0) opacity(0.72);
+}
+
+/* Segmented tab strips inside secondary screens wrap onto a second row instead of cutting off the last tab on 390px */
+.legacy-overlay .seg { flex-wrap: wrap; overflow: visible; }
+.legacy-overlay .seg > button { flex: 1 1 auto; }
+/* Summary's sub-tab strip (บัญชี / สรุป / งบประมาณ / เป้าหมาย) wraps on phones instead of hiding its last tab */
+.period-seg { flex-wrap: wrap; overflow: visible; }
+.period-seg > button { flex: 1 1 auto; }
+@media (max-width: 430px) {
+  .period-seg > button { padding-left: 8px; padding-right: 8px; font-size: 12.5px; white-space: nowrap; }
 }
