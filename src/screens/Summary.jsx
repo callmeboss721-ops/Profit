@@ -220,7 +220,7 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
 
   return (
     <main className="screen stack" style={{ gap: 16 }}>
-      <header className="between" style={{ gap: 8 }}>
+      <header className="between" style={{ gap: 8 }} hidden={view === 'goals'}>
         <h1 className="h1">
           {view === 'wallets'
             ? 'บัญชีและพอร์ตทรัพย์สิน'

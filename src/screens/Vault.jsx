@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { PngIcon, Sheet, useUi } from '../components/ui';
+import { HeroBand, VaultDoor } from '../components/PageHero';
 import {
   decryptVaultPayload,
   encryptVaultPayload,
@@ -41,6 +42,7 @@ export default function Vault() {
   const [pass, setPass] = useState('');
   const [hintText, setHintText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState(false);
 
   // Decrypt every item once the vault is unlocked.
   useEffect(() => {
@@ -100,6 +102,16 @@ export default function Vault() {
     }
   };
 
+  // The door swings open before the contents show.
+  const openWith = async (k) => {
+    if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setOpening(true);
+      await new Promise((r) => setTimeout(r, 700));
+      setOpening(false);
+    }
+    setKey(k);
+  };
+
   const handleSetup = async () => {
     if (pass.trim().length < 4) {
       toast('รหัสอย่างน้อย 4 ตัวอักษร');
@@ -109,7 +121,7 @@ export default function Vault() {
     try {
       const { key: newKey, vaultBox: box } = await setupNewVault(pass.trim(), hintText.trim());
       await updateSettings({ vaultBox: box });
-      setKey(newKey);
+      await openWith(newKey);
       setPass('');
       setHintText('');
       toast('สร้างตู้เซฟแล้ว');
@@ -128,7 +140,7 @@ export default function Vault() {
     setBusy(true);
     try {
       const unlocked = await unlockExistingVault(pass, vaultBox);
-      setKey(unlocked);
+      await openWith(unlocked);
       setPass('');
     } catch (err) {
       toast(err?.message || 'รหัสไม่ถูกต้อง');
@@ -177,11 +189,12 @@ export default function Vault() {
   if (!configured) {
     return (
       <main className="c-screen">
-        <header className="c-top">
-          <h1 className="c-title">ตู้เซฟ</h1>
-        </header>
+        <div className="v29-vault-stage">
+          <VaultDoor size={288} open={opening}>
+            <PngIcon name="lock" size={54} />
+          </VaultDoor>
+        </div>
         <div className="c-card stack" style={{ gap: 14 }}>
-          <PngIcon name="shield-gold" size={34} />
           <div className="col" style={{ gap: 4 }}>
             <span className="c-row-title">ตั้งรหัสตู้เซฟ</span>
             <span className="c-sub">ข้อมูลถูกเข้ารหัสในเครื่องด้วย AES-256</span>
@@ -213,11 +226,12 @@ export default function Vault() {
   if (!key) {
     return (
       <main className="c-screen">
-        <header className="c-top">
-          <h1 className="c-title">ตู้เซฟ</h1>
-        </header>
+        <div className="v29-vault-stage">
+          <VaultDoor size={288} open={opening}>
+            <PngIcon name="lock" size={54} />
+          </VaultDoor>
+        </div>
         <div className="c-card stack" style={{ gap: 14 }}>
-          <PngIcon name="lock" size={30} />
           <div className="col" style={{ gap: 4 }}>
             <span className="c-row-title">ล็อกอยู่</span>
             <span className="c-sub">{items.length} รายการที่เก็บไว้</span>
@@ -244,11 +258,11 @@ export default function Vault() {
 
   // ---------- unlocked ----------
   return (
-    <main className="c-screen">
+    <main className="c-screen v29-vault-open">
+      <HeroBand label="ปลดล็อกแล้ว" value={`${items.length} รายการ`} art="/assets/ui/widgets/widget-wealth-vault.webp" />
       <header className="c-top">
         <div className="col" style={{ gap: 2 }}>
-          <h1 className="c-title">ตู้เซฟ</h1>
-          <p className="c-sub">{items.length} รายการ</p>
+          <p className="c-sub">เข้ารหัสในเครื่องนี้ ล็อกเองใน 5 นาที</p>
         </div>
         <div className="c-top-actions">
           <button type="button" className="c-icon-btn" onClick={() => setEditor({ kind: 'credential' })} aria-label="เพิ่มรายการ">

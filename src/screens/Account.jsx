@@ -311,7 +311,6 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
 
   return (
     <main className="screen stack" style={{ gap: 18 }}>
-      <h1 className="h1">เมนูและตั้งค่า</h1>
 
       {/* 1. โปรไฟล์ตกแต่งเองได้ (Customizable Executive Profile Card) */}
       <ExecutiveProfileCard
@@ -733,7 +732,7 @@ export function WalletsPage({ onClose }) {
   const [form, setForm] = useState(null);
   const hide = settings.hideBalance;
   return (
-    <Sheet title="วอลเล็ทและบัญชี" onClose={onClose} full right={<button id="btn-add-wallet" className="icon-btn" onClick={() => setForm({})} aria-label="เพิ่มวอลเล็ท"><PngIcon name="plus" size={20} /></button>}>
+    <Sheet title="วอลเล็ทและบัญชี" hero="wallets" onClose={onClose} full right={<button id="btn-add-wallet" className="icon-btn" onClick={() => setForm({})} aria-label="เพิ่มวอลเล็ท"><PngIcon name="plus" size={20} /></button>}>
       <div className="stack">
         {activeWallets.length === 0 && (
           <EmptyVisual kind="wallets" title="ยังไม่มีบัญชี" subtitle="เพิ่มบัญชีแรกเพื่อเริ่มใช้งาน">
@@ -788,7 +787,7 @@ export function CategoriesPage({ onClose }) {
   const [form, setForm] = useState(null);
   const list = categories.filter((c) => c.type === type && !c.deletedAt);
   return (
-    <Sheet title="หมวดหมู่" onClose={onClose} full right={<button id="btn-add-cat" className="icon-btn" onClick={() => setForm({})} aria-label="เพิ่มหมวดหมู่"><PngIcon name="plus" size={20} /></button>}>
+    <Sheet title="หมวดหมู่" hero="categories" onClose={onClose} full right={<button id="btn-add-cat" className="icon-btn" onClick={() => setForm({})} aria-label="เพิ่มหมวดหมู่"><PngIcon name="plus" size={20} /></button>}>
       <div className="stack ce-kit">
         <div className="seg">
           <button className={type === 'expense' ? 'on t-expense' : ''} onClick={() => setType('expense')}>รายจ่าย</button>

@@ -92,7 +92,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
     return { total, money: moneyPct, habit: habitPct, focus: focusPct };
   }, [doneHabits, habits, doneMusts, safePerDay, todayExpense]);
 
-  const scoreColor = scores.total >= 70 ? '#34D399' : scores.total >= 50 ? '#F5B82E' : '#F87171';
+  const scoreColor = scores.total >= 70 ? 'var(--deck-green)' : scores.total >= 50 ? 'var(--deck-gold)' : 'var(--deck-rose)';
   const r = 54;
   const circ = 2 * Math.PI * r;
   const offset = circ - (scores.total / 100) * circ;
@@ -124,27 +124,27 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
 
   return (
     <div
-      className="stack"
+      className="stack v29-deck"
       style={{
         gap: 14,
-        background: '#070B14',
+        background: 'var(--deck-bg)',
         borderRadius: 22,
         padding: 16,
-        border: '1px solid rgba(245,184,46,0.18)',
-        color: '#fff',
+        border: '1px solid var(--deck-line)',
+        color: 'var(--deck-ink)',
       }}
     >
       {/* Header */}
       <div className="between">
         <div className="row" style={{ gap: 8 }}>
           <img src="./icons/mark-192.png" alt="CE" width={28} height={28} style={{ borderRadius: 8 }} />
-          <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-0.01em' }}>CE Life OS</span>
+          <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-0.01em' }}>ชีวิตวันนี้</span>
         </div>
         <div className="row" style={{ gap: 6 }}>
           <button
             type="button"
             className="icon-btn"
-            style={{ width: 36, height: 36, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(245,184,46,0.18)' }}
+            style={{ width: 36, height: 36, background: 'var(--deck-cell)', border: '1px solid var(--deck-line)' }}
             onClick={onToggleHide}
             aria-label="ซ่อนหรือแสดงยอด"
           >
@@ -153,7 +153,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
           <button
             type="button"
             className="icon-btn"
-            style={{ width: 36, height: 36, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(245,184,46,0.18)' }}
+            style={{ width: 36, height: 36, background: 'var(--deck-cell)', border: '1px solid var(--deck-line)' }}
             onClick={onOpenSettings}
             aria-label="ตั้งค่า"
           >
@@ -167,8 +167,8 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
         <div style={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>
           {getThaiGreeting()}, {displayName}
         </div>
-        <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)' }}>{getThaiDateLine()}</div>
-        {closed && <div style={{ fontSize: 12.5, color: '#F5B82E' }}>วันนี้ปิดแล้ว • สรุปเมื่อ {new Date(closedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false })}</div>}
+        <div style={{ fontSize: 12.5, color: 'var(--deck-muted)' }}>{getThaiDateLine()}</div>
+        {closed && <div style={{ fontSize: 12.5, color: 'var(--deck-gold)' }}>วันนี้ปิดแล้ว • สรุปเมื่อ {new Date(closedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false })}</div>}
       </div>
 
       {/* Life Score Ring */}
@@ -178,8 +178,8 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
         onClick={() => setScoreOpen(true)}
         onKeyDown={(e) => e.key === 'Enter' && setScoreOpen(true)}
         style={{
-          background: 'rgba(255,255,255,0.04)',
-          border: '1px solid rgba(245,184,46,0.15)',
+          background: 'var(--deck-cell)',
+          border: '1px solid var(--deck-line)',
           borderRadius: 18,
           padding: 16,
           display: 'flex',
@@ -191,7 +191,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
       >
         <div style={{ position: 'relative', width: 126, height: 126, display: 'grid', placeItems: 'center' }}>
           <svg width={126} height={126} viewBox="0 0 126 126" style={{ transform: 'rotate(-90deg)' }}>
-            <circle cx="63" cy="63" r={r} fill="none" stroke="rgba(255,255,255,0.09)" strokeWidth="10" />
+            <circle cx="63" cy="63" r={r} fill="none" stroke="var(--deck-track)" strokeWidth="10" />
             <circle
               cx="63"
               cy="63"
@@ -205,14 +205,14 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
             />
           </svg>
           <div style={{ position: 'absolute', textAlign: 'center' }}>
-            <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.55)' }}>Life Score</div>
+            <div style={{ fontSize: 11.5, color: 'var(--deck-muted)' }}>คะแนนชีวิต</div>
             <div className="num" style={{ fontSize: 30, fontWeight: 700, color: scoreColor, lineHeight: 1.1 }}>
               {scores.total}
             </div>
           </div>
         </div>
-        <div className="num" style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.7)' }}>
-          Money {scores.money} • Habit {scores.habit} • Focus {scores.focus}
+        <div className="num" style={{ fontSize: 12.5, color: 'var(--deck-muted)' }}>
+          เงิน {scores.money} &nbsp; วินัย {scores.habit} &nbsp; โฟกัส {scores.focus}
         </div>
       </section>
 
@@ -224,8 +224,8 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
             key={m.id}
             className="between"
             style={{
-              background: 'rgba(255,255,255,0.04)',
-              border: `1px solid ${m.status === 'เสร็จ' ? 'rgba(52,211,153,0.4)' : 'rgba(245,184,46,0.15)'}`,
+              background: 'var(--deck-cell)',
+              border: `1px solid ${m.status === 'เสร็จ' ? 'rgba(52,211,153,0.4)' : 'var(--deck-line)'}`,
               borderRadius: 14,
               padding: '11px 13px',
               gap: 10,
@@ -235,7 +235,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
               <div style={{ fontSize: 13.5, fontWeight: 600 }}>
                 {idx + 1}. {m.title}
               </div>
-              <div style={{ fontSize: 11.5, color: m.status === 'เสร็จ' ? '#34D399' : 'rgba(255,255,255,0.55)' }}>
+              <div style={{ fontSize: 11.5, color: m.status === 'เสร็จ' ? 'var(--deck-green)' : 'var(--deck-muted)' }}>
                 สถานะ: {m.status}
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
                   fontSize: 11.5,
                   fontWeight: 700,
                   background: 'rgba(52,211,153,0.15)',
-                  color: '#34D399',
+                  color: 'var(--deck-green)',
                 }}
               >
                 เสร็จ
@@ -262,8 +262,8 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
                   borderRadius: 8,
                   fontSize: 11.5,
                   fontWeight: 600,
-                  background: 'rgba(255,255,255,0.06)',
-                  color: 'rgba(255,255,255,0.65)',
+                  background: 'var(--deck-cell)',
+                  color: 'var(--deck-muted)',
                 }}
               >
                 เลื่อน
@@ -277,7 +277,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
       <section className="stack" style={{ gap: 8 }}>
         <div className="between">
           <span style={{ fontSize: 14.5, fontWeight: 700 }}>วินัยวันนี้</span>
-          <span className="num" style={{ fontSize: 13, fontWeight: 700, color: '#F5B82E' }}>
+          <span className="num" style={{ fontSize: 13, fontWeight: 700, color: 'var(--deck-gold)' }}>
             {doneHabits} / {habits.length}
           </span>
         </div>
@@ -291,10 +291,10 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
               disabled={closed}
             >
               <div className="between" style={{ width: '100%' }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}><img src={`/assets/ui/png/v9/life/habit-${h.id.replace(/_/g, '-')}.png`} alt="" width={22} height={22} style={{ objectFit: 'contain', background: 'transparent', border: 0 }} />{h.label}</span>
-                {h.done && <Check size={13} color="#F5B82E" />}
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--deck-ink)', display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}><img src={`/assets/ui/png/v9/life/habit-${h.id.replace(/_/g, '-')}.png`} alt="" width={22} height={22} style={{ objectFit: 'contain', background: 'transparent', border: 0 }} />{h.label}</span>
+                {h.done && <Check size={13} color="var(--deck-gold)" />}
               </div>
-              <span style={{ fontSize: 11, color: h.done ? '#F5B82E' : 'rgba(255,255,255,0.55)' }}>
+              <span style={{ fontSize: 11, color: h.done ? 'var(--deck-gold)' : 'var(--deck-muted)' }}>
                 {h.done ? '✓ เสร็จ' : h.sub}
               </span>
             </button>
@@ -305,8 +305,8 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
       {/* Quick Money Snapshot */}
       <section
         style={{
-          background: 'rgba(255,255,255,0.04)',
-          border: '1px solid rgba(245,184,46,0.15)',
+          background: 'var(--deck-cell)',
+          border: '1px solid var(--deck-line)',
           borderRadius: 18,
           padding: 14,
           display: 'flex',
@@ -317,20 +317,20 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
         <div style={{ fontSize: 14, fontWeight: 700 }}>เงินวันนี้</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           <div>
-            <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.55)' }}>งบใช้ได้</div>
-            <div className="num" style={{ fontSize: 15, fontWeight: 700, color: '#F5B82E' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--deck-muted)' }}>งบใช้ได้</div>
+            <div className="num" style={{ fontSize: 15, fontWeight: 700, color: 'var(--deck-gold)' }}>
               {fmtVal(safePerDay)}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.55)' }}>รายรับ</div>
-            <div className="num" style={{ fontSize: 15, fontWeight: 700, color: '#34D399' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--deck-muted)' }}>รายรับ</div>
+            <div className="num" style={{ fontSize: 15, fontWeight: 700, color: 'var(--deck-green)' }}>
               {fmtVal(todayIncome, true)}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.55)' }}>รายจ่าย</div>
-            <div className="num" style={{ fontSize: 15, fontWeight: 700, color: '#F06E86' }}>
+            <div style={{ fontSize: 11.5, color: 'var(--deck-muted)' }}>รายจ่าย</div>
+            <div className="num" style={{ fontSize: 15, fontWeight: 700, color: 'var(--deck-rose)' }}>
               {fmtVal(-Math.abs(todayExpense), true)}
             </div>
           </div>
@@ -340,7 +340,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
             type="button"
             className="btn-ghost"
             onClick={() => onQuickAdd?.('income')}
-            style={{ minHeight: 38, fontSize: 13, color: '#34D399', borderColor: 'rgba(52,211,153,0.35)' }}
+            style={{ minHeight: 38, fontSize: 13, color: 'var(--deck-green)', borderColor: 'rgba(52,211,153,0.35)' }}
           >
             + รายรับ
           </button>
@@ -348,7 +348,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
             type="button"
             className="btn-ghost"
             onClick={() => onQuickAdd?.('expense')}
-            style={{ minHeight: 38, fontSize: 13, color: '#F06E86', borderColor: 'rgba(240,110,134,0.35)' }}
+            style={{ minHeight: 38, fontSize: 13, color: 'var(--deck-rose)', borderColor: 'rgba(240,110,134,0.35)' }}
           >
             − รายจ่าย
           </button>
@@ -363,8 +363,8 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
         onClick={handleCloseDay}
         style={{
           width: '100%', minHeight: 54, borderRadius: 14, fontWeight: 700, fontSize: 15,
-          background: closed ? 'rgba(255,255,255,0.12)' : '#F5B82E',
-          color: closed ? 'rgba(255,255,255,0.5)' : '#070B14',
+          background: closed ? 'var(--deck-track)' : '#F5B82E',
+          color: closed ? 'var(--deck-muted)' : '#070B14',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}
       >
@@ -373,11 +373,11 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
       </button>
 
       {scoreOpen && (
-        <Sheet title="รายละเอียด Life Score" onClose={() => setScoreOpen(false)}>
+        <Sheet title="รายละเอียดคะแนนชีวิต" onClose={() => setScoreOpen(false)}>
           <div className="card stack" style={{ gap: 8 }}>
-            <div className="between"><span className="label-xs">Money × 0.35</span><strong className="num">{scores.money}</strong></div>
-            <div className="between"><span className="label-xs">Habit × 0.40</span><strong className="num">{scores.habit}</strong></div>
-            <div className="between"><span className="label-xs">Focus × 0.25</span><strong className="num">{scores.focus}</strong></div>
+            <div className="between"><span className="label-xs">เงิน × 0.35</span><strong className="num">{scores.money}</strong></div>
+            <div className="between"><span className="label-xs">วินัย × 0.40</span><strong className="num">{scores.habit}</strong></div>
+            <div className="between"><span className="label-xs">โฟกัส × 0.25</span><strong className="num">{scores.focus}</strong></div>
             <div className="between"><span className="label-xs">รวม</span><strong className="num" style={{ color: scoreColor }}>{scores.total}</strong></div>
           </div>
         </Sheet>
@@ -389,7 +389,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
           <div className="stack" style={{ gap: 12 }}>
             <div className="card" style={{ gap: 6, display: 'flex', flexDirection: 'column' }}>
               <div className="between">
-                <span className="label-xs">Life Score</span>
+                <span className="label-xs">คะแนนชีวิต</span>
                 <strong className="num" style={{ color: scoreColor }}>{scores.total}</strong>
               </div>
               <div className="between">
@@ -405,7 +405,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
             </div>
 
             <div className="card">
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6, color: '#F5B82E' }}>AI แนะนำพรุ่งนี้</div>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6, color: 'var(--deck-gold)' }}>AI แนะนำพรุ่งนี้</div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.65 }}>
                 <li>เน้น Deep Work ช่วงเช้า</li>
                 <li>ปิดดีล CT ให้จบภายในวัน</li>

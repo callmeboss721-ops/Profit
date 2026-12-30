@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { txTHB, collectAllTags } from '../lib/calc';
-import { fmtTHB, fmtCurrency, dateTimeLabel, round2 } from '../lib/format';
+import { fmtTHB, fmtCurrency, dateTimeLabel, round2, shortDate } from '../lib/format';
 import { findMerchant, detectMerchantCode, merchantsForCategory, resolveTxMerchant } from '../lib/merchants';
 import { Sheet, CategoryIcon, MerchantLogo, TxRealAvatar, Switch, PngBadge, PngIcon, useUi } from '../components/ui';
+import { VaultDoor } from '../components/PageHero';
 import { haptic } from '../lib/telegram';
 
 /* ======================= 1. Luxury PIN Lock Screen ======================= */
@@ -38,9 +39,9 @@ export function PinLockScreen() {
 
   return (
     <div className="pin-screen">
-      <PngBadge name="act-pin-lock" size={62} className="empty-float-badge" />
+      <VaultDoor size={210}><img src="/assets/ui/png/menu26/menu-security.png" alt="" /></VaultDoor>
       <div className="col" style={{ alignItems: 'center', gap: 4 }}>
-        <span className="en gold" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '0.14em' }}>CE MONEY TRACKER PRO</span>
+        <span className="en gold" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '0.14em' }}>CE EMPIRE</span>
         <h1 className="h1">กรอกรหัส PIN เพื่อปลดล็อก</h1>
         <span className="label-xs" style={{ color: err ? 'var(--expense)' : 'var(--text-3)' }}>
           {err || 'รหัสผ่านตัวเลข 4–6 หลักของคุณ'}
@@ -146,6 +147,7 @@ export function RecurringPage({ onClose }) {
   return (
     <Sheet
       title="รายการประจำอัตโนมัติ"
+      hero="recurring"
       onClose={onClose}
       full
       right={
@@ -199,7 +201,7 @@ export function RecurringPage({ onClose }) {
                     <div className="col grow" style={{ gap: 0 }}>
                       <span className="truncate" style={{ fontWeight: 600 }}>{r.note || cat?.name || 'รายการประจำ'}</span>
                       <span className="label-xs">
-                        {FREQ_LABELS[r.frequency] || r.frequency} · ถัดไป {r.nextRunDate} · {w?.name || ''}
+                        {FREQ_LABELS[r.frequency] || r.frequency} · ถัดไป {r.nextRunDate ? shortDate(r.nextRunDate, settings?.yearFormat) : "—"} · {w?.name || ''}
                       </span>
                     </div>
                   </button>
@@ -594,7 +596,7 @@ export function AdvancedReportsPage({ onClose }) {
   };
 
   return (
-    <Sheet title="รายงานและส่งออกขั้นสูง" onClose={onClose} full>
+    <Sheet title="รายงานและส่งออกขั้นสูง" hero="reports" onClose={onClose} full>
       <div className="stack">
         <section className="card stack" style={{ gap: 10 }}>
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
@@ -655,13 +657,13 @@ export function AdvancedReportsPage({ onClose }) {
             <span className={`num-lg ${stats.net >= 0 ? 'income' : 'expense'}`}>{fmtTHB(stats.net)}</span>
           </div>
           <div className="row" style={{ gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
-            <button id="btn-adv-csv" className="btn-gold grow" onClick={doCsv}>
+            <button id="btn-adv-csv" className="btn-gold" style={{ flex: '1 0 100%' }} onClick={doCsv}>
               <PngIcon name="download-dark" size={18} /> ส่งออก CSV
             </button>
-            <button id="btn-adv-pdf" type="button" className="btn-ghost" onClick={doPrintStatement}>
+            <button id="btn-adv-pdf" type="button" className="btn-ghost grow" onClick={doPrintStatement}>
               พิมพ์ / PDF
             </button>
-            <button type="button" className="btn-ghost" onClick={doJson}>JSON</button>
+            <button type="button" className="btn-ghost grow" onClick={doJson}>JSON</button>
           </div>
         </section>
 
@@ -757,7 +759,7 @@ export function SecurityPinPage({ onClose }) {
   };
 
   return (
-    <Sheet title="ความปลอดภัยและรหัส PIN" onClose={onClose} full>
+    <Sheet title="ความปลอดภัยและรหัส PIN" hero="security" onClose={onClose} full>
       <div className="stack ce-kit">
         <section className="card stack" style={{ gap: 10 }}>
           <div className="between">
@@ -888,7 +890,7 @@ export function TrashAndHistoryPage({ onClose }) {
   const actionLabel = { create: 'สร้างรายการ', update: 'แก้ไขรายการ', delete: 'ย้ายไปถังขยะ', restore: 'กู้คืนจากถังขยะ' };
 
   return (
-    <Sheet title="ถังขยะและประวัติการแก้ไข" onClose={onClose} full>
+    <Sheet title="ถังขยะและประวัติการแก้ไข" hero="trash" onClose={onClose} full>
       <div className="stack">
         <div className="seg">
           <button type="button" className={tab === 'trash' ? 'on' : ''} onClick={() => setTab('trash')}>ถังขยะ ({deletedItems.length})</button>
@@ -988,7 +990,7 @@ export function BotSettingsPage({ onClose }) {
   };
 
   return (
-    <Sheet title="บอทแจ้งเตือน Telegram (24 ชม.)" onClose={onClose} full>
+    <Sheet title="บอทแจ้งเตือน Telegram" hero="bot" onClose={onClose} full>
       <div className="stack ce-kit">
         <section className="card stack" style={{ gap: 10 }}>
           <div className="row" style={{ gap: 12 }}>

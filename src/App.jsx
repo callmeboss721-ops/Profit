@@ -19,6 +19,7 @@ import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
 import Mascot from './components/Mascot';
 import VaultBackdrop from './components/VaultBackdrop';
+import PageHero, { VaultDoor } from './components/PageHero';
 import TxBurst from './components/TxBurst';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
@@ -80,7 +81,7 @@ const MENU_ICON_WARM = [
 const LEGACY_SCREENS = {
   transactions: 'รายการทั้งหมด',
   appointments: 'นัดหมาย & เตือนความจำ',
-  vault: 'คลังเอกสาร (Vault)',
+  vault: 'ตู้เซฟ',
   reportsTab: 'รายงาน',
   life: 'จัดการชีวิต',
   summary: 'บัญชี & เป้าหมาย',
@@ -323,8 +324,9 @@ export default function App() {
               <button type="button" className="c-icon-btn" onClick={() => setLegacy(null)} aria-label="ย้อนกลับ">
                 <PngIcon name="chevron-left" size={18} />
               </button>
-              <span className="c-row-title">{LEGACY_SCREENS[legacy]}</span>
+              <h1 className="c-row-title">{LEGACY_SCREENS[legacy]}</h1>
             </div>
+            <PageHero page={legacy} />
             <div>
               {legacy === 'transactions' && <Transactions {...common} />}
               {legacy === 'appointments' && <Appointments {...common} />}
@@ -443,7 +445,13 @@ function SearchSheet({ onClose, openTx }) {
           <PngIcon name="search" size={19} style={{ position: 'absolute', left: 13, top: 14, opacity: 0.78 }} />
           <input id="search-input" autoFocus placeholder="ค้นหาโน้ต หมวด ยอดเงิน" value={q} onChange={(e) => setQ(e.target.value)} style={{ paddingLeft: 42 }} />
         </div>
-        {q && results.length === 0 && <div className="empty">ไม่พบรายการ</div>}
+        {results.length === 0 && (
+          <div className="empty">
+            <VaultDoor size={190}><img src="/assets/ui/v22/icons/act-search.webp" alt="" /></VaultDoor>
+            <b>{q ? 'ไม่พบรายการ' : 'หาได้จากทุกรายการที่บันทึก'}</b>
+            <span>{q ? 'ลองพิมพ์คำที่สั้นลง หรือยอดเงิน' : 'พิมพ์ชื่อร้าน หมวด กระเป๋า หรือยอดเงิน'}</span>
+          </div>
+        )}
         <div className="list">
           {results.map((t) => <TxRow key={t.id} tx={t} showDate onClick={() => { onClose(); openTx(t); }} />)}
         </div>
@@ -462,8 +470,9 @@ function NotificationsSheet({ onClose }) {
     <Sheet title="การแจ้งเตือน" onClose={close}>
       {notifications.length === 0 ? (
         <div className="empty">
-          <PngIcon name="bell-off" size={28} />
-          ยังไม่มีการแจ้งเตือน
+          <VaultDoor size={190}><img src="/assets/ui/v22/icons/stat-alert-bell.webp" alt="" /></VaultDoor>
+          <b>ยังไม่มีการแจ้งเตือน</b>
+          <span>บิลใกล้ครบกำหนดและงบที่ใกล้เต็มจะขึ้นที่นี่</span>
         </div>
       ) : (
         <div className="list">
@@ -553,8 +562,8 @@ function CommandMenuSheet({
             {pendingTasks > 0 ? <span className="c-pill">{pendingTasks}</span> : <PngIcon name="chevron-right" size={15} />}
           </button>
           <button type="button" className="inset-row" onClick={() => go('vault')}>
-            <Menu26Icon name="onboard-vault-biometric" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>คลังเอกสาร (Vault)</span>
+            <Menu26Icon name="menu-vault" size={34} />
+            <span className="grow" style={{ fontWeight: 500 }}>ตู้เซฟ</span>
             <PngIcon name="chevron-right" size={15} />
           </button>
           <button type="button" className="inset-row" onClick={openNotifications}>

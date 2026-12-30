@@ -460,7 +460,7 @@ export default function BatchSlipSheet({ onClose, initialPick = null }) {
   const activeWizardStep = saving ? 2 : rows.length > 0 ? 1 : 0;
 
   return (
-    <Sheet title="นำเข้าสลิป & ไฟล์ในมือถือ" onClose={onClose} full>
+    <Sheet title="นำเข้าสลิป & ไฟล์ในมือถือ" hero="batch" onClose={onClose} full>
       <div className="stack" style={{ gap: 14 }}>
         <Steps
           steps={['เลือกไฟล์หรือรูป', 'ตรวจสอบรายการ', 'บันทึกเข้าบัญชี']}

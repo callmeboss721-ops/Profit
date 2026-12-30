@@ -12,7 +12,9 @@ import {
 import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
 import { ICON_MAP } from '../lib/iconSet';
 import { useStore } from '../lib/store';
+import { X } from 'lucide-react';
 import { resolveCeAsset } from '../lib/asset-map';
+import PageHero from './PageHero';
 import { categoryArt } from '../lib/categoryArt';
 
 const ICON_SIZE = 20;
@@ -600,7 +602,7 @@ function unlockPageScroll() {
   pageScrollPrev = null;
 }
 
-export function Sheet({ title, onClose, children, full = false, right }) {
+export function Sheet({ title, onClose, children, full = false, right, hero }) {
   const [zBase] = useState(() => allocOverlayZ(2));
   useEffect(() => {
     lockPageScroll();
@@ -632,12 +634,15 @@ export function Sheet({ title, onClose, children, full = false, right }) {
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
           <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
-            {full ? <PngIcon name="chevron-left" size={22} /> : <Menu26Icon name="ui-close-x" size={28} />}
+            {full ? <PngIcon name="chevron-left" size={22} /> : <X size={20} strokeWidth={2.4} />}
           </button>
           <h2 className="h1">{title}</h2>
           {right || <span style={{ width: 44 }} />}
         </header>
-        <div className="sheet-body">{children}</div>
+        <div className="sheet-body">
+          {hero && <PageHero page={hero} />}
+          {children}
+        </div>
       </section>
     </>,
     document.body,

@@ -59,13 +59,6 @@ export default function Reports() {
 
   return (
     <main className="c-screen">
-      <header className="c-top">
-        <div className="col" style={{ gap: 2 }}>
-          <h1 className="c-title">รายงาน</h1>
-          <p className="c-sub">สรุปอัตโนมัติทุกสัปดาห์</p>
-        </div>
-      </header>
-
       <div className="between" style={{ gap: 8 }}>
         <button type="button" className="c-icon-btn" onClick={() => setOffset(offset - 1)} aria-label="สัปดาห์ก่อน">
           <PngIcon name="chevron-left" size={17} />
