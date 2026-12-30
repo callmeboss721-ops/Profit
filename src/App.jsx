@@ -46,11 +46,12 @@ import {
 
 /* Unified 4-screen flagship: 5-slot dock = 2 tabs + gold FAB + 2 tabs */
 const TAB_BG = {
-  overview: '/assets/ui/v22/bg/overview.webp',
-  wallets: '/assets/ui/v22/bg/wallets.webp',
-  goals: '/assets/ui/v22/bg/goals.webp',
-  ai: '/assets/ui/v22/bg/ai.webp',
+  overview: '/assets/ui/v25/bg/overview.webp',
+  wallets: '/assets/ui/v25/bg/wallets.webp',
+  goals: '/assets/ui/v25/bg/goals.webp',
+  ai: '/assets/ui/v25/bg/ai.webp',
 };
+const lightBg = (src) => src.replace('.webp', '-light.webp');
 
 const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
 
@@ -166,6 +167,17 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, []);
 
+  // The boot splash from index.html covers the app until data is ready, and stays long enough to be seen.
+  useEffect(() => {
+    const boot = document.getElementById('boot');
+    if (!ready || !boot) return undefined;
+    const id = window.setTimeout(() => {
+      boot.classList.add('boot-done');
+      window.setTimeout(() => boot.remove(), 400);
+    }, Math.max(0, 1100 - performance.now()));
+    return () => window.clearTimeout(id);
+  }, [ready]);
+
   if (!ready) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
@@ -237,7 +249,7 @@ export default function App() {
       className="v17-shell ce-kit"
       data-tab={tab}
       data-layer="frame/ce-empire-v17-flagship"
-      style={{ '--tab-bg': `url("${TAB_BG[tab]}")` }}
+      style={{ '--tab-bg': `url("${TAB_BG[tab]}")`, '--tab-bg-light': `url("${lightBg(TAB_BG[tab])}")` }}
     >
       <header className="v17-top" data-layer="header/top-bar">
         <div style={{ minWidth: 0 }}>
