@@ -3,24 +3,7 @@ import { useStore } from '../lib/store';
 import { periodTotals, scopeBalance } from '../lib/calc';
 import { splitAppointments, timeText, ymd } from '../lib/appointments';
 import { TH_MONTHS_SHORT, fmtTHB } from '../lib/format';
-
-const ART = {
-  transactions: '/assets/ui/v22/icons/empty-transactions.webp',
-  appointments: '/assets/ui/v22/icons/act-calendar-bills.webp',
-  reportsTab: '/assets/ui/v22/icons/stat-cashflow-bars.webp',
-  account: '/assets/ui/v22/icons/act-settings.webp',
-  life: '/assets/ui/png/menu26/menu-life.png',
-  summary: '/assets/ui/v22/icons/empty-wallets.webp',
-  goalsFull: '/assets/ui/v22/icons/badge-goal-diamond.webp',
-  wallets: '/assets/ui/v22/icons/empty-wallets.webp',
-  categories: '/assets/ui/v28/cat/boxes.webp',
-  recurring: '/assets/ui/v28/cat/refund.webp',
-  reports: '/assets/ui/v28/cat/tax.webp',
-  security: '/assets/ui/png/menu26/menu-security.png',
-  trash: '/assets/ui/empty-states/empty-no-transactions.webp',
-  bot: '/assets/ui/empty-states/empty-ai-cfo-welcome.webp',
-  batch: '/assets/ui/v22/icons/act-scan-slip.webp',
-};
+import { SCENES } from './PageScenes';
 
 const shortDay = (d) => {
   if (!d) return '';
@@ -98,7 +81,67 @@ function useHeroLine(page) {
   }, [page, s]);
 }
 
-/** The band itself: a label, the line that matters, and a picture in the door. */
+/** What each scene draws, read from the person's own data. */
+function useSceneData(page) {
+  const s = useStore();
+  return useMemo(() => {
+    const now = new Date();
+    const catOf = (id) => s.categories.find((c) => c.id === id);
+    switch (page) {
+      case 'transactions': {
+        const last = [...s.activeTx].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4);
+        return {
+          last: last.map((t) => ({
+            id: t.id,
+            name: t.note || catOf(t.categoryId)?.name || (t.type === 'transfer' ? 'โอนเงิน' : 'รายการ'),
+            amount: s.settings?.hideBalance ? '•••' : `${t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}${Math.round(Number(t.amount) || 0).toLocaleString('en-US')}`,
+          })),
+        };
+      }
+      case 'appointments': {
+        const g = splitAppointments(s.activeLifeTasks);
+        const next = [...g.overdue, ...g.today, ...g.tomorrow, ...g.later][0];
+        const [, m, day] = (next?.dueDate || ymd()).slice(0, 10).split('-').map(Number);
+        const min = now.getMinutes();
+        return { day, month: TH_MONTHS_SHORT[m - 1], minute: min * 6, hour: (now.getHours() % 12) * 30 + min / 2 };
+      }
+      case 'reportsTab': {
+        const list = Array.from({ length: 6 }, (_, i) => {
+          const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+          const t = periodTotals(s.activeTx, 'month', d, s.fxMap);
+          return { key: i, label: TH_MONTHS_SHORT[d.getMonth()], income: t.income, expense: t.expense };
+        });
+        const top = Math.max(1, ...list.flatMap((m) => [m.income, m.expense]));
+        // Square root keeps small months visible beside a big one.
+        const h = (v) => (v > 0 ? 0.08 + 0.92 * Math.sqrt(v / top) : 0.04);
+        return { months: list.map((m) => ({ ...m, income: h(m.income), expense: h(m.expense) })) };
+      }
+      case 'recurring': {
+        const cats = s.activeRecurring.filter((r) => r.active).slice(0, 5).map((r) => catOf(r.categoryId)).filter(Boolean);
+        return { cats: cats.length ? cats : s.categories.filter((c) => !c.deletedAt).slice(0, 3) };
+      }
+      case 'goalsFull': return { pct: goalProgress(s.activeLifeGoals) };
+      case 'life': {
+        const h = now.getHours() + now.getMinutes() / 60;
+        const night = h < 6 || h >= 18;
+        const f = night ? ((h + 6) % 24) / 12 : (h - 6) / 12; // 0 at rise, 1 at set
+        return { night, sunX: Math.round(-72 + 144 * f), sunY: Math.round(-58 * Math.sin(Math.PI * f)) };
+      }
+      case 'categories': return { cats: s.categories.filter((c) => !c.deletedAt).slice(0, 8) };
+      default: return {};
+    }
+  }, [page, s]);
+}
+
+/** Share of all money goals already saved, 0 to 1, or null when there are none. */
+export function goalProgress(goals) {
+  const list = (goals || []).filter((g) => !g.unit || ['บาท', 'THB', '฿'].includes(String(g.unit).trim()));
+  const goal = list.reduce((a, g) => a + (Number(g.targetValue) || 0), 0);
+  if (!goal) return null;
+  return Math.max(0, Math.min(1, list.reduce((a, g) => a + (Number(g.currentValue) || 0), 0) / goal));
+}
+
+/** The band for the opened vault: the door stays here, because this page is the vault. */
 export function HeroBand({ label, value, art }) {
   return (
     <section className="v29-hero">
@@ -113,8 +156,19 @@ export function HeroBand({ label, value, art }) {
   );
 }
 
-/** Top of every full page: the same gold door as the main tabs, with the page's own picture in its core. */
+/** Top of every full page: its own colour, its own scene, and the one line that matters. */
 export default function PageHero({ page }) {
   const line = useHeroLine(page);
-  return line ? <HeroBand label={line[0]} value={line[1]} art={ART[page]} /> : null;
+  const data = useSceneData(page);
+  const Scene = SCENES[page];
+  if (!line || !Scene) return null;
+  return (
+    <section className="pg-hero" data-page={page}>
+      <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
+      <div className="v29-hero-text">
+        <span>{line[0]}</span>
+        <strong className="num">{line[1]}</strong>
+      </div>
+    </section>
+  );
 }
