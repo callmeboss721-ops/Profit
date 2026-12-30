@@ -315,8 +315,8 @@ export default function LifeOS({ go }) {
   return (
     <main className="screen stack" style={{ gap: 16 }}>
       {/* Original Clean Header Restored */}
-      <header className="between" style={{ gap: 8 }}>
-        <div className="col" style={{ gap: 1, minWidth: 0 }}>
+      <header className="between" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <div className="col" style={{ gap: 1, minWidth: 0, flex: '1 1 150px' }}>
           <h1 className="h1 truncate">จัดการชีวิต</h1>
           <span className="label-xs truncate">งาน · กิจวัตร · เป้าหมาย · วิสัยทัศน์</span>
         </div>
