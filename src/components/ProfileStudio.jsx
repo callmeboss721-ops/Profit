@@ -242,8 +242,8 @@ export function ExecutiveProfileCard({ profile, onEditProfile, onOpenSound, soun
         overflow: 'hidden',
       }}
     >
-      <div className="between" style={{ alignItems: 'flex-start', gap: 12 }}>
-        <div className="row" style={{ gap: 14, minWidth: 0, flex: 1 }}>
+      <div className="between" style={{ alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+        <div className="row" style={{ gap: 14, minWidth: 0, flex: '1 1 220px' }}>
           <ProfileAvatar profile={profile} size={60} onClick={onEditProfile} />
           <div className="col" style={{ gap: 3, minWidth: 0, flex: 1 }}>
             <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
@@ -272,7 +272,7 @@ export function ExecutiveProfileCard({ profile, onEditProfile, onOpenSound, soun
           </div>
         </div>
 
-        <div className="row" style={{ gap: 6, flexShrink: 0 }}>
+        <div className="row" style={{ gap: 6, flexShrink: 0, marginLeft: 'auto' }}>
           {onOpenSound && (
             <button
               id="btn-open-sound-studio"
