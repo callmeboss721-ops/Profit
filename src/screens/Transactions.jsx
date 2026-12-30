@@ -545,11 +545,11 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
       {/* Soft-Pastel 3-KPI Cashflow Strip + CSV Export + View Mode Toggle + Interactive Donut */}
       {filteredTx.length > 0 && (
         <section className="card stack" style={{ gap: 12, padding: '14px 15px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+          <div className="tx-totals">
             <div
               className="col"
               style={{
-                padding: '9px 10px',
+                padding: '9px 6px',
                 borderRadius: 16,
                 background: 'var(--pastel-mint)',
                 border: '1px solid var(--pastel-mint-bd)',
@@ -557,14 +557,14 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
               }}
             >
               <span className="label-xs">รายรับรวม</span>
-              <b className="num income" style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <b className="num income" style={{ fontSize: 'clamp(11px, 3vw, 13px)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 +{hide ? '••••' : fmtTHB(filteredTotals.income)}
               </b>
             </div>
             <div
               className="col"
               style={{
-                padding: '9px 10px',
+                padding: '9px 6px',
                 borderRadius: 16,
                 background: 'var(--pastel-rose)',
                 border: '1px solid var(--pastel-rose-bd)',
@@ -572,14 +572,14 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
               }}
             >
               <span className="label-xs">รายจ่ายรวม</span>
-              <b className="num expense" style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <b className="num expense" style={{ fontSize: 'clamp(11px, 3vw, 13px)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 -{hide ? '••••' : fmtTHB(filteredTotals.expense)}
               </b>
             </div>
             <div
               className="col"
               style={{
-                padding: '9px 10px',
+                padding: '9px 6px',
                 borderRadius: 16,
                 background: 'var(--pastel-sky)',
                 border: '1px solid var(--pastel-sky-bd)',
@@ -589,7 +589,7 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
               <span className="label-xs">กระแสสุทธิ</span>
               <b
                 className={`num ${filteredTotals.net >= 0 ? 'income' : 'expense'}`}
-                style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+                style={{ fontSize: 'clamp(11px, 3vw, 13px)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
               >
                 {hide ? '••••' : fmtTHB(filteredTotals.net)}
               </b>
@@ -621,7 +621,7 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
                 <span>CSV ({filteredTx.length})</span>
               </button>
             </div>
-            <div className="seg" role="tablist" aria-label="รูปแบบการแสดงผล" style={{ width: 156, minHeight: 32 }}>
+            <div className="seg" role="tablist" aria-label="รูปแบบการแสดงผล" style={{ minWidth: 156, minHeight: 32, borderRadius: 999 }}>
               <button
                 type="button"
                 id="btn-view-cards"
