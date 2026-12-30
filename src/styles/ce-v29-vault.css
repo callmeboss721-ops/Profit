@@ -1,0 +1,32 @@
+/* Gold vault door behind the main tabs. Placed by VaultBackdrop.jsx; only transform and opacity move. */
+.v29-vault { position: absolute; left: 0; right: 0; top: 0; height: 1000px; overflow: hidden; pointer-events: none; z-index: 0; contain: strict; opacity: 0; --veil: 6, 12, 24; }
+.v29-vault.is-placed { opacity: 1; transition: opacity 0.5s; }
+:root[data-theme='daylight'] .v29-vault { --veil: 238, 245, 248; }
+.v29-rail { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.is-placed .v29-rail { transition: transform 0.9s cubic-bezier(0.3, 0.75, 0.2, 1); }
+.v29-rail i { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; display: block; background: center / 100% 100% no-repeat; }
+.v29-turn { position: absolute; left: 0; top: 0; width: 0; height: 0; display: block; }
+.v29-rail .v29-frame { background-image: url('/assets/ui/v29/vault-frame.webp'); }
+.v29-rail .v29-gear { background-image: url('/assets/ui/v29/vault-gear.webp'); will-change: transform; animation: v29Turn 60s linear infinite; }
+.v29-rail .v29-bars { background-image: url('/assets/ui/v29/vault-bars.webp'); will-change: transform; animation: v29Turn 44s linear infinite reverse; }
+.v29-rail .v29-halo { background: radial-gradient(closest-side, rgba(255, 196, 84, 0.34), rgba(255, 180, 60, 0.1) 55%, transparent); }
+.v29-rail .v29-rays {
+  left: -450px; top: -450px; width: 900px; height: 900px; will-change: transform;
+  background-image: url('/assets/ui/v29/rays.webp'); animation: v29Turn 90s linear infinite;
+}
+:root[data-theme='daylight'] .v29-rail .v29-halo { background: radial-gradient(closest-side, rgba(255, 206, 110, 0.6), rgba(255, 214, 140, 0.2) 55%, transparent); }
+@keyframes v29Turn { to { transform: rotate(360deg); } }
+
+/* Keeps the header line and the ring's legend readable where the door passes behind them */
+.v29-veil {
+  position: absolute; left: 0; right: 0; top: var(--cy, 206px); height: 560px; margin-top: -280px; opacity: 0; transition: opacity 0.5s;
+  background: linear-gradient(180deg, rgba(var(--veil), 0.85) 92px, rgba(var(--veil), 0) 168px 356px, rgba(var(--veil), 0.9) 408px 450px, rgba(var(--veil), 0));
+}
+.v29-vault[data-tab='overview'] .v29-veil { opacity: 1; }
+
+.v29-vault.is-paused i,
+html[style*='overflow: hidden'] .v29-vault i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .v29-vault i { animation: none !important; }
+  .v29-vault .v29-rail { transition: none; }
+}

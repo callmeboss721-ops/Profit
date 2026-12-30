@@ -17,7 +17,8 @@ import V17AiCfo from './screens/V17AiCfo';
 import Transactions, { TxRow } from './screens/Transactions';
 import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
-import Mascot, { LiveBackdrop } from './components/Mascot';
+import Mascot from './components/Mascot';
+import VaultBackdrop from './components/VaultBackdrop';
 import TxBurst from './components/TxBurst';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
@@ -243,7 +244,7 @@ export default function App() {
       data-tab={tab}
       data-layer="frame/ce-empire-v17-flagship"
     >
-      <LiveBackdrop tab={tab} paused={Boolean(page || legacy)} />
+      <VaultBackdrop tab={tab} paused={Boolean(page || legacy)} />
       <header className="v17-top" data-layer="header/top-bar">
         <div className="v26-brand">
           <Mascot tab={tab} paused={Boolean(page || legacy)} />
