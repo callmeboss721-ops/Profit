@@ -143,3 +143,5 @@
 /* The turning tick ring is square, so its corners reached past narrow screens */
 .v17-shell { overflow-x: clip; }
 @media (max-width: 350px) { .pg-hero[data-page='wallets'] > .v29-hero-text { width: calc(100% - 138px); } }
+.v22-podium .v22-side > span:last-child { padding: 1px 9px; border-radius: 10px; background: rgba(28, 17, 4, 0.82); color: #ffe9c2; }
+:root[data-theme='daylight'] .v22-podium .v22-side > span:last-child { background: rgba(255, 250, 240, 0.92); color: #5b3a08; }
