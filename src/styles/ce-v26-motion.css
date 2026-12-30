@@ -1,0 +1,111 @@
+/* v26 motion: turning engraving + mascot. Only transform and opacity move, so nothing repaints per frame. */
+.v17-shell {
+  --live-0: #0a2338; --live-1: #040b17; --live-h: rgba(87, 214, 245, 0.24);
+}
+.v17-shell[data-tab='wallets'] { --live-0: #09291f; --live-1: #04100c; --live-h: rgba(82, 220, 160, 0.24); }
+.v17-shell[data-tab='goals'] { --live-0: #2a210c; --live-1: #0c0904; --live-h: rgba(236, 205, 108, 0.24); }
+.v17-shell[data-tab='ai'] { --live-0: #1d1338; --live-1: #090615; --live-h: rgba(187, 154, 255, 0.24); }
+:root[data-theme='daylight'] .v17-shell { --live-0: #e3f1f6; --live-1: #f2f6f9; --live-h: rgba(10, 124, 152, 0.16); }
+:root[data-theme='daylight'] .v17-shell[data-tab='wallets'] { --live-0: #e3f2ea; --live-1: #f2f7f4; --live-h: rgba(11, 138, 92, 0.16); }
+:root[data-theme='daylight'] .v17-shell[data-tab='goals'] { --live-0: #f7efd9; --live-1: #faf7ef; --live-h: rgba(154, 113, 16, 0.16); }
+:root[data-theme='daylight'] .v17-shell[data-tab='ai'] { --live-0: #eee8fa; --live-1: #f6f4fb; --live-h: rgba(112, 64, 200, 0.16); }
+
+.v17-shell[data-tab]::before,
+:root[data-theme='daylight'] .v17-shell[data-tab]::before {
+  background:
+    radial-gradient(circle 520px at 82% 96px, var(--live-h), transparent),
+    linear-gradient(180deg, var(--live-0) 0%, var(--live-1) 62%);
+  animation: none;
+}
+
+.v26-live { position: fixed; inset: 0; max-width: 460px; margin: 0 auto; overflow: hidden; pointer-events: none; z-index: 0; contain: strict; }
+.v26-stage { position: absolute; inset: 0; animation: v26In 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.v26-live i { position: absolute; display: block; background: center / 100% 100% no-repeat; will-change: transform; }
+.v26-ring { width: 400px; height: 400px; right: -128px; top: -104px; animation: v26Turn 90s linear infinite; }
+.v26-core { width: 200px; height: 200px; right: -28px; top: -4px; animation: v26Turn 46s linear infinite reverse; }
+.v26-live .v26-wave { left: 0; bottom: 0; width: 1120px; height: 230px; background-size: 560px 230px; background-repeat: repeat-x; animation: v26Drift 26s linear infinite; }
+.v26-live[data-tab='overview'] .v26-ring { background-image: url('/assets/ui/v26/bg/overview-ring.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='overview'] .v26-ring { background-image: url('/assets/ui/v26/bg/overview-ring-light.webp'); }
+.v26-live[data-tab='overview'] .v26-core { background-image: url('/assets/ui/v26/bg/overview-core.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='overview'] .v26-core { background-image: url('/assets/ui/v26/bg/overview-core-light.webp'); }
+.v26-live[data-tab='overview'] .v26-wave { background-image: url('/assets/ui/v26/bg/overview-wave.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='overview'] .v26-wave { background-image: url('/assets/ui/v26/bg/overview-wave-light.webp'); }
+.v26-live[data-tab='wallets'] .v26-ring { background-image: url('/assets/ui/v26/bg/wallets-ring.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='wallets'] .v26-ring { background-image: url('/assets/ui/v26/bg/wallets-ring-light.webp'); }
+.v26-live[data-tab='wallets'] .v26-core { background-image: url('/assets/ui/v26/bg/wallets-core.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='wallets'] .v26-core { background-image: url('/assets/ui/v26/bg/wallets-core-light.webp'); }
+.v26-live[data-tab='wallets'] .v26-wave { background-image: url('/assets/ui/v26/bg/wallets-wave.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='wallets'] .v26-wave { background-image: url('/assets/ui/v26/bg/wallets-wave-light.webp'); }
+.v26-live[data-tab='goals'] .v26-ring { background-image: url('/assets/ui/v26/bg/goals-ring.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='goals'] .v26-ring { background-image: url('/assets/ui/v26/bg/goals-ring-light.webp'); }
+.v26-live[data-tab='goals'] .v26-core { background-image: url('/assets/ui/v26/bg/goals-core.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='goals'] .v26-core { background-image: url('/assets/ui/v26/bg/goals-core-light.webp'); }
+.v26-live[data-tab='goals'] .v26-wave { background-image: url('/assets/ui/v26/bg/goals-wave.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='goals'] .v26-wave { background-image: url('/assets/ui/v26/bg/goals-wave-light.webp'); }
+.v26-live[data-tab='ai'] .v26-ring { background-image: url('/assets/ui/v26/bg/ai-ring.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='ai'] .v26-ring { background-image: url('/assets/ui/v26/bg/ai-ring-light.webp'); }
+.v26-live[data-tab='ai'] .v26-core { background-image: url('/assets/ui/v26/bg/ai-core.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='ai'] .v26-core { background-image: url('/assets/ui/v26/bg/ai-core-light.webp'); }
+.v26-live[data-tab='ai'] .v26-wave { background-image: url('/assets/ui/v26/bg/ai-wave.webp'); }
+:root[data-theme='daylight'] .v26-live[data-tab='ai'] .v26-wave { background-image: url('/assets/ui/v26/bg/ai-wave-light.webp'); }
+@keyframes v26Turn { to { transform: rotate(360deg); } }
+@keyframes v26Drift { to { transform: translate3d(-560px, 0, 0); } }
+@keyframes v26In { from { opacity: 0; transform: scale(1.12); } }
+
+/* Nothing moves behind an open sheet or page, which keeps those smooth and saves battery */
+.is-paused .v26-stage i,
+.v26-pet-btn.is-paused .ms i,
+html[style*='overflow: hidden'] .v26-stage i,
+html[style*='overflow: hidden'] .ms i { animation-play-state: paused; }
+
+/* A live blur would be recomputed on every frame of the moving backdrop */
+.v17-shell[data-tab] .v17-top::before {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: linear-gradient(180deg, var(--live-0) 30%, transparent);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.v17-shell[data-tab] .v17-dock { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- Mascot ---------- */
+.v26-pet .ms { position: relative; display: block; width: 100%; height: 100%; }
+.v26-pet .ms i { position: absolute; inset: 0; }
+.v26-pet .ms svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.v26-pet .ms-lids { opacity: 0; }
+.v26-pet .ms.is-shy .ms-eyes { visibility: hidden; }
+.v26-pet .ms.is-shy .ms-lids { opacity: 1; }
+.v26-pet .ms-earL { transform-origin: 30% 46%; animation: msEarL 3.4s ease-in-out infinite; }
+.v26-pet .ms-earR { transform-origin: 70% 46%; animation: msEarR 3.4s ease-in-out infinite; }
+.v26-pet .ms-trunk { transform-origin: 50% 47%; animation: msTrunk 4.2s ease-in-out infinite; }
+.v26-pet .ms-eyes { transform-origin: 50% 45%; animation: msBlink 4.6s linear infinite; }
+.v26-pet .ms-crown { transform-origin: 50% 20%; animation: msCrown 4.2s ease-in-out infinite; }
+@keyframes msEarL { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(-9deg) scaleX(0.86); } 75% { transform: rotate(4deg); } }
+@keyframes msEarR { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(9deg) scaleX(0.86); } 75% { transform: rotate(-4deg); } }
+@keyframes msTrunk { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-7deg); } }
+@keyframes msBlink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.08); } }
+@keyframes msCrown { 0%, 100% { transform: rotate(-2deg); } 50% { transform: translateY(-1.5%) rotate(2deg); } }
+
+.v26-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v26-brand > div:last-child { min-width: 0; }
+.v26-pet { position: relative; flex: 0 0 auto; margin: -8px 0 -6px -6px; }
+.v26-pet-btn { display: block; width: 58px; height: 58px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.v26-pet-btn:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; border-radius: 18px; }
+.v26-say {
+  position: absolute; left: 6px; top: calc(100% + 6px); width: max-content; max-width: min(270px, 76vw);
+  padding: 10px 14px; border-radius: 4px 16px 16px 16px; font-size: 0.86rem; font-weight: 600; line-height: 1.45;
+  color: #0d1c33; background: #fff; box-shadow: 0 12px 28px -10px rgba(2, 8, 20, 0.6); transform-origin: 20px 0;
+  animation: v26Say 3.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; pointer-events: none;
+}
+:root[data-theme='daylight'] .v26-say { color: #fff; background: #17335f; }
+@keyframes v26Say { 0% { opacity: 0; transform: scale(0.6); } 7%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+
+@media (max-width: 374px) {
+  .v26-pet-btn { width: 48px; height: 48px; }
+  .v17-shell[data-tab] .v17-pill-btn:not(.v17-pill-btn--icon) { width: 44px; padding: 0; justify-content: center; }
+  .v17-pill-btn:not(.v17-pill-btn--icon) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v26-stage, .v26-stage i, .ms i { animation: none !important; }
+  .v26-say { animation: none; }
+}

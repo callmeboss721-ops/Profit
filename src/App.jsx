@@ -17,6 +17,7 @@ import V17AiCfo from './screens/V17AiCfo';
 import Transactions, { TxRow } from './screens/Transactions';
 import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
+import Mascot, { LiveBackdrop } from './components/Mascot';
 import TxBurst from './components/TxBurst';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
@@ -45,13 +46,10 @@ import {
 } from './screens/Phase3And4';
 
 /* Unified 4-screen flagship: 5-slot dock = 2 tabs + gold FAB + 2 tabs */
-const TAB_BG = {
-  overview: '/assets/ui/v25/bg/overview.webp',
-  wallets: '/assets/ui/v25/bg/wallets.webp',
-  goals: '/assets/ui/v25/bg/goals.webp',
-  ai: '/assets/ui/v25/bg/ai.webp',
+const tabArt = () => {
+  const light = document.documentElement.dataset.theme === 'daylight' ? '-light' : '';
+  return ['overview', 'wallets', 'goals', 'ai'].flatMap((t) => ['ring', 'core', 'wave'].map((part) => `/assets/ui/v26/bg/${t}-${part}${light}.webp`));
 };
-const lightBg = (src) => src.replace('.webp', '-light.webp');
 
 const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
 
@@ -154,7 +152,7 @@ export default function App() {
   // screen is idle so switching tabs or opening the menu paints instantly.
   useEffect(() => {
     const warm = () => {
-      [...Object.values(TAB_BG), ...MENU_ICON_WARM].forEach((src) => {
+      [...tabArt(), ...MENU_ICON_WARM].forEach((src) => {
         const img = new Image();
         img.src = src;
       });
@@ -174,7 +172,7 @@ export default function App() {
     const id = window.setTimeout(() => {
       boot.classList.add('boot-done');
       window.setTimeout(() => boot.remove(), 400);
-    }, Math.max(0, 1100 - performance.now()));
+    }, Math.max(0, 900 - performance.now()));
     return () => window.clearTimeout(id);
   }, [ready]);
 
@@ -249,14 +247,17 @@ export default function App() {
       className="v17-shell ce-kit"
       data-tab={tab}
       data-layer="frame/ce-empire-v17-flagship"
-      style={{ '--tab-bg': `url("${TAB_BG[tab]}")`, '--tab-bg-light': `url("${lightBg(TAB_BG[tab])}")` }}
     >
+      <LiveBackdrop tab={tab} paused={Boolean(page || legacy)} />
       <header className="v17-top" data-layer="header/top-bar">
-        <div style={{ minWidth: 0 }}>
-          <h1 className="v17-title">
-            CE EMPIRE
-          </h1>
-          <p className="v17-sub">{activeTab.subtitle}</p>
+        <div className="v26-brand">
+          <Mascot tab={tab} paused={Boolean(page || legacy)} />
+          <div>
+            <h1 className="v17-title">
+              CE EMPIRE
+            </h1>
+            <p className="v17-sub">{activeTab.subtitle}</p>
+          </div>
         </div>
         <div className="v17-top-actions">
           <button

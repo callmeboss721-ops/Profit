@@ -136,11 +136,11 @@ export function BalanceScrubber({ points, hide, yearFormat }) {
             <line x1="0" x2="0" y1="0" y2={h} />
           </g>
           <g className="v22-scrub-dot" style={{ transform: `translate(${cx}px, ${cy}px)` }}>
-            <circle className="v22-ping" r="6" />
             <circle r="5" fill="currentColor" />
             <circle r="2" fill="#fff" />
           </g>
         </svg>
+        <i className="v22-ping" style={{ left: `${(cx / w) * 100}%`, top: `${(cy / h) * 100}%` }} aria-hidden="true" />
       </div>
     </>
   );

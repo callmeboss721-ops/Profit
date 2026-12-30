@@ -29,6 +29,7 @@ import './styles/ce-v22-fx.css';
 import './styles/ce-v23-secondary.css'
 import './styles/ce-v24-kit.css';
 import './styles/ce-v25-backdrop.css';
+import './styles/ce-v26-motion.css';
 import App from './App';
 import { triggerHapticRipple } from './lib/ce-empire-v10-vfx-engine';
 import { StoreProvider } from './lib/store';
