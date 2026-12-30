@@ -213,11 +213,8 @@ export async function analyzeSlipClient(file, { isStandalone = false, settings =
     scanSlipQrInBrowser(file).catch(() => null),
   ]);
 
-  const isOfflineStandaloneFile =
-    typeof window !== 'undefined' && (window.__CE_STANDALONE__ || window.location.protocol === 'file:');
-
-  // 1. Call server/Vercel `/api/slips/analyze` (works on Vercel, localhost, Base44 Hosting & GitHub Pages!)
-  if (!isOfflineStandaloneFile || !isStandalone) {
+  // 1. The server reader needs a server session. Without one it always answers 401, so don't send the photo at all.
+  if (!isStandalone) {
     try {
       const extraHeaders = {
         'Content-Type': file.type || 'image/jpeg',
