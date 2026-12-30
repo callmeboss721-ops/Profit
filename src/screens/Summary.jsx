@@ -256,7 +256,7 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
         )}
       </header>
 
-      <div className="period-seg" role="tablist">
+      <div className="period-seg period-tabs" role="tablist">
         <button role="tab" aria-selected={view === 'wallets'} className={view === 'wallets' ? 'on' : ''} onClick={() => setView('wallets')}>บัญชี & เหรียญ</button>
         <button id="tab-summary-sub" role="tab" aria-selected={view === 'summary'} className={view === 'summary' ? 'on' : ''} onClick={() => setView('summary')}>สรุป & CSV</button>
         <button id="tab-budgets-sub" role="tab" aria-selected={view === 'budgets'} className={view === 'budgets' ? 'on' : ''} onClick={() => setView('budgets')}>งบประมาณ</button>
