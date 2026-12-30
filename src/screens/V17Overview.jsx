@@ -1,3 +1,4 @@
+import { MonthHeat, SlipWidget, UpcomingBills } from '../components/SlipWidgets';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
@@ -15,7 +16,7 @@ const FILTERS = [
 ];
 
 export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }) {
-  const { activeTx, activeWallets, categories, settings, fxMap } = useStore();
+  const { activeTx, activeWallets, categories, recurring, settings, fxMap } = useStore();
   const [filter, setFilter] = useState('all');
   const hide = Boolean(settings?.hideBalance);
 
@@ -114,6 +115,10 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
         <ForecastArc spent={pulse.monthExpense} budget={pulse.monthlyBudget} hide={hide} onOpen={() => go('budgets')} />
         <StreakWidget streak={streak} logged={activity.logged} onOpen={() => go('goals')} />
       </div>
+
+      <SlipWidget activeTx={activeTx} hide={hide} onOpen={() => openBatchSlips('album')} />
+      <MonthHeat activeTx={activeTx} hide={hide} yearFormat={settings?.yearFormat} />
+      <UpcomingBills recurring={recurring} hide={hide} onOpen={() => go('recurring')} />
 
       <V17QuickCapture openBatchSlips={openBatchSlips} onOpenAi={() => go('ai')} />
 
