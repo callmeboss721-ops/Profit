@@ -46,11 +46,6 @@ import {
 } from './screens/Phase3And4';
 
 /* Unified 4-screen flagship: 5-slot dock = 2 tabs + gold FAB + 2 tabs */
-const tabArt = () => {
-  const light = document.documentElement.dataset.theme === 'daylight' ? '-light' : '';
-  return ['overview', 'wallets', 'goals', 'ai'].flatMap((t) => ['ring', 'core', 'wave'].map((part) => `/assets/ui/v26/bg/${t}-${part}${light}.webp`));
-};
-
 const OVERLAY_PAGES = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
 
 /* Jewel icons painted inside the command menu sheet — warmed on idle to avoid
@@ -152,7 +147,7 @@ export default function App() {
   // screen is idle so switching tabs or opening the menu paints instantly.
   useEffect(() => {
     const warm = () => {
-      [...tabArt(), ...MENU_ICON_WARM].forEach((src) => {
+      MENU_ICON_WARM.forEach((src) => {
         const img = new Image();
         img.src = src;
       });

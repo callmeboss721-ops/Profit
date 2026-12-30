@@ -1,10 +1,9 @@
-/* v25 backdrops: engraved banknote line-work (scripts/make-v25-art.py). Art is pre-toned, so only a light veil. */
-/* Full-page states without a tab (sign-in notice). The tabs use ce-v26-motion.css. */
-.v17-shell::before { background: url('/assets/ui/v25/bg/base.webp') center top / cover no-repeat; }
-:root[data-theme='daylight'] .v17-shell::before { background: url('/assets/ui/v25/bg/base-light.webp') center top / cover no-repeat; }
+/* Quiet backdrop for full pages and for states without a tab. The tabs use ce-v26-motion.css. */
+.v17-shell::before { background: radial-gradient(circle 520px at 82% 40px, rgba(87, 214, 245, 0.2), transparent), linear-gradient(180deg, #0a2338, #040b17 62%); }
+:root[data-theme='daylight'] .v17-shell::before { background: radial-gradient(circle 520px at 82% 40px, rgba(10, 124, 152, 0.14), transparent), linear-gradient(180deg, #e3f1f6, #f2f6f9 62%); }
 :root[data-theme='slate'] .legacy-overlay {
-  background: #050d1b url('/assets/ui/v25/bg/base.webp') center top / cover no-repeat;
+  background: radial-gradient(circle 460px at 88% 0, rgba(245, 197, 66, 0.14), transparent), radial-gradient(circle 520px at 0 30%, rgba(87, 214, 245, 0.13), transparent), linear-gradient(180deg, #0a2136, #050d1b 62%);
 }
 :root[data-theme='daylight'] .legacy-overlay {
-  background: #f4f6f9 url('/assets/ui/v25/bg/base-light.webp') center top / cover no-repeat;
+  background: radial-gradient(circle 460px at 88% 0, rgba(245, 197, 66, 0.2), transparent), radial-gradient(circle 520px at 0 30%, rgba(10, 124, 152, 0.1), transparent), linear-gradient(180deg, #e8f2f6, #f4f6f9 62%);
 }
