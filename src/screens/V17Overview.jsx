@@ -86,6 +86,18 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
         )}
       </section>
 
+      {activeTx.length === 0 && (
+        <section aria-label="เริ่มต้นใช้งาน" className="v17-card v17-starter" data-layer="card/first-steps">
+          <h3 className="v17-h">เริ่มจากบันทึกรายการแรก</h3>
+          <p className="v17-note">แตะปุ่มด้านล่าง แล้วระบบจะคำนวณ "ใช้ได้วันนี้" ให้เอง</p>
+          <div className="v17-starter-actions">
+            <button type="button" className="c-btn c-btn-primary c-btn-sm" onClick={() => openQuickAdd('income')}>+ บันทึกรายรับ</button>
+            <button type="button" className="c-btn c-btn-soft c-btn-sm" onClick={() => openQuickAdd('expense')}>− บันทึกรายจ่าย</button>
+            <button type="button" className="c-btn c-btn-line c-btn-sm" onClick={() => openBatchSlips()}>สแกนสลิป</button>
+          </div>
+        </section>
+      )}
+
       <section aria-label="ทางลัดด่วน" className="v22-actions">
         {quick.map((q) => (
           <button key={q.label} type="button" className="v22-action v17-quick-btn" onClick={q.run}>
