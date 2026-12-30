@@ -4,14 +4,19 @@ import { fmtTHB } from '../lib/format';
 import { computeCashflowPulse, spendingStreak } from '../lib/cashflowPulse';
 import { MASCOT_HTML } from './mascotParts';
 
-/** Turning engraving behind the main tabs. Three layers, moved by transform only. */
+/** Baht coins and notes drifting down behind the main tabs. Moved by transform and opacity only. */
 export function LiveBackdrop({ tab, paused }) {
   return (
     <div className={`v26-live ${paused ? 'is-paused' : ''}`} data-tab={tab} aria-hidden="true">
-      <div key={tab} className="v26-stage">
-        <i className="v26-ring" />
-        <i className="v26-core" />
-        <i className="v26-wave" />
+      <div className="v26-stage">
+        <i className="v28-glow" />
+        <i className="v28-fall v28-far f1" />
+        <i className="v28-fall v28-far f3" />
+        <i className="v28-fall v28-notefar f4" />
+        <i className="v28-fall v28-note f5" />
+        <i className="v28-fall v28-coin f6" />
+        <i className="v28-fall v28-spin f7"><b /></i>
+        <i className="v28-fall v28-spin f8"><b /></i>
       </div>
     </div>
   );

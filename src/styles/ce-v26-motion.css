@@ -1,4 +1,4 @@
-/* v26 motion: turning engraving + mascot. Only transform and opacity move, so nothing repaints per frame. */
+/* Moving backdrop + mascot. Only transform and opacity move, so nothing repaints per frame. */
 .v17-shell {
   --live-0: #0a2338; --live-1: #040b17; --live-h: rgba(87, 214, 245, 0.24);
 }
@@ -21,41 +21,38 @@
 .v26-live { position: fixed; inset: 0; max-width: 460px; margin: 0 auto; overflow: hidden; pointer-events: none; z-index: 0; contain: strict; }
 .v26-stage { position: absolute; inset: 0; animation: v26In 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .v26-live i { position: absolute; display: block; background: center / 100% 100% no-repeat; will-change: transform; }
-.v26-ring { width: 400px; height: 400px; right: -128px; top: -104px; animation: v26Turn 90s linear infinite; }
-.v26-core { width: 200px; height: 200px; right: -28px; top: -4px; animation: v26Turn 46s linear infinite reverse; }
-.v26-live .v26-wave { left: 0; bottom: 0; width: 1120px; height: 230px; background-size: 560px 230px; background-repeat: repeat-x; animation: v26Drift 26s linear infinite; }
-.v26-live[data-tab='overview'] .v26-ring { background-image: url('/assets/ui/v26/bg/overview-ring.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='overview'] .v26-ring { background-image: url('/assets/ui/v26/bg/overview-ring-light.webp'); }
-.v26-live[data-tab='overview'] .v26-core { background-image: url('/assets/ui/v26/bg/overview-core.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='overview'] .v26-core { background-image: url('/assets/ui/v26/bg/overview-core-light.webp'); }
-.v26-live[data-tab='overview'] .v26-wave { background-image: url('/assets/ui/v26/bg/overview-wave.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='overview'] .v26-wave { background-image: url('/assets/ui/v26/bg/overview-wave-light.webp'); }
-.v26-live[data-tab='wallets'] .v26-ring { background-image: url('/assets/ui/v26/bg/wallets-ring.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='wallets'] .v26-ring { background-image: url('/assets/ui/v26/bg/wallets-ring-light.webp'); }
-.v26-live[data-tab='wallets'] .v26-core { background-image: url('/assets/ui/v26/bg/wallets-core.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='wallets'] .v26-core { background-image: url('/assets/ui/v26/bg/wallets-core-light.webp'); }
-.v26-live[data-tab='wallets'] .v26-wave { background-image: url('/assets/ui/v26/bg/wallets-wave.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='wallets'] .v26-wave { background-image: url('/assets/ui/v26/bg/wallets-wave-light.webp'); }
-.v26-live[data-tab='goals'] .v26-ring { background-image: url('/assets/ui/v26/bg/goals-ring.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='goals'] .v26-ring { background-image: url('/assets/ui/v26/bg/goals-ring-light.webp'); }
-.v26-live[data-tab='goals'] .v26-core { background-image: url('/assets/ui/v26/bg/goals-core.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='goals'] .v26-core { background-image: url('/assets/ui/v26/bg/goals-core-light.webp'); }
-.v26-live[data-tab='goals'] .v26-wave { background-image: url('/assets/ui/v26/bg/goals-wave.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='goals'] .v26-wave { background-image: url('/assets/ui/v26/bg/goals-wave-light.webp'); }
-.v26-live[data-tab='ai'] .v26-ring { background-image: url('/assets/ui/v26/bg/ai-ring.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='ai'] .v26-ring { background-image: url('/assets/ui/v26/bg/ai-ring-light.webp'); }
-.v26-live[data-tab='ai'] .v26-core { background-image: url('/assets/ui/v26/bg/ai-core.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='ai'] .v26-core { background-image: url('/assets/ui/v26/bg/ai-core-light.webp'); }
-.v26-live[data-tab='ai'] .v26-wave { background-image: url('/assets/ui/v26/bg/ai-wave.webp'); }
-:root[data-theme='daylight'] .v26-live[data-tab='ai'] .v26-wave { background-image: url('/assets/ui/v26/bg/ai-wave-light.webp'); }
-@keyframes v26Turn { to { transform: rotate(360deg); } }
-@keyframes v26Drift { to { transform: translate3d(-560px, 0, 0); } }
-@keyframes v26In { from { opacity: 0; transform: scale(1.12); } }
+.v28-glow { left: -30%; top: -8%; width: 160%; height: 62%; background: radial-gradient(closest-side, var(--live-h), transparent) !important; animation: v28Glow 18s ease-in-out infinite alternate; }
+
+/* Falling money: far pieces are small, soft and slow; near ones are sharp and keep to the edges, clear of the text */
+.v26-live .v28-fall { top: 0; opacity: 0; will-change: transform, opacity; animation: v28Fall var(--t) linear var(--d) infinite; }
+.v26-live .v28-far { width: 26px; height: 26px; background-image: url('/assets/ui/v28/bg/coin-far.webp'); --o: 0.75; }
+.v26-live .v28-notefar { width: 56px; height: 56px; background-image: url('/assets/ui/v28/bg/note-far.webp'); --o: 0.4; }
+.v26-live .v28-note { width: 92px; height: 92px; background-image: url('/assets/ui/v28/bg/note.webp'); --o: 0.6; }
+.v26-live .v28-coin { width: 50px; height: 50px; background-image: url('/assets/ui/v28/bg/coin.webp'); --o: 0.8; }
+.v26-live .v28-spin { width: 40px; height: 40px; overflow: hidden; --o: 0.85; --r: 0deg; }
+.v28-spin b { position: absolute; left: 0; top: 0; width: 2400%; height: 100%; background: url('/assets/ui/v28/bg/coin-spin.webp') 0 0 / 100% 100% no-repeat; will-change: transform; animation: v28Spin 2.6s steps(24) infinite; }
+.v26-live .f1 { left: 6%; --t: 34s; --d: -6s; --x: 18px; --r: 160deg; }
+.v26-live .f3 { left: 93%; --t: 36s; --d: -15s; --x: -12px; --r: 220deg; width: 30px; height: 30px; }
+.v26-live .f4 { left: 84%; --t: 38s; --d: -29s; --x: 16px; --r: 70deg; }
+.v26-live .f5 { left: -7%; --t: 27s; --d: -12s; --x: 22px; --r: 48deg; }
+.v26-live .f6 { left: 88%; --t: 24s; --d: -5s; --x: -14px; --r: -130deg; }
+.v26-live .f7 { left: 1%; --t: 22s; --d: -19s; --x: 8px; }
+.v26-live .f8 { left: 91%; --t: 25s; --d: -20s; --x: -10px; width: 32px; height: 32px; }
+@keyframes v28Fall {
+  0% { opacity: 0; transform: translate3d(0, -12vh, 0); }
+  8%, 86% { opacity: var(--o); }
+  100% { opacity: 0; transform: translate3d(var(--x), 108vh, 0) rotate(var(--r)); }
+}
+@keyframes v28Spin { to { transform: translate3d(-100%, 0, 0); } }
+@keyframes v28Glow { to { transform: translate3d(12%, 6%, 0) scale(1.12); } }
+@keyframes v26In { from { opacity: 0; } }
 
 /* Nothing moves behind an open sheet or page, which keeps those smooth and saves battery */
 .is-paused .v26-stage i,
+.is-paused .v26-stage b,
 .v26-pet-btn.is-paused .ms i,
 html[style*='overflow: hidden'] .v26-stage i,
+html[style*='overflow: hidden'] .v26-stage b,
 html[style*='overflow: hidden'] .ms i { animation-play-state: paused; }
 
 /* A live blur would be recomputed on every frame of the moving backdrop */
@@ -106,6 +103,9 @@ html[style*='overflow: hidden'] .ms i { animation-play-state: paused; }
   .v17-pill-btn:not(.v17-pill-btn--icon) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .v26-stage, .v26-stage i, .ms i { animation: none !important; }
+  .v26-stage, .v26-stage i, .v26-stage b, .ms i { animation: none !important; }
+  .v26-live .v28-fall { opacity: var(--o); }
+  .v26-live .f1 { top: 22%; } .v26-live .f3 { top: 44%; } .v26-live .f4 { top: 78%; }
+  .v26-live .f5 { top: 52%; } .v26-live .f6 { top: 12%; } .v26-live .f7 { top: 34%; } .v26-live .f8 { top: 70%; }
   .v26-say { animation: none; }
 }

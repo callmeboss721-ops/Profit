@@ -1,72 +1,63 @@
-// src/lib/categoryArt.js — category visuals for the luxury icon system (v19.1).
+// src/lib/categoryArt.js: category pictures.
 //
-// Each category is bound to one 3D glass render from the canonical registry
-// (src/lib/asset-map.ts).
-// Anything not listed falls through to the category's own line glyph
-// (`cat.icon` → public/assets/ui/png/glyph), which is unique per meaning.
+// One picture per meaning: a category never borrows the picture of another one.
+// Anything not listed shows its own line glyph (public/assets/ui/png/glyph/<cat.icon>.png).
 import { CE_CANONICAL_ASSETS } from './asset-map';
+
+const v28 = (name) => `/assets/ui/v28/cat/${name}.webp`;
+const v22 = (name) => CE_CANONICAL_ASSETS[name];
 
 const ART = {
   // food & drink
-  utensils: ['cat-food-meal', '#FF8C42'],
-  coffee: ['cat-coffee-cup', '#FFB86B'],
-  wine: ['cat-entertainment-violet', '#A855F7'],
-  beer: ['cat-entertainment-violet', '#FFB86B'],
+  utensils: [v28('rice'), '#FF8C42'],
+  coffee: [v28('burger'), '#FF6B6B'],
+  wine: [v28('beer'), '#F5B942'],
+  beer: [v28('beer'), '#F5B942'],
   // daily life
-  car: ['cat-transport-cyan', '#3FE0FF'],
-  fuel: ['cat-fuel-pump', '#F5C542'],
-  zap: ['cat-bills-utility', '#F0D77B'],
-  'shopping-bag': ['cat-shopping-magenta', '#FF69B4'],
-  bus: ['cat-transport-cyan', '#3FE0FF'],
-  plane: ['cat-transport-cyan', '#3FE0FF'],
-  wifi: ['cat-bills-utility', '#3FE0FF'],
-  smartphone: ['cat-bills-utility', '#3FE0FF'],
-  house: ['cat-housing-cobalt', '#4C8DFF'],
-  landmark: ['cat-housing-cobalt', '#4C8DFF'],
-  'shopping-basket': ['cat-shopping-magenta', '#FF69B4'],
-  shirt: ['cat-shopping-magenta', '#FF69B4'],
-  gift: ['cat-shopping-magenta', '#FF5C8A'],
-  package: ['cat-misc-box', '#C98B4B'],
-  // health
-  'heart-pulse': ['cat-health-mint', '#44D895'],
-  pill: ['cat-health-mint', '#44D895'],
-  // fun
-  'party-popper': ['cat-entertainment-violet', '#A855F7'],
-  film: ['cat-entertainment-violet', '#A855F7'],
-  'gamepad-2': ['cat-entertainment-violet', '#A855F7'],
-  music: ['cat-entertainment-violet', '#A855F7'],
-  // business & money
-  percent: ['cat-salary-emerald', '#44D895'],
-  'piggy-bank': ['cat-salary-emerald', '#44D895'],
-  store: ['cat-business-gold', '#D4AF37'],
-  // bills, fees & admin
-  receipt: ['cat-bills-utility', '#F0D77B'],
-  'rotate-ccw': ['cat-subscription-repeat', '#9AB0CC'],
+  car: [v22('cat-transport-cyan'), '#3FE0FF'],
+  fuel: [v22('cat-fuel-pump'), '#F5C542'],
+  zap: [v28('utility'), '#FFD166'],
+  house: [v22('cat-housing-cobalt'), '#4C8DFF'],
+  'shopping-bag': [v22('cat-shopping-magenta'), '#FF69B4'],
+  'shopping-basket': [v22('cat-shopping-magenta'), '#FF69B4'],
+  package: [v28('household'), '#44D895'],
+  'heart-pulse': [v22('cat-health-mint'), '#44D895'],
+  pill: [v22('cat-health-mint'), '#44D895'],
+  'party-popper': [v28('trip'), '#FFC93C'],
+  film: [v22('cat-entertainment-violet'), '#A855F7'],
+  dices: [v28('dice'), '#FF5C5C'],
+  gift: [v28('gift'), '#FF8FB8'],
+  // lending
+  'hand-coins': [v28('lend'), '#F5C542'],
+  'rotate-ccw': [v28('refund'), '#6FCB4F'],
+  // business
+  boxes: [v28('boxes'), '#C98B4B'],
+  megaphone: [v28('megaphone'), '#4C8DFF'],
+  users: [v28('team'), '#16B8A6'],
+  server: [v28('software'), '#A78BFA'],
+  store: [v28('store'), '#FF6B6B'],
+  handshake: [v28('handshake'), '#4C8DFF'],
+  laptop: [v28('project'), '#C98B4B'],
+  briefcase: [v28('salary'), '#44D895'],
+  // fees, tax & money
+  receipt: [v28('slipfee'), '#4C8DFF'],
+  'arrow-left-right': [v28('shopfee'), '#FF6B6B'],
+  'shield-check': [v28('idcard'), '#4C8DFF'],
+  'file-text': [v28('tax'), '#8E9AAF'],
+  percent: [v28('percent'), '#F5C542'],
+  'trending-up': [v28('fx'), '#6FCB4F'],
+  'piggy-bank': [v28('piggy'), '#FF8FB8'],
+  landmark: [v22('wallet-bank-cobalt'), '#4C8DFF'],
+  ellipsis: [v22('cat-misc-box'), '#C98B4B'],
 };
 
-/**
- * Accent glow for categories that show their own line glyph
- * (public/assets/ui/png/glyph/<cat.icon>.png) without a 3D render.
- */
-const TONE = {
-  dices: '#E879F9',
-  boxes: '#19B5FF',
-  'hand-coins': '#F5C542',
+// Two default categories share an icon name but mean opposite directions.
+const BY_ID = {
+  'inc-borrow': [v28('borrow'), '#6FCB4F'],
 };
 
-/**
- * Resolve a category's visual: `{ kind, src, tone }` for 3D art,
- * `{ tone }` when the category shows its own line glyph, or `null` when it
- * needs no accent tone at all.
- */
+/** `{ kind: 'art', src, tone }`, or `null` when the category shows its own line glyph. */
 export function categoryArt(cat) {
-  const icon = cat?.icon;
-
-  const tone = TONE[icon];
-  if (tone) return { tone };
-
-  const entry = ART[icon];
-  if (!entry) return null;
-  const src = CE_CANONICAL_ASSETS[entry[0]];
-  return src ? { kind: 'art', src, tone: entry[1] } : null;
+  const entry = BY_ID[cat?.id] || ART[cat?.icon];
+  return entry?.[0] ? { kind: 'art', src: entry[0], tone: entry[1] } : null;
 }
