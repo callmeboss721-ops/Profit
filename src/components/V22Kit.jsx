@@ -8,8 +8,13 @@ const clampPct = (v) => Math.max(0, Math.min(100, Number(v) || 0));
 export function RingGauge({ rings, size = 232, stroke = 11, gap = 6, label, children }) {
   return (
     <div className="v22-gauge" style={{ width: size, height: size }} role="img" aria-label={label}>
+      {/* Its own <svg>, so it turns on the compositor instead of forcing layout every frame */}
+      {size > 160 && (
+        <svg className="v22-gauge-ticks" viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">
+          <circle cx={size / 2} cy={size / 2} r={size / 2 + 5} fill="none" />
+        </svg>
+      )}
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true">
-        {size > 160 && <circle className="v22-gauge-ticks" cx={size / 2} cy={size / 2} r={size / 2 + 5} fill="none" />}
         {rings.map((r, i) => {
           const radius = size / 2 - stroke / 2 - 4 - i * (stroke + gap);
           const len = 2 * Math.PI * radius;
