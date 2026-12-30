@@ -316,10 +316,6 @@ export default function LifeOS({ go }) {
     <main className="screen stack" style={{ gap: 16 }}>
       {/* Original Clean Header Restored */}
       <header className="between" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <div className="col" style={{ gap: 1, minWidth: 0, flex: '1 1 150px' }}>
-          <h1 className="h1 truncate">จัดการชีวิต</h1>
-          <span className="label-xs truncate">งาน · กิจวัตร · เป้าหมาย · วิสัยทัศน์</span>
-        </div>
         <div className="row" style={{ gap: 6, flexShrink: 0 }}>
           <button
             id="btn-life-focus"
@@ -459,7 +455,7 @@ export default function LifeOS({ go }) {
       />
 
       {/* Native Segmented Sub-views: สิ่งที่ต้องทำ | วิสัยทัศน์ | กิจวัตร | เป้าหมาย */}
-      <div className="period-seg" role="tablist" aria-label="หมวดจัดการชีวิต">
+      <div className="period-seg period-tabs" role="tablist" aria-label="หมวดจัดการชีวิต">
         <button
           id="life-tab-tasks"
           type="button"

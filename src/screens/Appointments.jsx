@@ -33,25 +33,6 @@ export default function Appointments() {
 
   return (
     <main className="c-screen">
-      <header className="c-top">
-        <div className="col" style={{ gap: 2 }}>
-          <h1 className="c-title">นัดหมาย</h1>
-          <p className="c-sub">
-            {groups.today.length + groups.overdue.length > 0
-              ? `วันนี้ ${groups.today.length + groups.overdue.length} รายการ`
-              : 'วันนี้ยังไม่มีนัด'}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="c-icon-btn"
-          onClick={() => setForm({ title: '', dueDate: ymd(), dueTime: '', reminderLead: 30, notes: '' })}
-          aria-label="เพิ่มนัดหมาย"
-        >
-          <PngIcon name="plus" size={18} />
-        </button>
-      </header>
-
       <button
         type="button"
         className="c-btn c-btn-primary"
@@ -260,9 +241,10 @@ function AppointmentGroup({ title, items, tone, onOpen, onComplete, yearFormat }
         {items.map((t) => {
           const mark = PRIORITIES.find((o) => o.value === t.priority)?.tag;
           return (
-          <div key={t.id} className="c-row">
+          <div key={t.id} className="c-row v29-appt">
             <span className="c-time" style={tone === 'warn' ? { color: 'var(--expense)' } : undefined}>
-              {timeText(t) || '—'}
+              <b>{Number(t.dueDate.slice(8, 10))}</b>
+              <small>{timeText(t) || TH_MONTHS_SHORT[Number(t.dueDate.slice(5, 7)) - 1]}</small>
             </span>
             <button type="button" className="col grow" style={{ gap: 1, minWidth: 0, textAlign: 'left' }} onClick={() => onOpen(t)}>
               <span className="row" style={{ gap: 8, minWidth: 0 }}>

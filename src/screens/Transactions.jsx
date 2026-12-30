@@ -350,7 +350,6 @@ export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
       {/* Clean Header with Bespoke Soft-3D Pastel PNG Actions */}
       <header className="between">
         <div className="col" style={{ gap: 1 }}>
-          <h1 className="h1">รายการธุรกรรม</h1>
           <span className="label-xs">
             {filteredTx.length} รายการ · {periodLabel}
           </span>

@@ -1,0 +1,108 @@
+/* Gold vault door behind the main tabs. Placed by VaultBackdrop.jsx; only transform and opacity move. */
+.v29-vault { position: absolute; left: 0; right: 0; top: 0; height: 1000px; overflow: hidden; pointer-events: none; z-index: 0; contain: strict; opacity: 0; --veil: 6, 12, 24; }
+.v29-vault.is-placed { opacity: 1; transition: opacity 0.5s; }
+:root[data-theme='daylight'] .v29-vault { --veil: 238, 245, 248; }
+.v29-rail { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.is-placed .v29-rail { transition: transform 0.9s cubic-bezier(0.3, 0.75, 0.2, 1); }
+.v29-rail i { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; display: block; background: center / 100% 100% no-repeat; }
+.v29-turn { position: absolute; left: 0; top: 0; width: 0; height: 0; display: block; }
+.v29-rail .v29-frame { background-image: url('/assets/ui/v29/vault-frame.webp'); }
+.v29-rail .v29-gear { background-image: url('/assets/ui/v29/vault-gear.webp'); will-change: transform; animation: v29Turn 60s linear infinite; }
+.v29-rail .v29-bars { background-image: url('/assets/ui/v29/vault-bars.webp'); will-change: transform; animation: v29Turn 44s linear infinite reverse; }
+.v29-rail .v29-halo { background: radial-gradient(closest-side, rgba(255, 196, 84, 0.34), rgba(255, 180, 60, 0.1) 55%, transparent); }
+.v29-rail .v29-rays {
+  left: -450px; top: -450px; width: 900px; height: 900px; will-change: transform;
+  background-image: url('/assets/ui/v29/rays.webp'); animation: v29Turn 90s linear infinite;
+}
+:root[data-theme='daylight'] .v29-rail .v29-halo { background: radial-gradient(closest-side, rgba(255, 206, 110, 0.6), rgba(255, 214, 140, 0.2) 55%, transparent); }
+@keyframes v29Turn { to { transform: rotate(360deg); } }
+
+/* Keeps the header line and the ring's legend readable where the door passes behind them */
+.v29-veil {
+  position: absolute; left: 0; right: 0; top: var(--cy, 206px); height: 560px; margin-top: -280px; opacity: 0; transition: opacity 0.5s;
+  background: linear-gradient(180deg, rgba(var(--veil), 0.85) 92px, rgba(var(--veil), 0) 168px 356px, rgba(var(--veil), 0.9) 408px 450px, rgba(var(--veil), 0));
+}
+.v29-vault[data-tab='overview'] .v29-veil { opacity: 1; }
+
+.v29-vault.is-paused i,
+html[style*='overflow: hidden'] .v29-vault i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .v29-vault i { animation: none !important; }
+  .v29-vault .v29-rail { transition: none; }
+}
+
+/* ---------- Full pages and sheets: the same door, cropped into the top corner ---------- */
+.v29-door { position: relative; display: block; flex: none; }
+.v29-door > i { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
+.v29-door > .v29-door-frame { background-image: url('/assets/ui/v29/vault-frame.webp'); }
+.v29-door > .v29-door-gear { background-image: url('/assets/ui/v29/vault-gear.webp'); animation: v29Turn 60s linear infinite; will-change: transform; }
+.v29-door > .v29-door-bars { background-image: url('/assets/ui/v29/vault-bars.webp'); animation: v29Turn 44s linear infinite reverse; will-change: transform; }
+.v29-door-core {
+  position: absolute; left: 27%; top: 27%; width: 46%; height: 46%; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #17375a, #071427 78%); box-shadow: inset 0 0 0 1px rgba(245, 214, 130, 0.45), inset 0 10px 22px rgba(0, 0, 0, 0.5);
+}
+.v29-door-core > img { width: 74%; height: 74%; object-fit: contain; }
+:root[data-theme='daylight'] .v29-door-core { background: radial-gradient(circle at 50% 35%, #ffffff, #e2edf3 80%); box-shadow: inset 0 0 0 1px rgba(168, 111, 12, 0.35), inset 0 8px 18px rgba(20, 50, 80, 0.14); }
+
+.v29-hero { position: relative; height: 158px; margin: 0 0 4px; padding: 0 16px; display: flex; align-items: center; overflow: hidden; isolation: isolate; }
+.sheet .v29-hero { margin: -4px -16px 14px; }
+.v29-hero .v29-door { position: absolute; right: -34px; top: -39px; z-index: -1; }
+.v29-hero::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(circle 210px at calc(100% - 84px) 50%, rgba(255, 196, 84, 0.3), transparent); }
+.v29-hero-text { display: flex; flex-direction: column; gap: 2px; width: calc(100% - 186px); min-width: 0; }
+.v29-hero-text span { font-size: 13px; line-height: 1.4; color: var(--text-2); }
+.v29-hero-text strong { font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--text); letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+@media (max-width: 350px) { .v29-hero .v29-door { right: -64px; } .v29-hero-text { width: calc(100% - 152px); } .v29-hero-text strong { font-size: 20px; } }
+.legacy-bar h1.c-row-title { margin: 0; font-size: 16px; font-weight: 700; }
+
+/* ตู้เซฟ: the door is the page */
+.v29-vault-stage { display: grid; place-items: center; height: 304px; margin: 0 -16px -6px; overflow: hidden; background: radial-gradient(closest-side, rgba(255, 196, 84, 0.32), transparent); }
+.v29-door.is-open .v29-door-gear { animation: v29Open 0.7s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.v29-door.is-open .v29-door-bars { animation: v29Open 0.7s cubic-bezier(0.5, 0, 0.2, 1) reverse both; }
+.v29-door.is-open .v29-door-core { transform: scale(1.35); opacity: 0; transition: transform 0.5s 0.2s, opacity 0.4s 0.28s; }
+@keyframes v29Open { to { transform: rotate(210deg); } }
+
+/* Appointments: a date plate, then the title with room around it */
+.legacy-overlay .c-row.v29-appt { padding: 12px 14px; gap: 14px; }
+.v29-appt .c-time { flex: none; width: 50px; min-width: 50px; padding: 6px 0; border-radius: 13px; text-align: center; background: linear-gradient(160deg, #f7dc85, #c9962c); color: #1a1204 !important; }
+.v29-appt .c-time b { display: block; font-size: 19px; line-height: 1.1; }
+.v29-appt .c-time small { display: block; font-size: 11px; font-weight: 600; }
+
+/* Menu page feature tiles */
+.bento-menu-grid { gap: 10px; }
+.bento-menu-grid > .bento-menu-card { padding: 14px; text-align: left; border-radius: 20px; background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025)); border: 1px solid rgba(231, 193, 90, 0.2); }
+.bento-menu-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+.bento-menu-title { font-size: 14px; font-weight: 700; }
+.bento-menu-sub { margin-top: 2px; font-size: 12px; opacity: 0.72; }
+:root[data-theme='daylight'] .bento-menu-grid > .bento-menu-card { background: #fff; border-color: rgba(184, 137, 31, 0.24); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07); }
+
+/* Grouped rows: one surface with dividers, not a box in a box */
+:root[data-theme='slate'] .legacy-overlay .inset-group > .inset-row,
+:root[data-theme='slate'] .sheet .inset-group > .inset-row { background: none; border: 0; border-radius: 0; }
+:root[data-theme='slate'] .inset-group > .inset-row + .inset-row { border-top: 1px solid rgba(231, 193, 90, 0.13); }
+
+/* One gold for every main button, in both themes */
+.c-btn.c-btn-primary, :root[data-theme='daylight'] .c-btn.c-btn-primary {
+  background: linear-gradient(135deg, #f7dc85 0%, #e7c15a 45%, #c9962c 100%); color: #1a1204; border: 0; border-radius: 16px;
+  box-shadow: 0 10px 22px rgba(184, 137, 31, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Toggle: the 44px touch rule was stretching the track into a blob */
+button.switch { width: 50px !important; min-width: 50px !important; height: 28px !important; min-height: 28px !important; padding: 0; }
+button.switch::before { content: ''; position: absolute; inset: -8px; }
+:root[data-theme='daylight'] button.switch.on { background: linear-gradient(135deg, #f0cd6a, #c9962c); border-color: rgba(168, 111, 12, 0.5); }
+
+/* Sheet close: a quiet round button */
+.sheet:not(.full) .sheet-head > .icon-btn:first-child { border-radius: 50%; color: var(--text-2); display: grid; place-items: center; }
+
+/* Life panel follows the theme */
+.v29-deck { --deck-bg: linear-gradient(170deg, #0d2440, #071325); --deck-ink: #fff; --deck-muted: rgba(255, 255, 255, 0.66); --deck-cell: rgba(255, 255, 255, 0.05); --deck-line: rgba(245, 184, 46, 0.2); --deck-track: rgba(255, 255, 255, 0.1); --deck-gold: #f5c84e; --deck-green: #34d399; --deck-rose: #fb8a9a; min-width: 0; }
+:root[data-theme='daylight'] .v29-deck { --deck-bg: linear-gradient(170deg, #ffffff, #f5f8fb); --deck-ink: #0f172a; --deck-muted: rgba(15, 23, 42, 0.66); --deck-cell: #f1f5f9; --deck-line: rgba(168, 111, 12, 0.24); --deck-track: #e2e8f0; --deck-gold: #96620a; --deck-green: #047857; --deck-rose: #be123c; }
+
+main header.between[hidden] { display: none; }
+.sheet .empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 14px; text-align: center; }
+.sheet .empty .v29-door { margin-bottom: 6px; }
+.sheet .empty b { font-size: 16px; color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) { .v29-door > i { animation: none !important; } }
+@media (max-width: 350px) { .v29-appt .col > .row { flex-wrap: wrap; row-gap: 2px; } }
+.v29-vault-open > .v29-hero { margin: calc(-1 * var(--v29-top, 16px)) -16px 4px; }
