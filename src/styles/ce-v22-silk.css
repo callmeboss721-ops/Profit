@@ -335,3 +335,14 @@
   .v22-metal,
   .v22-action .v22-action-tile img { transition: none; }
 }
+
+/* Review fix: gauge labels were too faint on the dark ring. Daylight keeps the darker text. */
+.v22-gauge-label,
+.v22-gauge-sub { color: #d6dfec; }
+:root[data-theme='daylight'] .v22-gauge-label,
+:root[data-theme='daylight'] .v22-gauge-sub { color: var(--text-2); }
+
+/* First-run card on the overview, shown until the first entry is saved. */
+.v17-starter { display: grid; gap: 8px; justify-items: start; }
+.v17-starter-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.v17-starter-actions .c-btn { flex: 1 1 auto; }
