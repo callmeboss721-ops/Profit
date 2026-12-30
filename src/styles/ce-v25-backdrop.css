@@ -1,0 +1,14 @@
+/* v25 backdrops: engraved banknote line-work (scripts/make-v25-art.py). Art is pre-toned, so only a light veil. */
+.v17-shell::before,
+:root[data-theme='daylight'] .v17-shell::before {
+  background: var(--tab-bg, url('/assets/ui/v25/bg/base.webp')) center top / cover no-repeat;
+}
+:root[data-theme='daylight'] .v17-shell::before {
+  background-image: var(--tab-bg-light, url('/assets/ui/v25/bg/base-light.webp'));
+}
+:root[data-theme='slate'] .legacy-overlay {
+  background: #050d1b url('/assets/ui/v25/bg/base.webp') center top / cover no-repeat;
+}
+:root[data-theme='daylight'] .legacy-overlay {
+  background: #f4f6f9 url('/assets/ui/v25/bg/base-light.webp') center top / cover no-repeat;
+}
