@@ -18,8 +18,9 @@ import Transactions, { TxRow } from './screens/Transactions';
 import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
 import Mascot from './components/Mascot';
-import VaultBackdrop from './components/VaultBackdrop';
-import PageHero, { VaultDoor } from './components/PageHero';
+import TabBackdrop from './components/TabBackdrop';
+import PageHero from './components/PageHero';
+import { EmptyScene } from './components/PageScenes';
 import TxBurst from './components/TxBurst';
 import BudgetSheet from './components/BudgetSheet';
 import AutoRulesSheet from './components/AutoRulesSheet';
@@ -245,7 +246,7 @@ export default function App() {
       data-tab={tab}
       data-layer="frame/ce-empire-v17-flagship"
     >
-      <VaultBackdrop tab={tab} paused={Boolean(page || legacy)} />
+      <TabBackdrop tab={tab} paused={Boolean(page || legacy)} />
       <header className="v17-top" data-layer="header/top-bar">
         <div className="v26-brand">
           <Mascot tab={tab} paused={Boolean(page || legacy)} />
@@ -319,7 +320,7 @@ export default function App() {
         {page === 'bot' && <BotSettingsPage onClose={() => setPage(null)} />}
 
         {legacy && (
-          <div className="legacy-overlay ce-kit">
+          <div className="legacy-overlay ce-kit" data-page={legacy}>
             <div className="legacy-bar">
               <button type="button" className="c-icon-btn" onClick={() => setLegacy(null)} aria-label="ย้อนกลับ">
                 <PngIcon name="chevron-left" size={18} />
@@ -447,7 +448,7 @@ function SearchSheet({ onClose, openTx }) {
         </div>
         {results.length === 0 && (
           <div className="empty">
-            <VaultDoor size={190}><img src="/assets/ui/v22/icons/act-search.webp" alt="" /></VaultDoor>
+            <EmptyScene kind="search" />
             <b>{q ? 'ไม่พบรายการ' : 'หาได้จากทุกรายการที่บันทึก'}</b>
             <span>{q ? 'ลองพิมพ์คำที่สั้นลง หรือยอดเงิน' : 'พิมพ์ชื่อร้าน หมวด กระเป๋า หรือยอดเงิน'}</span>
           </div>
@@ -470,7 +471,7 @@ function NotificationsSheet({ onClose }) {
     <Sheet title="การแจ้งเตือน" onClose={close}>
       {notifications.length === 0 ? (
         <div className="empty">
-          <VaultDoor size={190}><img src="/assets/ui/v22/icons/stat-alert-bell.webp" alt="" /></VaultDoor>
+          <EmptyScene kind="bell" />
           <b>ยังไม่มีการแจ้งเตือน</b>
           <span>บิลใกล้ครบกำหนดและงบที่ใกล้เต็มจะขึ้นที่นี่</span>
         </div>
