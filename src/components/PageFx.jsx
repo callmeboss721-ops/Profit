@@ -2,10 +2,6 @@ import { useMemo } from 'react';
 
 // One effect per page: [kind, colour, how many pieces].
 const FX = {
-  overview: ['sparks', '255, 206, 92', 18],
-  wallets: ['glints', '110, 240, 180', 12],
-  goals: ['burst', '255, 206, 92', 5],
-  ai: ['rain', '120, 220, 255', 16],
   transactions: ['slips', '190, 240, 255', 10],
   appointments: ['petals', '255, 120, 150', 16],
   reportsTab: ['bars', '110, 155, 255', 14],
@@ -23,6 +19,9 @@ const FX = {
   batch: ['scan', '60, 225, 200', 2],
   vault: ['dials', '255, 206, 92', 4],
 };
+
+// The still drawing behind a page, in the same colour as its moving pieces.
+const WALL = { transactions: 'lines', appointments: 'dots', reportsTab: 'grid', reports: 'grid', recurring: 'rings', goalsFull: 'waves', life: 'waves', summary: 'lines', walletsPage: 'rings', categories: 'dots', account: 'waves', security: 'rings', trash: 'lines', bot: 'dots', batch: 'grid', vault: 'rings' };
 
 // Fixed scatter, so pieces do not jump on every render.
 const rand = (i, k) => (((i + 1) * k * 0.6180339887) % 1);
@@ -42,8 +41,11 @@ export default function PageFx({ page, paused = false }) {
   );
   if (!spec) return null;
   return (
+    <>
+    <span key={`wall-${page}`} className={`pw pw-${WALL[page] || 'dots'}`} style={{ '--c': spec[1] }} aria-hidden="true" />
     <span key={page} className={`fx fx-${spec[0]} ${paused ? 'is-paused' : ''}`} style={{ '--c': spec[1] }} aria-hidden="true">
       {pieces.map((style, i) => <i key={i} style={style} />)}
     </span>
+    </>
   );
 }

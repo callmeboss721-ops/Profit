@@ -21,7 +21,6 @@ import QuickAddSheet from './components/QuickAddSheet';
 import CeLoader from './components/CeLoader';
 import Mascot from './components/Mascot';
 import TabBackdrop from './components/TabBackdrop';
-import PageFx from './components/PageFx';
 import PageHero from './components/PageHero';
 import { EmptyScene } from './components/PageScenes';
 import TxBurst from './components/TxBurst';
@@ -267,7 +266,6 @@ export default function App() {
       data-layer="frame/ce-empire-v17-flagship"
     >
       <TabBackdrop tab={tab} paused={Boolean(page || legacy)} />
-      <PageFx page={tab} paused={Boolean(page || legacy)} />
       <header className="v17-top" data-layer="header/top-bar">
         <div className="v26-brand">
           <Mascot tab={tab} paused={Boolean(page || legacy)} />
