@@ -1,4 +1,32 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+/**
+ * The picture's looping film, cut to its outline by the still. It shows only once it really
+ * plays, so where the phone blocks playback (low power mode) the still stays.
+ */
+function LiveArt({ art }) {
+  const film = useRef(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const v = film.current;
+    v.defaultMuted = true;
+    v.muted = true;
+    const play = () => {
+      if (v.paused && !document.hidden) v.play().catch(() => {});
+    };
+    play();
+    // A touch lifts the block, and a phone may pause the film while the app is away.
+    window.addEventListener('pointerup', play);
+    document.addEventListener('visibilitychange', play);
+    return () => {
+      window.removeEventListener('pointerup', play);
+      document.removeEventListener('visibilitychange', play);
+    };
+  }, []);
+  return <video ref={film} className={`cart-live ${on ? 'is-on' : ''}`} src={art.live} style={{ '--cut': `url("${art.src}")` }} muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden="true" onPlaying={() => setOn(true)} />;
+}
+
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * A rendered picture with live figures pinned to it. Each spot is { x, y, box, info }:
@@ -55,6 +83,7 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
         onPointerCancel={() => tilt(0, 0)}
       >
         <img src={art.src} alt="" width={art.width} height={art.height} draggable={false} />
+        {art.live && !calm() && <LiveArt key={art.live} art={art} />}
         {focus && <img className={`cart-blur ${soft ? 'is-on' : ''}`} src={art.src} alt="" aria-hidden="true" draggable={false} style={{ '--fx': `${at.box[0] + at.box[2] / 2}%`, '--fy': `${at.box[1] + at.box[3] / 2}%` }} />}
         {children}
         {/* Things that circle the island all the time: drones, coins, clouds or data blocks. */}

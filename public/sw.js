@@ -37,6 +37,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/api/')) return;
+  // Films are asked for in byte ranges, which the cache cannot answer.
+  if (url.pathname.endsWith('.mp4')) return;
 
   // Network-first for HTML navigations so updates arrive immediately when online
   if (request.mode === 'navigate') {

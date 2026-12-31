@@ -4,14 +4,15 @@
  * have their own overview picture and spots.
  */
 const V51 = '/assets/ui/v51';
+// `live` is a looping film of the same picture, laid over the still.
 const BASE = {
-  city: { src: '/assets/ui/v42/city.webp', width: 1110, height: 1025 },
+  city: { src: '/assets/ui/v42/city.webp', live: '/assets/ui/v53/city.mp4', width: 1110, height: 1025 },
   vault: { src: '/assets/ui/v43/vault.webp', width: 1000, height: 880 },
   goal: { src: '/assets/ui/v45/goal.webp', width: 1000, height: 1017 },
   ai: { src: '/assets/ui/v43/ai.webp', width: 1000, height: 871 },
   plinth: { src: '/assets/ui/v41/plinth.webp' },
 };
-const recolour = (id) => Object.fromEntries(Object.entries(BASE).map(([k, a]) => [k, { ...a, src: `${V51}/${id}-${k}.webp` }]));
+const recolour = (id) => Object.fromEntries(Object.entries(BASE).map(([k, a]) => [k, { ...a, live: undefined, src: `${V51}/${id}-${k}.webp` }]));
 
 /*
  * Where each building stands in the city picture, as % of its width and height: the top
@@ -91,9 +92,25 @@ const WORLDS = {
   },
 };
 
+// The golden sky city.
+const V53 = '/assets/ui/v53';
+const SKY = {
+  city: { src: `${V53}/sky.webp`, width: 1110, height: 1013 },
+  bank: { x: 58.3, y: 13, box: [46.7, 13, 22.4, 39] },
+  towers: [
+    { x: 45.9, y: 0.5, box: [41.3, 0, 9.2, 35] },
+    { x: 72.4, y: 11, box: [68.1, 11, 8.8, 25] },
+    { x: 19.4, y: 17, box: [14.8, 17, 9.5, 29] },
+    { x: 33.9, y: 15, box: [30, 15, 11, 27] },
+    { x: 83.2, y: 27.6, box: [79, 27.6, 7.6, 24] },
+    { x: 62.9, y: 57, box: [56.7, 56, 12.4, 18] },
+  ],
+};
+
 const plain = { bank: BANK, towers: TOWERS };
 export const CITIES = [
-  { id: 'base', name: 'มหานครฟ้า', note: 'ขาว แสงฟ้า', art: BASE, ...plain },
+  { id: 'base', name: 'มหานครฟ้า', note: 'ขาว แสงฟ้า ขยับได้', art: BASE, ...plain },
+  { id: 'sky', name: 'นครทองลอยฟ้า', note: 'น้ำตก รถไฟ กังหันลม', art: { ...recolour('gold'), city: SKY.city }, thumb: `${V53}/thumb-sky.webp`, bank: SKY.bank, towers: SKY.towers },
   { id: 'kingdom', name: 'อาณาจักร', note: 'พระราชวังโดมทอง', art: world('kingdom', 741, 732, recolour('gold')), thumb: `${V52}/thumb-kingdom.webp`, ...WORLDS.kingdom },
   { id: 'castle', name: 'ปราสาท', note: 'หอคอยหิน คูน้ำ', art: world('castle', 739, 729, BASE), thumb: `${V52}/thumb-castle.webp`, ...WORLDS.castle },
   { id: 'home', name: 'บ้าน', note: 'บ้านอบอุ่น กังหันลม บ้านต้นไม้', art: world('home', 751, 709, recolour('jade')), thumb: `${V52}/thumb-home.webp`, ...WORLDS.home },
