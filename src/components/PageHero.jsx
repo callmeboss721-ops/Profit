@@ -168,10 +168,14 @@ export default function PageHero({ page }) {
     <>
     <PageFx page={page === 'wallets' ? 'walletsPage' : page} />
     <section className="pg-hero" data-page={page}>
+      {page !== 'life' && <img className="pg-isle" src="/assets/ui/v35/island.webp" alt="" draggable={false} />}
       <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
-      <div className="v29-hero-text">
-        <span>{line[0]}</span>
-        <strong className="num">{line[1]}</strong>
+      {/* The page's one line, set into the front of its island. */}
+      <div className="emp-plaque">
+        <span className="emp-plaque-label">{line[0]}</span>
+        <span className="emp-figure" style={{ '--n': Math.max(7, String(line[1]).length) }}>
+          <b className="num">{line[1]}</b>
+        </span>
       </div>
     </section>
     </>

@@ -66,3 +66,13 @@ html[style*='overflow: hidden'] .emp-stage *, .v17-shell:has(~ .legacy-overlay) 
 :root[data-theme='daylight'] .quote-body figcaption b { color: #8a5a00; }
 @keyframes quoteIn { from { opacity: 0; transform: translate3d(0, 12px, 0); } }
 @media (prefers-reduced-motion: reduce) { .quote-body { animation: none; } }
+
+/* Every full page: its own objects standing on a floating island, with the page's line on a gold plaque. */
+.pg-hero { display: block; height: 264px; }
+.pg-hero .pg-scene { left: 50%; right: auto; top: 0; bottom: auto; height: 172px; margin-left: -195px; transform: translateX(-92px); z-index: 1; }
+.pg-isle { position: absolute; left: 50%; top: 96px; width: 290px; margin-left: -145px; z-index: 0; pointer-events: none; animation: pgFloat 7s ease-in-out infinite; }
+.pg-hero .emp-plaque { bottom: 10px; width: min(280px, calc(100% - 40px)); z-index: 2; }
+.pg-hero .emp-figure { max-width: 100%; font-size: clamp(1.05rem, calc(132cqw / var(--n)), 2rem); }
+.pg-hero .emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+@media (prefers-reduced-motion: reduce) { .pg-isle { animation: none; } }
+.pg-hero .pg-block small { color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
