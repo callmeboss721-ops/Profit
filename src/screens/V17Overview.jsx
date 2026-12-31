@@ -1,5 +1,5 @@
 import { MonthHeat, SlipWidget, UpcomingBills } from '../components/SlipWidgets';
-import { useMemo, useState } from 'react';
+import { lazy, useMemo, Suspense, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
 import { balanceTrend, computeCashflowPulse, dailyActivity, expenseByCategory, spendingStreak } from '../lib/cashflowPulse';
@@ -7,7 +7,7 @@ import { CategoryIcon, Menu26Icon } from '../components/ui';
 import { CeIcon3D } from '../components/ui/icon-3d';
 import DailyQuote from '../components/DailyQuote';
 import CityHero from '../components/CityHero';
-import LivingWorld3D from '../components/LivingWorld3D';
+const EmpireWorld3D = lazy(() => import('../components/EmpireWorld3D'));
 import { BalanceScrubber, CategoryRing, ForecastArc, SpendBars, StreakWidget } from '../components/V22Widgets';
 import V17QuickCapture from '../components/V17QuickCapture';
 
@@ -65,7 +65,9 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
   return (
     <div className="v17-stack" data-layer="screen/overview">
       <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
-        <LivingWorld3D go={go} />
+        <Suspense fallback={<div style={{ height: 280, borderRadius: 18, background: "linear-gradient(160deg,#0d2a52,#071224)" }} aria-hidden="true" />}>
+          <EmpireWorld3D go={go} />
+        </Suspense>
         <CityHero
           hide={hide}
           amount={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}
