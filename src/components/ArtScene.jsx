@@ -57,6 +57,8 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
         <img src={art.src} alt="" width={art.width} height={art.height} draggable={false} />
         {focus && <img className={`cart-blur ${soft ? 'is-on' : ''}`} src={art.src} alt="" aria-hidden="true" draggable={false} style={{ '--fx': `${at.box[0] + at.box[2] / 2}%`, '--fy': `${at.box[1] + at.box[3] / 2}%` }} />}
         {children}
+        {/* Things that circle the island all the time: drones, coins, clouds or data blocks. */}
+        {fx && [0, 1, 2].map((i) => <span key={i} className={`orbit orbit--${fx}`} style={{ '--i': i }} aria-hidden="true"><i /></span>)}
         {spots.map((s, i) => (
           <button
             key={s.info.label}
