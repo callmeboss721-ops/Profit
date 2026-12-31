@@ -35,25 +35,19 @@ html[style*='overflow: hidden'] .ms i { animation-play-state: paused; }
 /* ---------- Mascot ---------- */
 .v26-pet .ms { position: relative; display: block; width: 100%; height: 100%; }
 .v26-pet .ms i { position: absolute; inset: 0; }
-.v26-pet .ms svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.v26-pet .ms-lids { opacity: 0; }
-.v26-pet .ms.is-shy .ms-eyes { visibility: hidden; }
-.v26-pet .ms.is-shy .ms-lids { opacity: 1; }
-.v26-pet .ms-earL { transform-origin: 30% 46%; animation: msEarL 3.4s ease-in-out infinite; }
-.v26-pet .ms-earR { transform-origin: 70% 46%; animation: msEarR 3.4s ease-in-out infinite; }
-.v26-pet .ms-trunk { transform-origin: 50% 47%; animation: msTrunk 4.2s ease-in-out infinite; }
-.v26-pet .ms-eyes { transform-origin: 50% 45%; animation: msBlink 4.6s linear infinite; }
-.v26-pet .ms-crown { transform-origin: 50% 20%; animation: msCrown 4.2s ease-in-out infinite; }
-@keyframes msEarL { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(-9deg) scaleX(0.86); } 75% { transform: rotate(4deg); } }
-@keyframes msEarR { 0%, 55%, 100% { transform: none; } 65%, 85% { transform: rotate(9deg) scaleX(0.86); } 75% { transform: rotate(-4deg); } }
-@keyframes msTrunk { 0%, 100% { transform: rotate(3deg); } 50% { transform: rotate(-7deg); } }
-@keyframes msBlink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.08); } }
-@keyframes msCrown { 0%, 100% { transform: rotate(-2deg); } 50% { transform: translateY(-1.5%) rotate(2deg); } }
+.v26-pet .ms svg, .v26-pet .ms img { display: block; width: 100%; height: 100%; }
+.v26-pet .ms img { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35)); }
+/* Breathes and tilts as one piece; the lids share the movement so they stay on the eyes */
+.v26-pet .ms i { transform-origin: 50% 90%; animation: msBreathe 4.2s ease-in-out infinite; }
+.v26-pet .ms .ms-lids { opacity: 0; animation: msBreathe 4.2s ease-in-out infinite, msBlink 4.6s linear infinite; }
+.v26-pet .ms.is-shy .ms-lids { opacity: 1; animation: msBreathe 4.2s ease-in-out infinite; }
+@keyframes msBreathe { 0%, 100% { transform: rotate(-2deg); } 50% { transform: translateY(-3%) rotate(3deg) scale(1.03, 0.98); } }
+@keyframes msBlink { 0%, 94%, 98%, 100% { opacity: 0; } 95%, 97% { opacity: 1; } }
 
 .v26-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .v26-brand > div:last-child { min-width: 0; }
-.v26-pet { position: relative; flex: 0 0 auto; margin: -8px 0 -6px -6px; }
-.v26-pet-btn { display: block; width: 58px; height: 58px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.v26-pet { position: relative; flex: 0 0 auto; margin: -12px 0 -10px -8px; }
+.v26-pet-btn { display: block; width: 70px; height: 70px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .v26-pet-btn:focus-visible { outline: 2px solid var(--hue); outline-offset: 2px; border-radius: 18px; }
 .v26-say {
   position: absolute; left: 6px; top: calc(100% + 6px); width: max-content; max-width: min(270px, 76vw);
@@ -65,7 +59,7 @@ html[style*='overflow: hidden'] .ms i { animation-play-state: paused; }
 @keyframes v26Say { 0% { opacity: 0; transform: scale(0.6); } 7%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
 
 @media (max-width: 374px) {
-  .v26-pet-btn { width: 48px; height: 48px; }
+  .v26-pet-btn { width: 54px; height: 54px; }
   .v17-shell[data-tab] .v17-pill-btn:not(.v17-pill-btn--icon) { width: 44px; padding: 0; justify-content: center; }
   .v17-pill-btn:not(.v17-pill-btn--icon) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
