@@ -1,3 +1,4 @@
+import { IS_STORE_APP } from './storeApp';
 import jsQR from 'jsqr';
 import { getAuthHeaders } from './api';
 import { resolveCloudApiUrl } from './cloudConnectors';
@@ -159,7 +160,7 @@ function blobToBase64(blob) {
 
 async function callDirectGeminiInStandalone(blob, apiKey) {
   const cleanKey = String(apiKey || '').trim();
-  if (!cleanKey) return null;
+  if (!cleanKey || IS_STORE_APP) return null; // a key saved on the web can sync here; store apps send no slips to an AI service
   const prompt = `Extract JSON from this Thai bank slip, receipt, or crypto screenshot. Never confuse fee (0.00) with amount. Convert BE year (2569/69) to CE (2026) ISO string. Keys: {"amount":number|null,"currency":"THB"|"USDT"|"USD","fee":number,"dateIso":string|null,"reference":string|null,"senderName":string|null,"senderBankCode":string|null,"senderLast4":string|null,"receiverName":string|null,"receiverBankCode":string|null,"receiverLast4":string|null,"memo":string|null,"merchantHint":string|null}`;
   try {
     const [{ GoogleGenAI }, b64] = await Promise.all([
