@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
  * where its label points and the area that answers a tap, as % of the picture.
  * info is { label, text, share? }.
  */
-export default function ArtScene({ art, spots, start = 0, hide = false, hint, lift = false, busy = false, fx }) {
+export default function ArtScene({ art, spots, start = 0, hide = false, hint, lift = false, busy = false, fx, focus = false, onPick, children }) {
   const [picked, setPicked] = useState(null);
   const at = spots[picked ?? start] || spots[0];
   const left = at.x >= 50;
@@ -32,10 +32,31 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
     watch.observe(tag.current);
     return () => watch.disconnect();
   }, [at.x, at.y, left, at.info.text, at.info.label, hide]);
+  // The picture leans a little toward the pointer, at most 6 degrees.
+  const tilt = (x, y) => {
+    box.current?.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`);
+    box.current?.style.setProperty('--ry', `${(x * 6).toFixed(2)}deg`);
+  };
+  const follow = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    tilt(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)), Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)));
+  };
+  // Everything but the tapped building goes soft. The first spot (the bank) clears it.
+  const soft = focus && picked > 0;
   return (
     <div className="city">
-      <div ref={box} className={`cart ${lift ? 'cart--lift' : ''} ${busy ? 'is-busy' : ''}`}>
+      <div
+        ref={box}
+        className={`cart ${lift ? 'cart--lift' : ''} ${busy ? 'is-busy' : ''}`}
+        onPointerMove={follow}
+        onPointerDown={follow}
+        onPointerUp={(e) => e.pointerType !== 'mouse' && tilt(0, 0)}
+        onPointerLeave={() => tilt(0, 0)}
+        onPointerCancel={() => tilt(0, 0)}
+      >
         <img src={art.src} alt="" width={art.width} height={art.height} draggable={false} />
+        {focus && <img className={`cart-blur ${soft ? 'is-on' : ''}`} src={art.src} alt="" aria-hidden="true" draggable={false} style={{ '--fx': `${at.box[0] + at.box[2] / 2}%`, '--fy': `${at.box[1] + at.box[3] / 2}%` }} />}
+        {children}
         {spots.map((s, i) => (
           <button
             key={s.info.label}
@@ -44,8 +65,8 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
             aria-label={s.info.label}
             aria-pressed={s === at}
             style={{ left: `${s.box[0]}%`, top: `${s.box[1]}%`, width: `${s.box[2]}%`, height: `${s.box[3]}%`, zIndex: i ? 1 : 2 }}
-            onClick={() => setPicked(i)}
-            onPointerEnter={(e) => e.pointerType === 'mouse' && setPicked(i)}
+            onClick={() => { setPicked(i); onPick?.(i); }}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setPicked(i); onPick?.(i); } }}
           />
         ))}
         {busy && <span className="cart-glow" style={{ left: `${spots[0].box[0]}%`, top: `${spots[0].box[1]}%`, width: `${spots[0].box[2]}%`, height: `${spots[0].box[3]}%` }} />}

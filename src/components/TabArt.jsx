@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { useSceneInput } from '../lib/sceneData';
 import ArtScene from './ArtScene';
+import CyberOwl from './CyberOwl';
 import LevelBar from './LevelBar';
 
 const CITY = { src: '/assets/ui/v42/city.webp', width: 1110, height: 1025 };
 const VAULT = { src: '/assets/ui/v43/vault.webp', width: 1000, height: 880 };
-const GOAL = { src: '/assets/ui/v43/goal.webp', width: 1000, height: 1017 };
+const GOAL = { src: '/assets/ui/v45/goal.webp', width: 1000, height: 1017 };
 const AI = { src: '/assets/ui/v43/ai.webp', width: 1000, height: 871 };
 
 /*
@@ -33,10 +35,27 @@ const STACKS = [
 export function VaultArt({ game = false }) {
   const { data, hide } = useSceneInput('vault');
   const spots = [{ x: 57, y: 8.1, box: [26, 2, 57, 38], info: data.core }, ...data.wallets.slice(0, STACKS.length).map((w, i) => ({ ...STACKS[i], info: w }))];
+  const [stack, setStack] = useState(0);
   return (
     <>
       {game && <LevelBar track="vault" />}
-      <ArtScene art={VAULT} spots={spots} hide={hide} lift fx="vault" hint="แตะกองเหรียญเพื่อดูแต่ละกระเป๋า" />
+      <ArtScene art={VAULT} spots={spots} hide={hide} lift fx="vault" hint="แตะกองเหรียญเพื่อดูแต่ละกระเป๋า" onPick={setStack}>
+        {hide && (
+          <span className="vx-lock" aria-hidden="true">
+            <i>🔒</i>
+          </span>
+        )}
+        {spots[stack] && stack > 0 && (
+          <img
+            key={stack}
+            className="vx-bounce"
+            src={VAULT.src}
+            alt=""
+            aria-hidden="true"
+            style={{ clipPath: `inset(${spots[stack].box[1]}% ${100 - spots[stack].box[0] - spots[stack].box[2]}% ${100 - spots[stack].box[1] - spots[stack].box[3]}% ${spots[stack].box[0]}% round 40%)` }}
+          />
+        )}
+      </ArtScene>
     </>
   );
 }
@@ -51,7 +70,18 @@ export function GoalArt({ game = false }) {
   return (
     <>
       {game && <LevelBar track="summit" />}
-      <ArtScene art={GOAL} spots={spots} hide={hide} lift fx="goal" hint="แตะโหลหรือธงเพื่อดูยอด" />
+      <ArtScene art={GOAL} spots={spots} hide={hide} lift fx="goal" hint="แตะโหลหรือธงเพื่อดูยอด">
+        {/* Gold light in the jar stands as high as the share saved so far. */}
+        {!hide && data.pct > 0 && (
+          <>
+            <span className="gx-jar" aria-hidden="true">
+              <i style={{ transform: `scaleY(${Math.max(0.06, data.pct)})` }} />
+            </span>
+            <span className="gx-level" aria-hidden="true" style={{ top: `${61 - 32 * Math.max(0.06, data.pct)}%` }} />
+          </>
+        )}
+        <img className="gx-flag" src="/assets/ui/v45/flag.webp" alt="" aria-hidden="true" />
+      </ArtScene>
     </>
   );
 }
@@ -67,7 +97,22 @@ export function AiArt({ busy = false, game = false }) {
   return (
     <>
       {game && <LevelBar track="core" />}
-      <ArtScene art={AI} spots={spots} hide={hide} lift busy={busy} fx="ai" hint={busy ? 'กำลังคิด...' : 'แตะลูกแก้วหรือกล่องข้อมูล'} />
+      <ArtScene art={AI} spots={spots} hide={hide} lift busy={busy} fx="ai" hint={busy ? 'กำลังคิด...' : 'แตะลูกแก้วหรือกล่องข้อมูล'}>
+        <span className="ax-ring ax-ring--a" aria-hidden="true">
+          <i />
+        </span>
+        <span className="ax-ring ax-ring--b" aria-hidden="true">
+          <i />
+        </span>
+        {busy && (
+          <span className="ax-bars" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <i key={i} style={{ '--i': i }} />
+            ))}
+          </span>
+        )}
+      </ArtScene>
+      <CyberOwl busy={busy} />
     </>
   );
 }
@@ -77,5 +122,5 @@ export function CityArt() {
   const { data, hide } = useSceneInput('city');
   const towers = (data.towers || []).slice(0, TOWERS.length);
   const spots = [{ ...BANK, info: data.core }, ...towers.map((info, i) => ({ ...TOWERS[i], info }))];
-  return <ArtScene art={CITY} spots={spots} start={towers.length ? 1 : 0} hide={hide} fx="city" hint="แตะตึกเพื่อดูรายจ่ายแต่ละหมวด" />;
+  return <ArtScene art={CITY} spots={spots} start={towers.length ? 1 : 0} hide={hide} fx="city" focus hint="แตะตึกเพื่อดูรายจ่ายแต่ละหมวด" />;
 }

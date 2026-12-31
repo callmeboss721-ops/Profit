@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { PAGE_IN, PAGE_OUT, SPRING } from './lib/motion';
+import { PAGE_IN, PAGE_OUT, TAB_SPRING } from './lib/motion';
 import { useStore } from './lib/store';
 import { useCloud } from './lib/cloudAccount';
 import { fmtCurrency, dateTimeLabel } from './lib/format';
@@ -69,7 +69,7 @@ const MENU_ICON_WARM = [
   '/assets/ui/png/badge/menu-reports.png',
   '/assets/ui/v22/icons/stat-budget-ring.webp',
   '/assets/ui/v22/icons/act-search.webp',
-  '/assets/ui/v22/icons/act-scan-slip.webp',
+  '/assets/ui/v45/act-scan-slip.webp',
   '/assets/ui/nav/nav-goals-trophy.png',
   '/assets/ui/v22/icons/badge-goal-diamond.webp',
   '/assets/ui/nav/nav-overview-chart.png',
@@ -101,7 +101,7 @@ function TabPane({ active, dir, children }) {
       hidden={!active}
       initial={dir === 0 ? false : undefined}
       animate={active && dir !== 0 ? { x: [dir * 40, 0], opacity: [0, 1] } : { x: 0, opacity: 1 }}
-      transition={SPRING}
+      transition={TAB_SPRING}
     >
       {children}
     </m.div>
