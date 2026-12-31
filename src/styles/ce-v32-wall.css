@@ -10,4 +10,4 @@
 :root[data-theme='slate'] .pin-screen { background: var(--wall); }
 
 /* The header fades into the picture instead of sitting on a flat band */
-:root[data-theme='slate'] .v17-shell[data-tab] .v17-top::before { background: linear-gradient(180deg, rgba(3, 8, 18, 0.84) 52%, transparent); }
+:root[data-theme='slate'] .v17-shell[data-tab] .v17-top::before { background: linear-gradient(180deg, rgba(3, 8, 18, 0.97) 74%, transparent); }

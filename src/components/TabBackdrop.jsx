@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 
 // Where each tab's scene sits: the element it frames, its size against a 520px stage, and an offset from that element's centre.
 const SPOTS = {
-  overview: { sel: '.pig-stage', size: (r) => r.width * 2.1, dy: 0 },
+  overview: { sel: '.emp-stage', size: (r) => r.width * 1.7, dy: 0 },
   wallets: { sel: '.v22-deck', size: (r) => Math.min(560, r.width * 1.6), dy: 92 },
   goals: { sel: '.v22-holo-stage', size: () => 520, dy: 0 },
   ai: { sel: '.v22-holo-stage', size: () => 300, dy: -6 },
@@ -10,7 +10,7 @@ const SPOTS = {
 const BASE = 520;
 
 const Scene = {
-  // Warm light behind the piggy bank.
+  // Warm light behind the kingdom.
   overview: () => (<><i className="v29-rays" /><i className="v29-halo" /></>),
   // Banknotes fanned out behind the cards.
   wallets: () => <i className="tb-fan" />,

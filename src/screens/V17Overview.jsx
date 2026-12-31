@@ -5,7 +5,8 @@ import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
 import { balanceTrend, computeCashflowPulse, dailyActivity, expenseByCategory, spendingStreak } from '../lib/cashflowPulse';
 import { CategoryIcon, Menu26Icon } from '../components/ui';
 import { CeIcon3D } from '../components/ui/icon-3d';
-import PiggyHero from '../components/PiggyHero';
+import DailyQuote from '../components/DailyQuote';
+import EmpireHero from '../components/EmpireHero';
 import { BalanceScrubber, CategoryRing, ForecastArc, Odometer, SpendBars, StreakWidget } from '../components/V22Widgets';
 import V17QuickCapture from '../components/V17QuickCapture';
 
@@ -63,7 +64,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
   return (
     <div className="v17-stack" data-layer="screen/overview">
       <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
-        <PiggyHero count={activeTx.length} label={legend.map((l) => `${l.label} ${l.value}`).join(', ')}>
+        <EmpireHero count={activeTx.length} label={legend.map((l) => `${l.label} ${l.value}`).join(', ')}>
           <span className="v22-gauge-label">ใช้ได้วันนี้</span>
           <span className={`v22-gauge-amt v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>
             <Odometer text={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')} />
@@ -71,13 +72,13 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           <span className="v22-gauge-sub">
             จาก <span className={`v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>{fmtTHB(Math.round(pulse.liquid)).replace(/\.\d+$/, '')}</span>
           </span>
-        </PiggyHero>
-        <ul className="v22-legend pig-bars">
+        </EmpireHero>
+        <ul className="v22-legend emp-bars">
           {legend.map((l) => (
             <li key={l.tone}>
               <span>{l.label}</span>
               <b>{l.value}</b>
-              <span className="pig-bar" style={{ '--c': BAR[l.tone] }} aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, l.pct || 0))}%` }} /></span>
+              <span className="emp-bar" style={{ '--c': BAR[l.tone] }} aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, l.pct || 0))}%` }} /></span>
             </li>
           ))}
         </ul>
@@ -110,6 +111,8 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           </button>
         ))}
       </section>
+
+      <DailyQuote />
 
       <section aria-label="ยอดเงินรวม 14 วัน" className="v17-card v22-flow">
         <BalanceScrubber points={trend} hide={hide} yearFormat={settings?.yearFormat} />
