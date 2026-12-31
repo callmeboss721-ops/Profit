@@ -10,6 +10,7 @@ import { localEngine, safeSessionGet, safeSessionSet } from './localEngine';
 import { analyzeSlipClient } from './slipReader';
 import { configureSoundFx, sfx } from './soundFx';
 import { configureVoiceFx, announceTransaction, announceBatchSaved } from './voiceFx';
+import { tellIsle, txEvent } from './isleSync';
 import { DEFAULT_MARKET_RATES_THB, fetchLiveMarketRatesTHB, roundByCurrency, sanitizeWalletCurrency } from './cryptoHub';
 
 const StoreCtx = createContext(null);
@@ -397,6 +398,7 @@ export function StoreProvider({ children }) {
         if (draft?.type === 'income') sfx.cashIn();
         else sfx.cashOut();
         celebrateSavedTx({ type: draft?.type, amount: draft?.amount, currency: draft?.currency });
+        tellIsle(txEvent(draft, { slip: Boolean(slip), edit: Boolean(draft?.id) }));
         return rec;
       }
       const prev = draft.id ? transactions.find((t) => t.id === draft.id) : null;
@@ -425,6 +427,7 @@ export function StoreProvider({ children }) {
       if (payload.type === 'income') sfx.cashIn();
       else sfx.cashOut();
       celebrateSavedTx(payload);
+      tellIsle(txEvent(payload, { slip: Boolean(slip), edit: Boolean(draft.id) }));
       return payload;
     },
     [transactions, reload, celebrateSavedTx],
@@ -478,6 +481,7 @@ export function StoreProvider({ children }) {
       if (savedCount > 0) {
         sfx.cashIn();
         announceBatchSaved(savedCount);
+        tellIsle({ kind: 'slips', count: savedCount });
       }
       return savedCount;
     },
@@ -500,15 +504,19 @@ export function StoreProvider({ children }) {
   const deleteTransaction = useCallback(
     async (id) => {
       sfx.warn();
+      const gone = transactions.find((t) => t.id === id);
+      const tell = () => gone && tellIsle(txEvent(gone, { undo: true }));
       if (isStandaloneRef.current) {
         localEngine.deleteTransaction(id);
         await reload();
+        tell();
         return;
       }
       await apiJson(`/api/transactions/${encodeURIComponent(id)}`, { method: 'DELETE' });
       await reload();
+      tell();
     },
-    [reload],
+    [reload, transactions],
   );
 
   const fetchTxHistory = useCallback(async (txId) => {
@@ -603,10 +611,12 @@ export function StoreProvider({ children }) {
       if (isStandaloneRef.current) {
         localEngine.saveBudget(b);
         await reload();
+        tellIsle({ kind: 'budget', categoryId: b.categoryId });
         return;
       }
       await apiJson('/api/budgets', { method: 'POST', body: b });
       await reload();
+      tellIsle({ kind: 'budget', categoryId: b.categoryId });
     },
     [reload],
   );
@@ -656,15 +666,18 @@ export function StoreProvider({ children }) {
 
   const runRecurringNow = useCallback(
     async (id) => {
+      const rec = recurring.find((r) => r.id === id);
       if (isStandaloneRef.current) {
         localEngine.runRecurringNow(id);
         await reload();
+        if (rec) tellIsle(txEvent(rec));
         return;
       }
       await apiJson(`/api/recurring/${encodeURIComponent(id)}/run`, { method: 'POST' });
       await reload();
+      if (rec) tellIsle(txEvent(rec));
     },
-    [reload],
+    [reload, recurring],
   );
 
   // ---------- trash restore ----------
@@ -817,9 +830,13 @@ export function StoreProvider({ children }) {
 
   const completeTaskWithTx = useCallback(
     async (taskId, txOverride = {}) => {
+      const task = lifeTasks.find((t) => t.id === taskId);
+      const paid = { ...(task?.linkedTx || {}), ...txOverride };
+      const tell = () => !task?.linkedTxId && paid.amount > 0 && tellIsle(txEvent(paid));
       if (isStandaloneRef.current) {
         const res = await localEngine.completeTaskWithTx(taskId, txOverride);
         await reload();
+        tell();
         sfx.taskDone();
         return res;
       }
@@ -828,10 +845,11 @@ export function StoreProvider({ children }) {
         body: { tx: txOverride },
       });
       await reload();
+      tell();
       sfx.taskDone();
       return res;
     },
-    [reload],
+    [reload, lifeTasks],
   );
 
   const saveLifeHabit = useCallback(
@@ -884,9 +902,17 @@ export function StoreProvider({ children }) {
 
   const saveLifeGoal = useCallback(
     async (draft) => {
+      const before = lifeGoals.find((g) => g.id === draft.id);
+      const more = (Number(draft.currentValue) || 0) - (Number(before?.currentValue) || 0);
+      const money = ['', 'บาท', 'THB', '฿'].includes(String(draft.unit ?? before?.unit ?? '').trim());
+      const tell = () => {
+        if (!before) tellIsle({ kind: 'target' });
+        else if (more > 0 && draft.currentValue != null) tellIsle({ kind: 'goal', amount: more, currency: money ? 'THB' : null });
+      };
       if (isStandaloneRef.current) {
         const id = localEngine.saveLifeGoal(draft);
         await reload();
+        tell();
         return id;
       }
       const id = draft.id || uid();
@@ -894,9 +920,10 @@ export function StoreProvider({ children }) {
       if (draft.id) await apiJson(`/api/life/goals/${encodeURIComponent(draft.id)}`, { method: 'PUT', body: payload });
       else await apiJson('/api/life/goals', { method: 'POST', body: payload });
       await reload();
+      tell();
       return id;
     },
-    [reload],
+    [reload, lifeGoals],
   );
 
   const deleteLifeGoal = useCallback(
