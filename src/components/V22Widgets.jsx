@@ -362,7 +362,7 @@ export function WalletDeck({ rows, hide, onOpen }) {
               <span className="v22-metal-row">
                 <WalletLogo code={w.providerCode} size={28} />
                 <span className="v22-metal-name">{w.name}</span>
-                <b className="v22-metal-amt">
+                <b className={`v22-metal-amt ${native < 0 && !hide ? 'is-neg' : ''}`}>
                   {hide ? '••••' : `${native < 0 ? '−' : ''}${fmtCurrency(native, w.currency || 'THB')}`}
                 </b>
               </span>

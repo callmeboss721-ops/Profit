@@ -50,7 +50,7 @@
 @keyframes s3dTurn { to { transform: rotate(360deg); } }
 
 /* Dark theme: the figure cards are frosted navy glass with a thin gold edge. */
-:root:not([data-theme='daylight']) .emp-plaque { background: rgba(10, 18, 35, 0.86); border: 1px solid rgba(212, 175, 55, 0.55); box-shadow: 0 12px 26px rgba(0, 4, 16, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #f4f7fa; }
+:root:not([data-theme='daylight']) .emp-plaque { background: rgba(10, 22, 40, 0.86); border: 1px solid rgba(212, 175, 55, 0.55); box-shadow: 0 12px 26px rgba(0, 4, 16, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #f4f7fa; }
 :root:not([data-theme='daylight']) .emp-plaque .emp-plaque-label { color: #d4af37; }
 :root:not([data-theme='daylight']) .emp-plaque .emp-plaque-sub, :root:not([data-theme='daylight']) .emp-plaque .emp-plaque-sub span { color: #aebbd6; }
 :root:not([data-theme='daylight']) .emp-plaque .emp-figure, :root:not([data-theme='daylight']) .emp-plaque .emp-figure b { color: #f4f7fa; }
@@ -94,3 +94,8 @@
 .lv.is-up { animation: lvUp 0.7s ease 3; box-shadow: 0 0 22px var(--c); }
 @keyframes lvUp { 50% { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .cart-pin, .lv.is-up { animation: none; } .cart-fx { display: none; } }
+
+/* Overdrawn wallets: deep rose, not a bright red. */
+.v22-metal-amt.is-neg { padding: 2px 9px; border-radius: 99px; background: #b33a4d; border: 1px solid #f06e86; color: #fff; text-shadow: none; }
+:root:not([data-theme='daylight']) .v17-rows .v17-amt.v17-amt--exp { color: #f06e86; }
+:root[data-theme='daylight'] .v17-rows .v17-amt.v17-amt--exp { color: #b33a4d; }
