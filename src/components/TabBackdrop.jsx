@@ -2,23 +2,25 @@ import { useLayoutEffect, useRef } from 'react';
 
 // Where each tab's scene sits: the element it frames, its size against a 520px stage, and an offset from that element's centre.
 const SPOTS = {
-  overview: { sel: '.emp-stage', size: (r) => r.width * 1.7, dy: 0 },
-  wallets: { sel: '.v22-deck', size: (r) => Math.min(560, r.width * 1.6), dy: 92 },
-  goals: { sel: '.v22-holo-stage', size: () => 520, dy: 0 },
-  ai: { sel: '.v22-holo-stage', size: () => 300, dy: -6 },
+  overview: { sel: '.s3d', size: (r) => r.width * 1.5, dy: 0 },
+  wallets: { sel: '.s3d', size: (r) => r.width * 1.4, dy: 0 },
+  goals: { sel: '.s3d', size: () => 520, dy: 0 },
+  ai: { sel: '.s3d', size: () => 420, dy: -6 },
 };
 const BASE = 520;
 
-const Scene = {
-  // Warm light behind the kingdom.
-  overview: () => (<><i className="v29-rays" /><i className="v29-halo" /></>),
-  // Banknotes fanned out behind the cards.
-  wallets: () => <i className="tb-fan" />,
-  // A mountain range with the trophy at its peak.
-  goals: () => (<><i className="tb-sun" /><i className="tb-range" /></>),
-  // Orbits around the assistant.
-  ai: () => (<><i className="tb-aura" />{[0, 1, 2].map((n) => <span key={n} className={`tb-orbit is-${n}`}><i /></span>)}</>),
-};
+// Quiet light behind each tab's 3D stage: a soft glow and thin hexagons.
+const Glow = () => (
+  <>
+    <i className="tb-glow" />
+    <svg className="tb-hex" viewBox="-100 -100 200 200">
+      {[58, 76, 94].map((r) => (
+        <polygon key={r} points={[0, 1, 2, 3, 4, 5].map((i) => `${(r * Math.cos((i * Math.PI) / 3)).toFixed(1)},${(r * Math.sin((i * Math.PI) / 3)).toFixed(1)}`).join(' ')} />
+      ))}
+    </svg>
+  </>
+);
+const Scene = { overview: Glow, wallets: Glow, goals: Glow, ai: Glow };
 
 /** One scene behind each main tab. A scene is built on the first visit, then only fades. Transform and opacity only. */
 export default function TabBackdrop({ tab, paused }) {

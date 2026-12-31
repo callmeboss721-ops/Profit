@@ -4,10 +4,11 @@ import { periodTotals, scopeBalance } from '../lib/calc';
 import { splitAppointments, timeText, ymd } from '../lib/appointments';
 import { TH_MONTHS_SHORT, fmtTHB } from '../lib/format';
 import PageFx from './PageFx';
+import Stage3D from './Stage3D';
 import { SCENES } from './PageScenes';
 
-// Pages shown as one of the marble pieces, which carry their own plinth.
-const PIECES = { wallets: 'bank', summary: 'bank', goalsFull: 'compass', security: 'safe', account: 'desk' };
+// Pages that open with a live 3D scene in place of a drawn one.
+const LIVE = { wallets: 'vault', summary: 'vault', goalsFull: 'crystal', account: 'city' };
 
 const shortDay = (d) => {
   if (!d) return '';
@@ -170,12 +171,12 @@ export default function PageHero({ page }) {
   return (
     <>
     <PageFx page={page === 'wallets' ? 'walletsPage' : page} />
-    <section className={`pg-hero ${PIECES[page] ? 'is-piece' : ''}`} data-page={page}>
-      {PIECES[page] ? (
-        <img className="pg-piece" src={`/assets/ui/v39/${PIECES[page]}.webp`} alt="" draggable={false} />
+    <section className={`pg-hero ${LIVE[page] ? 'is-live' : ''}`} data-page={page}>
+      {LIVE[page] ? (
+        <Stage3D variant={LIVE[page]} />
       ) : (
         <>
-          {page !== 'life' && <img className="pg-isle" src="/assets/ui/v39/island.webp" alt="" draggable={false} />}
+          {page !== 'life' && <img className="pg-isle" src="/assets/ui/v40/plinth.webp" alt="" draggable={false} />}
           <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
         </>
       )}

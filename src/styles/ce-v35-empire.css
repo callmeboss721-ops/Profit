@@ -1,61 +1,17 @@
 /* Overview hero: a floating kingdom that is built up as entries are recorded, and three bars under it. */
 .emp { display: flex; flex-direction: column; align-items: center; width: 100%; }
-.emp-stage { position: relative; width: min(350px, 92vw); aspect-ratio: 1; }
-.emp-glow { position: absolute; inset: -4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 196, 84, 0.4), rgba(255, 180, 60, 0.1) 60%, transparent); animation: empGlow 4.5s ease-in-out infinite; }
-.emp-land { position: absolute; inset: 0; animation: empFloat 6s ease-in-out infinite; }
-.emp-island { position: absolute; left: 0; bottom: 0; width: 100%; filter: drop-shadow(0 16px 16px rgba(0, 0, 0, 0.45)); }
-.emp-spot { position: absolute; transform: translateX(-50%); }
-.emp-build { position: relative; display: block; width: 100%; transform-origin: 50% 100%; animation: empRise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) var(--d) backwards; }
-.emp-hook { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 80.6% 26.5%; animation: empRise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) var(--d) backwards, empSwing 2.6s ease-in-out 1.4s infinite; }
-.emp-dust { position: absolute; left: 10%; right: 10%; bottom: 0; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 232, 180, 0.85), transparent); opacity: 0; animation: empDust 1.1s ease-out var(--d); }
-.emp-dust.is-loop { left: 45%; right: 5%; bottom: 14%; animation: empDust 2.6s ease-out 1.6s infinite; }
-.emp-glint { position: absolute; left: 46%; top: 6%; width: 16px; height: 16px; background: #fff6cf; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; animation: empGlint 3.4s ease-in-out calc(var(--d) * 3 + 1s) infinite; }
-.emp-coins { position: absolute; left: 50%; bottom: 30%; }
-.emp-coins i { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #ffc93c 48%, #a8730f); border: 1.5px solid #ffe59a; opacity: 0; animation: empCoin 3.2s ease-out 1.5s infinite; }
-.emp-coins i:nth-child(1) { left: -120px; }
-.emp-coins i:nth-child(2) { left: 90px; animation-delay: 2.3s; }
-.emp-coins i:nth-child(3) { left: -40px; bottom: 40px; animation-delay: 3.1s; }
-.emp-coins i:nth-child(4) { left: 40px; animation-delay: 3.9s; }
-.emp-cloud { position: absolute; left: -6%; top: 14%; width: 92px; height: 26px; border-radius: 30px; background: rgba(255, 255, 255, 0.16); animation: empDrift 16s linear infinite; }
-.emp-cloud::before { content: ''; position: absolute; left: 22px; top: -14px; width: 42px; height: 34px; border-radius: 50%; background: inherit; }
-.emp-cloud.is-b { top: 34%; width: 66px; height: 18px; animation-duration: 23s; animation-delay: -11s; }
-:root[data-theme='daylight'] .emp-cloud { background: rgba(255, 255, 255, 0.85); }
-.emp-bird { position: absolute; left: 0; top: 10%; width: 16px; height: 6px; border-top: 2px solid #ffe59a; border-radius: 50%; animation: empBird 11s linear infinite; }
-.emp-bird.is-b { top: 17%; width: 11px; animation-delay: 0.7s; }
-.emp-level { display: flex; flex-direction: column; align-items: center; margin: 10px 0 10px; line-height: 1.35; }
-.emp-level b { color: #f2c14e; font-size: 0.95rem; }
-:root[data-theme='daylight'] .emp-level b { color: #8a5a00; }
-.emp-level span { font-size: 0.76rem; color: var(--text-2); }
 /* The plaque on the cliff: a dark slab with a gold rim, leaning back with the island, holding raised gold figures. */
-.emp-plaque { position: absolute; left: 50%; bottom: 3%; z-index: 2; width: 72%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 10px 9px; border-radius: 16px; border: 2px solid #e9bd5a; background: linear-gradient(180deg, rgba(28, 36, 58, 0.93), rgba(10, 14, 26, 0.95)); box-shadow: 0 1px 0 #a8761d, 0 3px 0 #83590f, 0 5px 0 #5e3f08, 0 16px 22px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 236, 170, 0.28), inset 0 10px 18px rgba(255, 210, 120, 0.1); transform: translateX(-50%) perspective(520px) rotateX(11deg); transform-origin: 50% 100%; container-type: inline-size; }
-.emp-plaque::before, .emp-plaque::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #d39a2a 60%, #6b4306); }
-.emp-plaque::before { left: 8px; }
-.emp-plaque::after { right: 8px; }
-/* v39: black marble, gold trim and a thin cyan line, from the reference pieces. */
-.emp-plaque { outline: 1px solid rgba(110, 220, 255, 0.55); outline-offset: -6px; }
 .emp-plaque-label, .emp-plaque-sub { font-size: 0.72rem; line-height: 1.3; color: #e6dcc4; font-variant-numeric: tabular-nums; }
 /* Depth comes from stacked shadows behind the gradient letters. */
-.emp-figure { display: block; white-space: nowrap; font-family: var(--font-num, inherit); font-size: min(2.35rem, calc(132cqw / var(--n))); line-height: 1.12; filter: drop-shadow(0 1px 0 #a8761d) drop-shadow(0 1px 0 #83590f) drop-shadow(0 1px 0 #5e3f08) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.6)); }
 .emp-figure b { font-weight: 800; background: linear-gradient(180deg, #fffbe6 8%, #ffdf82 45%, #e9a82c 62%, #ffe9a6 92%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.emp-figure.is-hidden { filter: blur(9px); }
 .v22-legend.emp-bars { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .v22-legend.emp-bars li { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
 .emp-bar { display: block; width: 100%; height: 6px; border-radius: 6px; overflow: hidden; background: rgba(214, 230, 250, 0.16); }
 :root[data-theme='daylight'] .emp-bar { background: rgba(15, 35, 70, 0.1); }
 .emp-bar > i { display: block; width: 100%; height: 100%; border-radius: 6px; background: var(--c); transform-origin: left; animation: empFill 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-@keyframes empGlow { 50% { transform: scale(1.08); opacity: 0.75; } }
-@keyframes empFloat { 50% { transform: translate3d(0, -7px, 0); } }
-@keyframes empRise { from { opacity: 0; transform: translate3d(0, 30px, 0) scale(0.8, 0.1); } }
-@keyframes empSwing { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-7deg); } }
-@keyframes empDust { 15% { opacity: 0.9; transform: scale(0.7); } 70%, 100% { opacity: 0; transform: scale(1.5); } }
-@keyframes empGlint { 0%, 70%, 100% { opacity: 0; transform: scale(0.2); } 85% { opacity: 1; transform: scale(1) rotate(45deg); } }
-@keyframes empCoin { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotateY(0deg); } 15% { opacity: 1; } 60%, 100% { opacity: 0; transform: translate3d(0, -90px, 0) rotateY(720deg); } }
-@keyframes empDrift { from { transform: translate3d(-80px, 0, 0); } to { transform: translate3d(440px, 0, 0); } }
-@keyframes empBird { from { transform: translate3d(-30px, 0, 0); } 50% { transform: translate3d(180px, -22px, 0); } to { transform: translate3d(400px, 4px, 0); } }
 @keyframes empFill { from { transform: scaleX(0); } }
-html[style*='overflow: hidden'] .emp-stage *, .v17-shell:has(~ .legacy-overlay) .emp-stage * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .emp-stage *, .emp-bar > i { animation: none !important; }
+  .emp-bar > i { animation: none !important; }
 }
 
 /* Today's film line */
@@ -72,35 +28,10 @@ html[style*='overflow: hidden'] .emp-stage *, .v17-shell:has(~ .legacy-overlay) 
 /* Every full page: its own objects standing on a floating island, with the page's line on a gold plaque. */
 .pg-hero { display: block; height: 264px; }
 .pg-hero .pg-scene { left: 50%; right: auto; top: 0; bottom: auto; height: 172px; margin-left: -195px; transform: translateX(-92px); z-index: 1; }
-.pg-isle { position: absolute; left: 50%; top: 96px; width: 290px; margin-left: -145px; z-index: 0; pointer-events: none; animation: pgFloat 7s ease-in-out infinite; }
 .pg-hero .emp-plaque { bottom: 10px; width: min(280px, calc(100% - 40px)); z-index: 2; }
 .pg-hero .emp-figure { max-width: 100%; font-size: clamp(1.05rem, calc(132cqw / var(--n)), 2rem); }
 .pg-hero .emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
-@media (prefers-reduced-motion: reduce) { .pg-isle { animation: none; } }
 .pg-hero .pg-block small { color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
 
 /* The wallet, goal and AI tabs stand on the same island. */
-.isle-stage { position: relative; width: 100%; height: 268px; }
-.isle-stage .pg-isle { top: 88px; }
-.isle-top { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; justify-content: center; align-items: flex-end; height: 170px; }
-.isle-top > img { height: 150px; width: auto; margin-bottom: 6px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.3)); }
-.isle-stage .emp-plaque { bottom: 4px; width: min(290px, 100%); z-index: 2; }
-.isle-stage .emp-figure { max-width: 100%; font-size: clamp(1.05rem, calc(132cqw / var(--n)), 2.2rem); }
-.isle-stage .emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
-.isle-mini { position: relative; display: grid; justify-items: center; }
-.isle-mini-land { position: absolute; left: 50%; top: 62%; width: 230px; max-width: none; margin-left: -115px; z-index: 0; pointer-events: none; }
-.isle-mini .v22-holo-stage { z-index: 1; }
-.emp-plaque.isle-flat { position: relative; left: auto; bottom: auto; transform: perspective(520px) rotateX(11deg); width: min(280px, 100%); margin: 46px auto 4px; }
 
-/* v39 marble pieces standing on their own plinth */
-.isle-stage.is-bare { height: 288px; }
-.isle-stage.is-bare .isle-top { height: 210px; }
-.isle-stage.is-bare .isle-top > img { height: 204px; max-width: 100%; object-fit: contain; margin-bottom: 0; animation: pgFloat 7s ease-in-out infinite; }
-.isle-top > img.is-busy { animation: isleBusy 0.9s ease-in-out infinite alternate; }
-.isle-piece { width: min(176px, 40vw); height: auto; animation: pgFloat 7s ease-in-out infinite; }
-.isle-mini + .v22-side { align-self: center; }
-.emp-plaque.isle-flat { margin-top: 12px; }
-.pg-hero.is-piece { height: 276px; }
-.pg-piece { position: absolute; left: 50%; bottom: 40px; height: 230px; max-width: 100%; object-fit: contain; transform: translateX(-50%); }
-@keyframes isleBusy { from { filter: brightness(1); } to { filter: brightness(1.35) drop-shadow(0 0 14px rgba(90, 210, 255, 0.7)); } }
-@media (prefers-reduced-motion: reduce) { .isle-stage.is-bare .isle-top > img, .isle-piece, .isle-top > img.is-busy { animation: none; } }

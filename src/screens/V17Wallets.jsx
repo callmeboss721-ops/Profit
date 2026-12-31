@@ -1,5 +1,6 @@
 import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import IsleStage from '../components/IsleStage';
+import Stage3D from '../components/Stage3D';
 import { useStore } from '../lib/store';
 import { resolveRateTHB, transferToAmount, walletBalance, walletBalanceTHB } from '../lib/calc';
 import { inferChannelFromWallet } from '../lib/channels';
@@ -140,13 +141,12 @@ export default function V17Wallets({ openWalletManager }) {
     <div className="v17-stack" data-layer="screen/wallets">
       <section aria-label="ทรัพย์สินรวมทุกกระเป๋า" className="v22-hero">
         <IsleStage
-          bare
           label="เงินรวมทุกกระเป๋า"
           value={hide ? '฿ ••••••' : `${signed(netWorth)}${fmtTHB(netWorth)}`}
           hide={hide}
           sub={`${activeWallets.length} กระเป๋า · ${currencyCount} สกุลเงิน · ${activeTx.length} รายการ`}
         >
-          <img src="/assets/ui/v39/bank.webp" alt="" draggable={false} />
+          <Stage3D variant="vault" hint="ลากเพื่อหมุน · แตะกองเหรียญเพื่อดูกระเป๋า" />
         </IsleStage>
         {rows.length > 0 && <WalletDeck rows={rows} hide={hide} onOpen={setEditing} />}
       </section>

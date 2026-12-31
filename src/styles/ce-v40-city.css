@@ -1,0 +1,37 @@
+/* v40: the app's own 3D city. Live scenes, hex plinths and glass read-outs. */
+.city, .isle-stage { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.s3d { position: relative; width: 100%; }
+.s3d canvas { display: block; width: 100%; height: 250px; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 0.6s ease; }
+.s3d.is-ready canvas { opacity: 1; }
+.s3d--city canvas { height: 300px; }
+.s3d-read { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 28px; margin: -6px auto 6px; font-size: 0.72rem; color: var(--text-2); text-align: center; }
+.s3d-read.is-picked { width: fit-content; max-width: 100%; padding: 4px 14px; border-radius: 99px; border: 1px solid rgba(95, 220, 255, 0.6); background: rgba(10, 16, 30, 0.82); color: #cfeeff; box-shadow: 0 0 18px rgba(95, 220, 255, 0.28); animation: s3dPop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+.s3d-read b { font-size: 0.95rem; color: #ffd776; }
+
+/* The page's one line, on a cut-corner glass panel with a light along its top. */
+.emp-plaque { position: relative; z-index: 2; width: min(300px, 100%); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 14px 11px; container-type: inline-size; background: linear-gradient(180deg, rgba(34, 48, 78, 0.9), rgba(9, 13, 26, 0.94)); clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px); }
+.emp-plaque::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; height: 2px; background: linear-gradient(90deg, transparent, #5fdcff 30%, #e4b75a 70%, transparent); }
+.emp-plaque::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 0; height: 2px; background: #e4b75a; }
+.emp-figure { display: block; max-width: 100%; white-space: nowrap; font-family: var(--font-num, inherit); font-size: clamp(1.05rem, calc(132cqw / var(--n)), 2.3rem); line-height: 1.12; }
+.emp-figure.is-hidden { filter: blur(9px); }
+.emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+
+.v22-podium.is-pair { justify-content: center; gap: 48px; margin-bottom: 10px; }
+
+/* Drawn page scenes stand on a still of the same plinth. */
+.pg-isle { position: absolute; left: 50%; top: 84px; width: 290px; margin-left: -145px; z-index: 0; pointer-events: none; }
+.pg-hero .emp-plaque { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(280px, calc(100% - 40px)); }
+.pg-hero.is-live { height: auto; flex-direction: column; justify-content: flex-start; padding-bottom: 12px; }
+.pg-hero.is-live .s3d canvas { height: 230px; }
+.pg-hero.is-live .emp-plaque { position: relative; left: auto; bottom: auto; transform: none; }
+
+/* Behind the stage: one soft glow and three thin hexagons turning slowly. */
+.tb-glow, .tb-hex { position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; }
+.tb-glow { border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 160, 255, 0.2), rgba(228, 183, 90, 0.07) 55%, transparent); }
+.tb-hex { fill: none; stroke: rgba(130, 200, 255, 0.14); stroke-width: 0.5; animation: s3dTurn 90s linear infinite; }
+.v29-vault.is-paused .tb-hex { animation-play-state: paused; }
+:root[data-theme='daylight'] .tb-hex { stroke: rgba(20, 70, 130, 0.13); }
+
+@keyframes s3dPop { from { opacity: 0; transform: scale(0.85); } }
+@keyframes s3dTurn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tb-hex, .s3d-read.is-picked { animation: none; } .s3d canvas { transition: none; } }

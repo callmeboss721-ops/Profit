@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import IsleStage from '../components/IsleStage';
+import Stage3D from '../components/Stage3D';
 import { useStore } from '../lib/store';
 import { budgetLevel, categorySpent } from '../lib/calc';
 import { balanceTrend, computeCashflowPulse, expenseByCategory } from '../lib/cashflowPulse';
@@ -185,8 +186,8 @@ export default function V17AiCfo({ openCloudHub }) {
   return (
     <div className="v17-stack" data-layer="screen/ai-cfo">
       <section aria-label="ผู้ช่วยการเงิน" className="v22-hero">
-        <IsleStage bare label="ใช้ได้วันนี้" hide={hide} value={hide ? '฿ ••••' : fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}>
-          <img className={thinking ? 'is-busy' : ''} src="/assets/ui/v39/desk.webp" alt="" draggable={false} />
+        <IsleStage label="ใช้ได้วันนี้" hide={hide} value={hide ? '฿ ••••' : fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}>
+          <Stage3D variant="orb" busy={Boolean(thinking)} hint="ลากเพื่อหมุนแกน AI" />
         </IsleStage>
         <h2 className="v22-headline">วันนี้ให้ช่วยดูเรื่องอะไร</h2>
         <p className="v17-note">คำตอบคิดจากรายการที่คุณบันทึกไว้</p>

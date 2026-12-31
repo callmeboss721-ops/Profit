@@ -1,3 +1,4 @@
+import Stage3D from '../components/Stage3D';
 import { useMemo } from 'react';
 import { useStore } from '../lib/store';
 import { budgetLevel, categorySpent } from '../lib/calc';
@@ -59,7 +60,8 @@ export default function V17Goals() {
   return (
     <div className="v17-stack" data-layer="screen/goals">
       <section aria-label="วินัยการเงิน" className="v22-hero">
-        <div className="v22-podium">
+        <Stage3D variant="crystal" hint="คริสตัลเติมตามเงินที่ออมได้ · แตะเพื่อดู" />
+        <div className="v22-podium is-pair">
           <div className="v22-side">
             <RingGauge
               size={86}
@@ -71,7 +73,6 @@ export default function V17Goals() {
             </RingGauge>
             <span>{budget.cap > 0 ? 'ใช้งบไป' : 'ยังไม่ตั้งงบ'}</span>
           </div>
-          <span className="isle-mini"><img className="isle-piece" src="/assets/ui/v39/compass.webp" alt="" draggable={false} /></span>
           <div className="v22-side">
             <RingGauge
               size={86}
