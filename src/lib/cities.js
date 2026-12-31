@@ -1,7 +1,7 @@
 /*
  * City designs: which pictures stand on the main tabs and page islands. Recoloured
- * sets share the shape of the first one, so every tap spot fits them all. `garden`
- * has its own city and spots, and keeps the first set on the other pages.
+ * sets share the shape of the first one, so every tap spot fits them all. The others
+ * have their own overview picture and spots.
  */
 const V51 = '/assets/ui/v51';
 const BASE = {
@@ -40,9 +40,64 @@ const GARDEN = {
   ],
 };
 
+// Whole other worlds. Each has its own overview picture and spots, and borrows the
+// recoloured set that suits it on the other tabs.
+const V52 = '/assets/ui/v52';
+const world = (id, width, height, rest) => ({ ...rest, city: { src: `${V52}/${id}.webp`, width, height } });
+const WORLDS = {
+  kingdom: {
+    bank: { x: 50.2, y: 20, box: [40, 20, 21, 48] },
+    towers: [
+      { x: 48.7, y: 3, box: [43, 1, 11, 19] },
+      { x: 75, y: 17, box: [70, 16, 10, 44] },
+      { x: 27, y: 17, box: [22, 16, 10, 44] },
+      { x: 18.7, y: 34, box: [14, 32, 10, 38] },
+      { x: 83.7, y: 41, box: [79, 40, 10, 31] },
+      { x: 34.5, y: 43, box: [30, 41, 8.5, 27] },
+    ],
+  },
+  castle: {
+    bank: { x: 50, y: 56, box: [41, 43, 18, 31] },
+    towers: [
+      { x: 49, y: 7, box: [41.5, 2, 15, 40] },
+      { x: 72.7, y: 18, box: [67, 15, 11, 40] },
+      { x: 28.5, y: 23, box: [23, 21, 11, 32] },
+      { x: 58, y: 30, box: [53, 28, 10.5, 27] },
+      { x: 83.3, y: 39, box: [78, 37, 10.5, 31] },
+      { x: 16.6, y: 38, box: [11.5, 36, 10.5, 32] },
+    ],
+  },
+  home: {
+    bank: { x: 47, y: 21, box: [30, 19, 43, 39] },
+    towers: [
+      { x: 77, y: 11, box: [68, 1, 19, 33] },
+      { x: 21, y: 14, box: [8, 2, 30, 33] },
+      { x: 22.5, y: 37, box: [11, 37, 21, 18] },
+      { x: 84, y: 37, box: [75, 36, 20, 17] },
+      { x: 27.5, y: 54, box: [16.5, 53, 22, 23] },
+      { x: 69, y: 61, box: [58, 60, 21, 20] },
+    ],
+  },
+  magic: {
+    bank: { x: 50, y: 31.5, box: [36, 31, 28, 29] },
+    towers: [
+      { x: 49.5, y: 2, box: [43, 0, 13, 30] },
+      { x: 75.5, y: 15, box: [69, 13, 13, 42] },
+      { x: 24.7, y: 15, box: [19, 13, 12, 42] },
+      { x: 82.5, y: 40, box: [77, 38, 11, 32] },
+      { x: 16.5, y: 37, box: [11.5, 35, 11, 35] },
+      { x: 35, y: 31, box: [31, 30, 6, 25] },
+    ],
+  },
+};
+
 const plain = { bank: BANK, towers: TOWERS };
 export const CITIES = [
   { id: 'base', name: 'มหานครฟ้า', note: 'ขาว แสงฟ้า', art: BASE, ...plain },
+  { id: 'kingdom', name: 'อาณาจักร', note: 'พระราชวังโดมทอง', art: world('kingdom', 741, 732, recolour('gold')), thumb: `${V52}/thumb-kingdom.webp`, ...WORLDS.kingdom },
+  { id: 'castle', name: 'ปราสาท', note: 'หอคอยหิน คูน้ำ', art: world('castle', 739, 729, BASE), thumb: `${V52}/thumb-castle.webp`, ...WORLDS.castle },
+  { id: 'home', name: 'บ้าน', note: 'บ้านอบอุ่น กังหันลม บ้านต้นไม้', art: world('home', 751, 709, recolour('jade')), thumb: `${V52}/thumb-home.webp`, ...WORLDS.home },
+  { id: 'magic', name: 'สภาเวทมนตร์', note: 'หอคอยม่วง ลูกแก้วคริสตัล', art: world('magic', 737, 728, recolour('neon')), thumb: `${V52}/thumb-magic.webp`, ...WORLDS.magic },
   { id: 'garden', name: 'เมืองสวน', note: 'สวน น้ำพุ รถไฟฟ้า (หน้าแรก)', art: { ...BASE, city: GARDEN.city }, bank: GARDEN.bank, towers: GARDEN.towers },
   { id: 'neon', name: 'เมืองนีออน', note: 'ม่วง แสงชมพู', art: recolour('neon'), ...plain },
   { id: 'gold', name: 'นครดำทอง', note: 'ดำ แสงทอง', art: recolour('gold'), ...plain },
@@ -55,4 +110,4 @@ const BY_SKIN = { neon: 'neon', royal: 'gold', sakura: 'sakura', candy: 'sakura'
 
 /** The city in use. No `city` setting means it follows the app style. */
 export const cityFor = (settings, skinId = '') => CITIES.find((c) => c.id === (settings?.city || BY_SKIN[skinId])) || CITIES[0];
-export const cityThumb = (id) => `${V51}/thumb-${id}.webp`;
+export const cityThumb = (id) => CITIES.find((c) => c.id === id)?.thumb || `${V51}/thumb-${id}.webp`;
