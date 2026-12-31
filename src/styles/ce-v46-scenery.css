@@ -74,3 +74,39 @@
 :root[data-theme='slate'] .v17-shell[data-tab='goals'] .v17-top::before { background: linear-gradient(180deg, rgba(17, 20, 46, 0.97) 70%, transparent); }
 :root[data-theme='slate'] .v17-shell[data-tab='ai'] .v17-top::before { background: linear-gradient(180deg, rgba(21, 13, 47, 0.97) 70%, transparent); }
 .sheet-body > .pw, .legacy-overlay .pw { animation: none !important; }
+
+/* The islands are alive: they float and turn from side to side without stopping. `translate` and `rotate`
+   sit beside the pointer tilt in `transform`, so both work together. */
+.cart { animation: isleLive 7s ease-in-out infinite; }
+.cart--lift { animation-name: isleLive; animation-duration: 8s; }
+@keyframes isleLive {
+  0%, 100% { translate: 0 0; rotate: y -13deg; }
+  25% { translate: 0 -9px; rotate: y 0deg; }
+  50% { translate: 0 0; rotate: y 13deg; }
+  75% { translate: 0 -9px; rotate: y 0deg; }
+}
+.pg-isle, .pg-scene { animation: isleBob 5s ease-in-out infinite; }
+@keyframes isleBob { 0%, 100% { translate: 0 0; rotate: -1.2deg; } 50% { translate: 0 -9px; rotate: 1.2deg; } }
+
+/* Each orbiter is a full-size layer moved by percentages, with the thing itself in its corner. */
+.orbit { position: absolute; inset: 0; pointer-events: none; z-index: 2; animation: orbit 12s linear infinite; animation-delay: calc(var(--i) * -4s); }
+.orbit i { position: absolute; left: 0; top: 0; display: block; }
+@keyframes orbit {
+  0% { transform: translate(4%, 52%) scale(0.9); }
+  12.5% { transform: translate(17%, 68%) scale(1.05); }
+  25% { transform: translate(50%, 76%) scale(1.2); }
+  37.5% { transform: translate(83%, 68%) scale(1.05); }
+  50% { transform: translate(96%, 52%) scale(0.9); }
+  62.5% { transform: translate(83%, 30%) scale(0.75); }
+  75% { transform: translate(50%, 18%) scale(0.65); }
+  87.5% { transform: translate(17%, 30%) scale(0.75); }
+  100% { transform: translate(4%, 52%) scale(0.9); }
+}
+.orbit--city i { width: 16px; height: 6px; margin: -3px -8px; border-radius: 99px; background: linear-gradient(90deg, #3fe0ff, #fff, #3fe0ff); box-shadow: 0 0 10px 3px rgba(63, 224, 255, 0.7); }
+.orbit--vault i { width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e8b93c 45%, #9a6b10); border: 1.5px solid #ffe59a; animation: flip 2.2s linear infinite; }
+.orbit--goal i { width: 54px; height: 18px; margin: -9px -27px; border-radius: 99px; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55) 65%, transparent); }
+.orbit--ai i { width: 12px; height: 12px; margin: -6px; border-radius: 3px; background: linear-gradient(135deg, #fff, #a78bfa); box-shadow: 0 0 10px 3px rgba(167, 139, 250, 0.7); animation: s3dTurn 3s linear infinite; }
+@keyframes flip { to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cart, .pg-isle, .pg-scene, .orbit, .orbit i { animation: none !important; } .orbit { display: none; } }
+/* Hidden tabs and tabs under an open page rest. */
+.v17-pane[hidden] .cart, .v17-pane[hidden] .cart *, html[style*='overflow: hidden'] .v17-shell .cart { animation-play-state: paused; }
