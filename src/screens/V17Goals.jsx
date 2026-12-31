@@ -72,7 +72,7 @@ export default function V17Goals() {
             </RingGauge>
             <span>{budget.cap > 0 ? 'ใช้งบไป' : 'ยังไม่ตั้งงบ'}</span>
           </div>
-          <HoloStage icon="nav-goals-trophy" size={124} />
+          <span className="isle-mini"><img className="isle-mini-land" src="/assets/ui/v35/island.webp" alt="" draggable={false} /><HoloStage icon="nav-goals-trophy" size={124} /></span>
           <div className="v22-side">
             <RingGauge
               size={86}
@@ -85,10 +85,13 @@ export default function V17Goals() {
             <span>{goalPct === null ? 'ยังไม่มีเป้า' : 'ถึงเป้าออม'}</span>
           </div>
         </div>
-        <h2 className="v22-headline">{streak > 0 ? `บันทึกต่อเนื่อง ${streak} วัน` : 'เริ่มนับวันแรกวันนี้'}</h2>
-        <p className="v17-note">
-          {streak > 0 ? 'จดวันละรายการ สถิติก็เดินต่อ' : 'บันทึกรายการแรก แล้วระบบจะเริ่มนับวันต่อเนื่องให้'}
-        </p>
+        <div className="emp-plaque isle-flat">
+          <span className="emp-plaque-label">{streak > 0 ? 'บันทึกต่อเนื่อง' : 'เริ่มนับวันแรกวันนี้'}</span>
+          <span className="emp-figure" style={{ '--n': 7 }}><b className="num">{streak} วัน</b></span>
+          <span className="emp-plaque-sub">
+            {streak > 0 ? 'จดวันละรายการ สถิติก็เดินต่อ' : 'บันทึกรายการแรกเพื่อเริ่มนับ'}
+          </span>
+        </div>
       </section>
 
       <section aria-label="งบเดือนนี้" className="v17-card v17-card--gold">
