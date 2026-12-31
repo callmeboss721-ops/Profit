@@ -1,0 +1,124 @@
+/* Each page has its own effect (PageFx.jsx) and its own way of arriving. Only transform and opacity move. */
+.fx { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: 460px; margin: 0 auto; overflow: hidden; pointer-events: none; z-index: 0; contain: strict; }
+.sheet .fx, .legacy-overlay .fx { z-index: -1; }
+.fx i { position: absolute; display: block; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); will-change: transform, opacity; }
+:root[data-theme='daylight'] .fx { opacity: 0.6; filter: saturate(1.6) brightness(0.72); }
+
+/* Overview: gold sparks rising from the vault */
+.fx-sparks i { top: 100%; width: calc(3px + var(--s) * 5px); aspect-ratio: 1; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 10px 3px rgba(var(--c), 0.55); animation: fxRise calc(5s + var(--r) * 6s) linear calc(var(--y) * -11s) infinite; }
+@keyframes fxRise { from { transform: translate3d(0, 0, 0); opacity: 0; } 12% { opacity: 1; } 75% { opacity: 0.7; } to { transform: translate3d(calc((var(--r) - 0.5) * 90px), -88vh, 0); opacity: 0; } }
+
+/* Wallets: light glinting off the notes */
+.fx-glints i { width: calc(16px + var(--s) * 18px); aspect-ratio: 1; background: radial-gradient(closest-side, #fff, rgba(var(--c), 0.5) 30%, transparent 70%); animation: fxGlint calc(2.4s + var(--r) * 2.6s) ease-in-out calc(var(--s) * -5s) infinite; }
+.fx-glints i::before, .fx-glints i::after { content: ''; position: absolute; left: 50%; top: -40%; width: 1.5px; height: 180%; background: linear-gradient(transparent, rgb(var(--c)), transparent); }
+.fx-glints i::after { transform: rotate(90deg); }
+@keyframes fxGlint { 0%, 100% { transform: scale(0.15) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 0.95; } }
+
+/* Goals: fireworks */
+.fx-burst i { top: calc(8% + var(--y) * 55%); left: calc(4% + var(--x) * 76%); width: 96px; aspect-ratio: 1; border-radius: 50%; border: 5px dotted rgb(var(--c)); animation: fxBurst 3.6s cubic-bezier(0.1, 0.7, 0.3, 1) calc(var(--i) * -0.72s) infinite; }
+.fx-burst i:nth-child(even) { --c: 255, 120, 150; }
+.fx-burst i:nth-child(3n) { --c: 110, 230, 190; }
+@keyframes fxBurst { 0% { transform: scale(0.05); opacity: 0; } 8% { opacity: 1; } 55%, 100% { transform: scale(1.5) rotate(40deg); opacity: 0; } }
+
+/* AI: data falling */
+.fx-rain i { top: -22%; left: calc((var(--i) + 0.5) * 6.25%); width: 2px; height: calc(60px + var(--s) * 110px); background: linear-gradient(transparent, rgba(var(--c), 0.9)); animation: fxFall calc(2.2s + var(--r) * 3s) linear calc(var(--y) * -6s) infinite; }
+@keyframes fxFall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 130vh, 0); } }
+
+/* Transactions: receipt slips sliding past */
+.fx-slips i { left: -70px; width: 46px; height: 22px; border-radius: 3px; background: repeating-linear-gradient(transparent 0 4px, rgba(10, 30, 45, 0.45) 4px 6px), rgba(var(--c), 0.85); opacity: 0.55; animation: fxSlide calc(9s + var(--r) * 8s) linear calc(var(--x) * -17s) infinite; }
+@keyframes fxSlide { from { transform: translate3d(0, 0, 0) rotate(-8deg); } 50% { transform: translate3d(270px, -26px, 0) rotate(10deg); } to { transform: translate3d(560px, 0, 0) rotate(-8deg); } }
+
+/* Appointments: petals */
+.fx-petals i { top: -8%; width: calc(9px + var(--s) * 9px); aspect-ratio: 1.5; border-radius: 100% 0 100% 0; background: linear-gradient(135deg, #ffd1da, rgb(var(--c))); animation: fxPetal calc(7s + var(--r) * 7s) linear calc(var(--y) * -14s) infinite; }
+@keyframes fxPetal { from { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.9; } 50% { transform: translate3d(46px, 58vh, 0) rotate(200deg) scaleY(0.4); } to { transform: translate3d(-20px, 115vh, 0) rotate(420deg); opacity: 0.5; } }
+
+/* Six-month view: equaliser along the bottom */
+.fx-bars i { top: auto; bottom: 0; left: calc(var(--i) * 7.15%); width: 5.6%; height: calc(50px + var(--s) * 90px); background: linear-gradient(transparent, rgba(var(--c), 0.32)); border-top: 2px solid rgba(var(--c), 0.8); transform-origin: bottom; animation: fxBar calc(1.6s + var(--r) * 1.8s) ease-in-out calc(var(--x) * -3s) infinite alternate; }
+@keyframes fxBar { from { transform: scaleY(0.18); } to { transform: scaleY(1); } }
+
+/* Reports: chart lines sweeping up */
+.fx-grid i { left: 0; top: 100%; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, rgb(var(--c)), transparent); animation: fxGrid 7s linear calc(var(--i) * -1s) infinite; }
+@keyframes fxGrid { from { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: 0.8; } to { transform: translate3d(0, -100vh, 0); opacity: 0; } }
+
+/* Recurring: things going round */
+.fx-orbits i { left: calc(50% - (110px + var(--i) * 70px)); top: calc(46% - (110px + var(--i) * 70px)); width: calc(220px + var(--i) * 140px); aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed rgba(var(--c), 0.5); animation: fxSpin calc(14s + var(--i) * 8s) linear infinite; }
+.fx-orbits i:nth-child(even) { animation-direction: reverse; }
+.fx-orbits i::after { content: ''; position: absolute; left: calc(50% - 7px); top: -8px; width: 14px; height: 14px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 14px 5px rgba(var(--c), 0.6); }
+@keyframes fxSpin { to { transform: rotate(360deg); } }
+
+/* Goals page: stars */
+.fx-stars i { width: calc(10px + var(--s) * 14px); aspect-ratio: 1; background: rgb(var(--c)); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: fxStar calc(3s + var(--r) * 4s) ease-in-out calc(var(--y) * -7s) infinite; }
+@keyframes fxStar { 0% { transform: translate3d(0, 30px, 0) scale(0.2); opacity: 0; } 50% { transform: translate3d(0, -10px, 0) scale(1) rotate(45deg); opacity: 1; } 100% { transform: translate3d(0, -50px, 0) scale(0.2) rotate(90deg); opacity: 0; } }
+
+/* Life: bubbles */
+.fx-bubbles i { top: 104%; width: calc(14px + var(--s) * 34px); aspect-ratio: 1; border-radius: 50%; border: 1.5px solid rgba(var(--c), 0.7); background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), transparent 35%); animation: fxBubble calc(8s + var(--r) * 9s) ease-in calc(var(--y) * -17s) infinite; }
+@keyframes fxBubble { from { transform: translate3d(0, 0, 0); } 33% { transform: translate3d(22px, -38vh, 0); } 66% { transform: translate3d(-18px, -76vh, 0); } to { transform: translate3d(8px, -118vh, 0); opacity: 0.2; } }
+
+/* Summary: copper embers */
+.fx-embers i { top: calc(60% + var(--y) * 40%); width: calc(2px + var(--s) * 4px); aspect-ratio: 1; background: rgb(var(--c)); box-shadow: 0 0 8px 3px rgba(var(--c), 0.6); animation: fxEmber calc(2.2s + var(--r) * 3s) ease-out calc(var(--x) * -5s) infinite; }
+@keyframes fxEmber { from { transform: translate3d(0, 0, 0); opacity: 0; } 20% { opacity: 1; } to { transform: translate3d(calc((var(--s) - 0.5) * 120px), -34vh, 0); opacity: 0; } }
+
+/* Wallet page: coins turning */
+.fx-coins i { width: calc(18px + var(--s) * 18px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, rgb(var(--c)) 45%, #9a6b10); border: 2px solid #ffe59a; opacity: 0.6; animation: fxCoin calc(3s + var(--r) * 3s) linear calc(var(--y) * -6s) infinite; }
+@keyframes fxCoin { 0% { transform: translate3d(0, 0, 0) rotateY(0deg); } 50% { transform: translate3d(0, -26px, 0) rotateY(180deg); } 100% { transform: translate3d(0, 0, 0) rotateY(360deg); } }
+
+/* Categories: confetti */
+.fx-confetti i { top: -6%; width: 9px; height: 15px; border-radius: 2px; background: rgb(var(--c)); animation: fxConfetti calc(5s + var(--r) * 6s) linear calc(var(--y) * -11s) infinite; }
+.fx-confetti i:nth-child(3n) { --c: 90, 200, 255; }
+.fx-confetti i:nth-child(3n + 1) { --c: 255, 120, 150; }
+@keyframes fxConfetti { from { transform: translate3d(0, 0, 0) rotate3d(1, 1, 0.4, 0deg); } to { transform: translate3d(calc((var(--s) - 0.5) * 100px), 115vh, 0) rotate3d(1, 1, 0.4, 900deg); } }
+
+/* Account: aurora */
+.fx-aurora i { left: calc(var(--x) * 100% - 190px); top: calc(var(--i) * 26% - 120px); width: 380px; height: 300px; background: radial-gradient(closest-side, rgba(var(--c), 0.5), transparent); animation: fxAurora calc(9s + var(--r) * 6s) ease-in-out calc(var(--i) * -3s) infinite alternate; }
+.fx-aurora i:nth-child(even) { --c: 60, 220, 200; }
+@keyframes fxAurora { from { transform: translate3d(-90px, -30px, 0) scale(0.8) rotate(-12deg); } to { transform: translate3d(100px, 60px, 0) scale(1.25) rotate(14deg); } }
+
+/* Security: radar */
+.fx-radar i { left: calc(50% - 230px); top: calc(40% - 230px); width: 460px; aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(var(--c), 0.8); box-shadow: inset 0 0 30px rgba(var(--c), 0.35); animation: fxRadar 4.8s ease-out calc(var(--i) * -1.2s) infinite; }
+@keyframes fxRadar { from { transform: scale(0.08); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+
+/* Trash: things crumbling away */
+.fx-dust i { width: calc(3px + var(--s) * 6px); aspect-ratio: 1; background: rgba(var(--c), 0.85); animation: fxDust calc(4s + var(--r) * 5s) ease-in calc(var(--x) * -9s) infinite; }
+@keyframes fxDust { from { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; } 25% { opacity: 0.9; } to { transform: translate3d(30px, 180px, 0) rotate(160deg) scale(0.2); opacity: 0; } }
+
+/* Bot: paper planes */
+.fx-planes i { left: -40px; top: calc(12% + var(--y) * 85%); width: 28px; height: 22px; background: linear-gradient(135deg, #fff, rgb(var(--c))); clip-path: polygon(0 40%, 100% 0, 62% 100%, 46% 62%); animation: fxPlane calc(6s + var(--r) * 6s) linear calc(var(--x) * -12s) infinite; }
+@keyframes fxPlane { from { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(270px, -110px, 0) rotate(-6deg); } to { transform: translate3d(560px, -190px, 0); } }
+
+/* Slip import: scanning beam */
+.fx-scan i { left: 0; top: -14%; width: 100%; height: 110px; background: linear-gradient(transparent, rgba(var(--c), 0.34)); border-bottom: 2px solid rgb(var(--c)); animation: fxScan 3.8s ease-in-out calc(var(--i) * -1.9s) infinite alternate; }
+@keyframes fxScan { to { transform: translate3d(0, 108vh, 0); } }
+
+/* Vault: combination dials */
+.fx-dials i { left: calc(var(--x) * 100% - 90px); top: calc(var(--i) * 27% - 40px); width: 180px; aspect-ratio: 1; border-radius: 50%; border: 9px dashed rgba(var(--c), 0.28); animation: fxDial 6s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--i) * -1.4s) infinite; }
+@keyframes fxDial { 0%, 10% { transform: rotate(0deg); } 40%, 55% { transform: rotate(150deg); } 85%, 100% { transform: rotate(-30deg); } }
+
+.fx.is-paused i, html[style*='overflow: hidden'] .v17-shell > .fx i { animation-play-state: paused; }
+
+/* ---------- How each page arrives ---------- */
+.v17-shell[data-tab='overview'] .v17-pane:not([hidden]) > * > * { animation: inZoom 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.v17-shell[data-tab='wallets'] .v17-pane:not([hidden]) > * > * { animation: inDeal 0.62s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards; }
+.v17-shell[data-tab='goals'] .v17-pane:not([hidden]) > * > * { animation: inBounce 0.66s cubic-bezier(0.2, 0.8, 0.3, 1.35) backwards; }
+.v17-shell[data-tab='ai'] .v17-pane:not([hidden]) > * > * { animation: inFocus 0.7s ease-out backwards; }
+.sheet-body:has(> .pg-hero) > :not(.fx, .pg-hero) { animation: inUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s backwards; }
+.legacy-overlay > div:last-child > * > * { animation: inUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.legacy-overlay[data-page='appointments'] > div:last-child > * > *, .sheet-body:has(> .pg-hero[data-page='bot']) > :not(.pg-hero) { animation-name: inLeft; }
+.legacy-overlay[data-page='reportsTab'] > div:last-child > * > *, .sheet-body:has(> .pg-hero[data-page='reports']) > :not(.pg-hero) { animation-name: inGrow; }
+.legacy-overlay[data-page='goalsFull'] > div:last-child > * > *, .sheet-body:has(> .pg-hero[data-page='categories']) > :not(.pg-hero) { animation-name: inBounce; }
+.sheet-body:has(> .pg-hero[data-page='wallets']) > :not(.pg-hero) { animation-name: inDeal; }
+.sheet-body:has(> .pg-hero[data-page='security']) > :not(.pg-hero), .sheet-body:has(> .pg-hero[data-page='batch']) > :not(.pg-hero) { animation-name: inFocus; }
+.v17-pane > * > :nth-child(2), .legacy-overlay > div:last-child > * > :nth-child(2) { animation-delay: 0.07s !important; }
+.v17-pane > * > :nth-child(3), .legacy-overlay > div:last-child > * > :nth-child(3) { animation-delay: 0.14s !important; }
+.v17-pane > * > :nth-child(n + 4), .legacy-overlay > div:last-child > * > :nth-child(n + 4) { animation-delay: 0.21s !important; }
+@keyframes inZoom { from { opacity: 0; transform: scale(0.88); } }
+@keyframes inDeal { from { opacity: 0; transform: translate3d(0, 46px, 0) rotate(-3deg); } }
+@keyframes inBounce { from { opacity: 0; transform: translate3d(0, 56px, 0) scale(0.94); } }
+@keyframes inFocus { from { opacity: 0; transform: scale(1.07); } }
+@keyframes inUp { from { opacity: 0; transform: translate3d(0, 28px, 0); } }
+@keyframes inLeft { from { opacity: 0; transform: translate3d(-48px, 0, 0); } }
+@keyframes inGrow { from { opacity: 0; transform: scaleY(0.82); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx { display: none; }
+  .v17-pane > * > *, .sheet-body > *, .legacy-overlay > div > * > * { animation: none !important; }
+}

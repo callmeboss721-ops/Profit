@@ -34,6 +34,7 @@ import './styles/ce-v29-vault.css';
 import './styles/ce-v30-pages.css';
 import './styles/ce-v27-slips.css';
 import './styles/ce-v32-wall.css';
+import './styles/ce-v33-fx.css';
 import App from './App';
 import { triggerHapticRipple } from './lib/ce-empire-v10-vfx-engine';
 import { StoreProvider } from './lib/store';

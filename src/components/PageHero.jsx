@@ -3,6 +3,7 @@ import { useStore } from '../lib/store';
 import { periodTotals, scopeBalance } from '../lib/calc';
 import { splitAppointments, timeText, ymd } from '../lib/appointments';
 import { TH_MONTHS_SHORT, fmtTHB } from '../lib/format';
+import PageFx from './PageFx';
 import { SCENES } from './PageScenes';
 
 const shortDay = (d) => {
@@ -161,8 +162,11 @@ export default function PageHero({ page }) {
   const line = useHeroLine(page);
   const data = useSceneData(page);
   const Scene = SCENES[page];
+  if (page === 'vault') return <PageFx page="vault" />;
   if (!line || !Scene) return null;
   return (
+    <>
+    <PageFx page={page === 'wallets' ? 'walletsPage' : page} />
     <section className="pg-hero" data-page={page}>
       <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
       <div className="v29-hero-text">
@@ -170,5 +174,6 @@ export default function PageHero({ page }) {
         <strong className="num">{line[1]}</strong>
       </div>
     </section>
+    </>
   );
 }
