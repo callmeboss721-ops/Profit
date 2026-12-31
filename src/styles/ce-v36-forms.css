@@ -1,0 +1,115 @@
+/* v36: compact forms. Every entry form fits about one phone screen: paired fields, sideways rows instead of
+   tall grids, optional fields folded away, and the save button always in reach. Scoped to .form-kit. */
+.stack.form-kit { gap: 10px; }
+
+/* Keyboard on iOS: --kb comes from src/lib/keyboard.js */
+.sheet:not(.full) { bottom: var(--kb, 0px); max-height: calc(92dvh - var(--kb, 0px)); }
+
+/* ---------- Save bar ---------- */
+.sheet-body:has(> .form-kit) { padding-bottom: 0; scroll-padding-bottom: 84px; }
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  margin: 0 -16px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, transparent, #060b16 14px);
+}
+:root[data-theme='daylight'] .form-actions { background: linear-gradient(180deg, transparent, #f8fafd 14px); }
+.form-actions > button { flex: 1; min-width: 0; }
+.form-actions > .btn-danger,
+.form-actions > .c-btn-line { flex: 0 0 auto; width: auto; padding: 0 18px; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* ---------- Fields ---------- */
+.form-kit .field { gap: 4px; }
+.form-kit .field input:not([type='file']),
+.form-kit .field select,
+.form-kit .c-input:not(textarea):not(.c-amount-input) { min-height: 46px; height: 46px; }
+.form-kit textarea.c-input { min-height: 64px; }
+.form-kit .form-head { min-height: 26px; }
+.form-kit .form-head .link { position: relative; min-height: 26px !important; font-size: 13px; }
+.form-kit .form-head .link::after { content: ''; position: absolute; inset: -9px -6px; }
+.form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.form-pair > * { min-width: 0; width: 100%; }
+.form-kit .pick-btn { min-height: 52px; padding: 7px 10px; gap: 9px; }
+.form-kit .pick-btn .col { min-width: 0; line-height: 1.3; }
+
+/* ---------- Amount ---------- */
+.stack.form-amount { gap: 8px; }
+.form-amount-box { position: relative; flex: 1; min-width: 0; }
+.form-amount-box > span { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); }
+.form-amount-box > input { width: 100%; height: 56px; padding-left: 38px; }
+.form-amount-box > span:empty + input { padding-left: 15px; }
+.form-amount-box > input::placeholder { font-size: 17px; font-weight: 600; }
+.form-amount select { flex: 0 0 96px; width: 96px; height: 56px; padding-left: 12px; font-weight: 700; }
+.form-kit .c-chips { scroll-padding: 0 12px; overscroll-behavior-x: contain; }
+.form-kit .c-chips > * { flex: 0 0 auto; }
+.form-kit .f-chip { white-space: nowrap; }
+
+/* ---------- Category and brand tiles ---------- */
+.form-kit .ce-tile-grid { gap: 8px; margin-top: 0; }
+.form-kit .grid-cats > button { padding: 7px 4px 4px; gap: 2px; min-height: 68px; }
+.form-kit .cats-all { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.form-kit .cats-slide,
+.form-kit .merchant-strip {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* Tiles run to the edge of the sheet, so a cut-off tile shows there is more */
+  width: auto;
+  margin-right: -16px;
+  padding-right: 16px;
+}
+.form-kit .cats-slide { grid-template-rows: repeat(2, auto); grid-auto-columns: 78px; }
+.form-kit .merchant-strip { grid-auto-columns: 84px; }
+.form-kit .cats-slide::-webkit-scrollbar,
+.form-kit .merchant-strip::-webkit-scrollbar { display: none; }
+/* One line with room above and below, or Thai tone marks and lower vowels get cut */
+.form-kit .cats-slide > button > .ce-tile-label,
+.form-kit .merchant-strip .m-chip > .ce-tile-label { display: block; white-space: nowrap; text-overflow: ellipsis; line-height: 1.7; padding: 0 1px; }
+.form-kit .merchant-strip .m-chip { min-height: 76px; padding: 7px 5px; gap: 4px; font-size: 11.5px; }
+:root[data-theme='daylight'] .form-kit .ce-glass-tile { background: #ffffff; border-color: var(--line); color: var(--text); }
+:root[data-theme='daylight'] .form-kit .ce-glass-tile.on { background: #fbf1d3; border-color: #c9962c; color: #6c4e08; }
+.form-kit .channel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.form-kit .ch-btn { min-height: 54px !important; padding: 6px 2px; font-size: 11px; }
+
+/* ---------- Note, date, photo, transfer route ---------- */
+.form-note { position: relative; }
+.form-note > textarea { display: block; width: 100%; min-height: 46px; max-height: 120px; padding: 11px 14px; line-height: 1.45; resize: none; field-sizing: content; }
+.form-note > :not(textarea) { position: absolute; left: 9px; top: 9px; z-index: 1; }
+.form-note > :not(textarea) + textarea { padding-left: 46px; }
+.form-date { position: relative; cursor: pointer; }
+.form-date > input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+.form-date:focus-within { border-color: rgba(231, 193, 90, 0.7); box-shadow: 0 0 0 3px rgba(231, 193, 90, 0.18); }
+.form-photo { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.form-photo img { display: block; width: 46px; height: 46px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.form-route { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); align-items: center; }
+.form-route .pick-btn { min-height: 60px; }
+.form-swap { position: relative; z-index: 1; width: 44px; height: 44px; margin: 0 -7px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); transition: transform 0.2s ease; }
+.form-swap img { transform: rotate(-90deg); }
+.form-swap:active { transform: rotate(180deg); }
+
+/* ---------- Folded optional fields ---------- */
+.form-more { border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, 0.03); scroll-margin-top: 4px; }
+.form-more-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 14px; text-align: left; font-size: 14px; font-weight: 600; }
+.form-more-head > small { flex: 1; min-width: 0; text-align: right; font-size: 12.5px; font-weight: 400; color: var(--text-2); }
+.form-more-head > img { transition: transform 0.22s ease; }
+.form-more.open .form-more-head > img { transform: rotate(90deg); }
+.form-more-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.22s ease; }
+.form-more.open .form-more-fold { grid-template-rows: 1fr; }
+.form-more-body { min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 0 14px; }
+.form-more.open .form-more-body { padding-block: 4px 14px; }
+.form-more .merchant-strip { margin-right: -14px; padding-right: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .form-more-fold, .form-more-head > img, .form-swap { transition: none; }
+}
+
+/* Transfer fee: its name stays in the box after a number is typed */
+.form-fee { position: relative; display: block; }
+.form-fee > span { position: absolute; left: 14px; top: 6px; font-size: 11.5px; pointer-events: none; z-index: 1; }
+.form-fee > input { width: 100%; height: 100%; min-height: 52px; padding: 20px 14px 4px; }
