@@ -7,7 +7,7 @@ import { CategoryIcon, Menu26Icon } from '../components/ui';
 import { CeIcon3D } from '../components/ui/icon-3d';
 import DailyQuote from '../components/DailyQuote';
 import EmpireHero from '../components/EmpireHero';
-import { BalanceScrubber, CategoryRing, ForecastArc, Odometer, SpendBars, StreakWidget } from '../components/V22Widgets';
+import { BalanceScrubber, CategoryRing, ForecastArc, SpendBars, StreakWidget } from '../components/V22Widgets';
 import V17QuickCapture from '../components/V17QuickCapture';
 
 const FILTERS = [
@@ -64,15 +64,12 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
   return (
     <div className="v17-stack" data-layer="screen/overview">
       <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
-        <EmpireHero count={activeTx.length} label={legend.map((l) => `${l.label} ${l.value}`).join(', ')}>
-          <span className="v22-gauge-label">ใช้ได้วันนี้</span>
-          <span className={`v22-gauge-amt v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>
-            <Odometer text={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')} />
-          </span>
-          <span className="v22-gauge-sub">
-            จาก <span className={`v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>{fmtTHB(Math.round(pulse.liquid)).replace(/\.\d+$/, '')}</span>
-          </span>
-        </EmpireHero>
+        <EmpireHero
+          count={activeTx.length}
+          hide={hide}
+          amount={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}
+          total={fmtTHB(Math.round(pulse.liquid)).replace(/\.\d+$/, '')}
+        />
         <ul className="v22-legend emp-bars">
           {legend.map((l) => (
             <li key={l.tone}>

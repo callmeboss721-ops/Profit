@@ -11,14 +11,15 @@ const BUILDINGS = [
 const src = (n) => `/assets/ui/v35/${n}.webp`;
 const place = (b) => ({ left: `${b.x}%`, bottom: `${b.bottom}%`, width: `${b.w}%` });
 
-export default function EmpireHero({ count, label, children }) {
+export default function EmpireHero({ count, amount, total, hide }) {
+  const blur = `v17-blur ${hide ? 'is-hidden' : ''}`;
   const built = BUILDINGS.filter((b) => count >= b.at);
   const next = BUILDINGS.find((b) => count < b.at);
   // Back buildings are painted first, so the ones in front overlap them.
   const painted = [...built].sort((a, b) => b.bottom - a.bottom);
   return (
-    <div className="emp" role="img" aria-label={label}>
-      <div className="emp-stage" aria-hidden="true">
+    <div className="emp">
+      <div className="emp-stage">
         <i className="emp-glow" />
         <i className="emp-cloud" /><i className="emp-cloud is-b" />
         <span className="emp-bird" /><span className="emp-bird is-b" />
@@ -37,13 +38,22 @@ export default function EmpireHero({ count, label, children }) {
             <i className="emp-dust is-loop" />
           </span>
           {count > 0 && <span className="emp-coins"><i /><i /><i /><i /></span>}
+          {/* The figure is set into the cliff, so it floats with the island. */}
+          <div className="emp-plaque">
+            <span className="emp-plaque-label">ใช้ได้วันนี้</span>
+            <span className={`emp-figure ${blur}`} style={{ '--n': Math.max(7, amount.length) }} aria-hidden={hide || undefined}>
+              <b>{amount}</b>
+            </span>
+            <span className="emp-plaque-sub">
+              จาก <span className={blur} aria-hidden={hide || undefined}>{total}</span>
+            </span>
+          </div>
         </div>
       </div>
       <p className="emp-level">
         <b>อาณาจักรเลเวล {built.length + 1}</b>
         <span>{next ? `บันทึกอีก ${next.at - count} รายการ สร้าง${next.name}` : 'สร้างครบทุกหลังแล้ว'}</span>
       </p>
-      <div className="emp-core">{children}</div>
     </div>
   );
 }
