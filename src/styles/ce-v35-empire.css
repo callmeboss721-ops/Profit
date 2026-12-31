@@ -76,3 +76,16 @@ html[style*='overflow: hidden'] .emp-stage *, .v17-shell:has(~ .legacy-overlay) 
 .pg-hero .emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { .pg-isle { animation: none; } }
 .pg-hero .pg-block small { color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+
+/* The wallet, goal and AI tabs stand on the same island. */
+.isle-stage { position: relative; width: 100%; height: 268px; }
+.isle-stage .pg-isle { top: 88px; }
+.isle-top { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; justify-content: center; align-items: flex-end; height: 170px; }
+.isle-top > img { height: 150px; width: auto; margin-bottom: 6px; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.3)); }
+.isle-stage .emp-plaque { bottom: 4px; width: min(290px, 100%); z-index: 2; }
+.isle-stage .emp-figure { max-width: 100%; font-size: clamp(1.05rem, calc(132cqw / var(--n)), 2.2rem); }
+.isle-stage .emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+.isle-mini { position: relative; display: grid; justify-items: center; }
+.isle-mini-land { position: absolute; left: 50%; top: 62%; width: 230px; max-width: none; margin-left: -115px; z-index: 0; pointer-events: none; }
+.isle-mini .v22-holo-stage { z-index: 1; }
+.emp-plaque.isle-flat { position: relative; left: auto; bottom: auto; transform: perspective(520px) rotateX(11deg); width: min(280px, 100%); margin: 46px auto 4px; }
