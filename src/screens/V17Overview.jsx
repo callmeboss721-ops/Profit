@@ -7,6 +7,7 @@ import { CategoryIcon, Menu26Icon } from '../components/ui';
 import { CeIcon3D } from '../components/ui/icon-3d';
 import DailyQuote from '../components/DailyQuote';
 import CityHero from '../components/CityHero';
+import LivingWorld3D from '../components/LivingWorld3D';
 import { BalanceScrubber, CategoryRing, ForecastArc, SpendBars, StreakWidget } from '../components/V22Widgets';
 import V17QuickCapture from '../components/V17QuickCapture';
 
@@ -64,6 +65,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
   return (
     <div className="v17-stack" data-layer="screen/overview">
       <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
+        <LivingWorld3D go={go} />
         <CityHero
           hide={hide}
           amount={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}
