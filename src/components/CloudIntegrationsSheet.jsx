@@ -1,3 +1,4 @@
+import { CFO_BASIS } from '../lib/cfoQA';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { scopeBalance, periodTotals, walletBalance, walletBalanceTHB, txTHB } from '../lib/calc';
@@ -173,7 +174,7 @@ export default function CloudIntegrationsSheet({ onClose }) {
         geminiApiKey: geminiKey.trim() || undefined,
       });
       if (res.interactionId) setLastInteractionId(res.interactionId);
-      setMessages((prev) => [...prev, { role: 'assistant', text: res.reply, mode: res.mode }]);
+      setMessages((prev) => [...prev, { role: 'assistant', text: `${res.reply}\n${CFO_BASIS}`, mode: res.mode }]);
     } catch (err) {
       toast(err.message || 'เกิดข้อผิดพลาดในการวิเคราะห์ AI');
     } finally {

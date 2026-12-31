@@ -318,7 +318,7 @@ export default function App() {
         )}
         {visitedTabs.has('ai') && (
           <TabPane active={tab === 'ai'} dir={tabDir}>
-            <V17AiCfo openCloudHub={common.openCloudHub} />
+            <V17AiCfo openCloudHub={common.openCloudHub} openQuickAdd={openQuickAdd} openBudget={common.openBudget} go={go} />
           </TabPane>
         )}
       </main>
