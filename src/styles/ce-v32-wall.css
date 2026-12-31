@@ -1,0 +1,20 @@
+/* A clean midnight backdrop behind every screen (dark theme): smooth navy, one soft gold light from above,
+   a cool glow from below and a hairline arc. Gradients only, so there is no picture to load. */
+:root[data-theme='slate'] {
+  --wall:
+    radial-gradient(120% 52% at 50% -8%, rgba(232, 190, 110, 0.2), rgba(232, 190, 110, 0.05) 48%, transparent 70%),
+    radial-gradient(circle at 50% -38%, transparent 0 calc(70vh - 1px), rgba(240, 208, 140, 0.16) 70vh, transparent calc(70vh + 1px)),
+    radial-gradient(90% 46% at 100% 104%, rgba(64, 110, 190, 0.17), transparent 70%),
+    linear-gradient(180deg, #0c1426 0%, #080e1c 46%, #050912 100%);
+}
+:root[data-theme='slate'] .v17-shell[data-tab]::before,
+:root[data-theme='slate'] .legacy-overlay,
+:root[data-theme='slate'] .sheet,
+:root[data-theme='slate'] .pin-screen { background: var(--wall); }
+
+/* The header stays solid over scrolling content, then fades out */
+:root[data-theme='slate'] .v17-shell[data-tab] .v17-top::before { background: linear-gradient(180deg, rgba(10, 17, 32, 0.98) 74%, transparent); }
+
+/* Less going on behind the content: fainter rays and effects */
+.v29-vault[data-tab='overview'] .v29-rays { opacity: 0.22; }
+.fx { opacity: 0.6; }
