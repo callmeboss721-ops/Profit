@@ -33,39 +33,6 @@ export function useSceneInput(variant) {
         })),
       };
     }
-    if (variant === 'graph') {
-      const now = new Date();
-      const n = Math.max(2, now.getDate());
-      const inBy = Array(n).fill(0);
-      const outBy = Array(n).fill(0);
-      for (const tx of s.activeTx) {
-        const at = new Date(tx.date);
-        if (at.getMonth() !== now.getMonth() || at.getFullYear() !== now.getFullYear() || at.getDate() > n) continue;
-        const amount = Number(tx.amountTHB ?? tx.amount) || 0;
-        if (tx.type === 'income') inBy[at.getDate() - 1] += amount;
-        else if (tx.type === 'expense') outBy[at.getDate() - 1] += amount;
-      }
-      const running = (list) => list.reduce((acc, v) => [...acc, (acc[acc.length - 1] || 0) + v], []);
-      const income = running(inBy);
-      const expense = running(outBy);
-      const { rows = [] } = expenseByCategory(s.activeTx, s.categories, s.fxMap);
-      const spent = rows.reduce((a, r) => a + r.amount, 0) || 1;
-      // The last two weeks of the month so far, one column a day.
-      const from = Math.max(0, n - 14);
-      return {
-        income,
-        expense,
-        inInfo: { label: 'รับเข้าเดือนนี้', text: fmtTHB(income[n - 1]) },
-        outInfo: { label: 'จ่ายออกเดือนนี้', text: fmtTHB(expense[n - 1]) },
-        days: outBy.slice(from).map((v, i) => ({ label: `จ่ายวันที่ ${from + i + 1}`, text: fmtTHB(v), value: v })),
-        shares: rows.slice(0, 3).map((r, i) => ({
-          label: r.cat?.name || 'ไม่ระบุหมวด',
-          text: fmtTHB(r.amount),
-          share: r.amount / spent,
-          color: tint(r.cat?.color, i),
-        })),
-      };
-    }
     if (variant === 'vault') {
       return {
         core: { label: 'เงินรวมทุกกระเป๋า', text: fmtTHB(scopeBalance(s.activeWallets, s.activeTx, null, s.fxMap)) },

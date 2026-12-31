@@ -26,13 +26,22 @@
 .emp-figure.is-hidden { filter: blur(9px); }
 .emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 
-.flow { width: 100%; margin-top: 14px; }
-.flow h3 { display: flex; align-items: center; gap: 12px; margin: 0 2px 8px; font-size: 0.86rem; }
-.flow h3 span { margin-right: auto; }
-.flow h3 i { display: flex; align-items: center; gap: 5px; font-size: 0.68rem; font-style: normal; font-weight: 500; color: var(--text-2); }
-.flow h3 i::before { content: ''; width: 9px; height: 9px; border-radius: 3px; }
-.flow .is-in::before { background: #16c4b4; }
-.flow .is-out::before { background: #8a5cf0; }
+/* The overview's city: a rendered picture with the person's own figures laid over it. */
+.cart { position: relative; width: 100%; max-width: 420px; margin-top: 8px; }
+.cart > img { display: block; width: 100%; height: auto; }
+.cart-hit { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
+.cart-hit:focus-visible { outline: 2px solid #5fdcff; }
+.cart-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
+.cart-line line { stroke: #7fe9ff; stroke-width: 1.5px; }
+.cart-dot { position: absolute; z-index: 4; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #12c2d6, 0 0 16px 6px rgba(95, 220, 255, 0.7); pointer-events: none; animation: cartIn 0.35s ease; }
+.cart-tag { position: absolute; z-index: 5; left: 0; top: 2%; max-width: 46%; display: flex; flex-direction: column; padding: 7px 12px 8px; border-radius: 14px; background: rgba(12, 22, 42, 0.82); border: 1px solid rgba(127, 233, 255, 0.45); box-shadow: 0 8px 22px rgba(0, 6, 20, 0.45); color: #fff; pointer-events: none; }
+.cart-tag.is-right { left: auto; right: 0; }
+.cart-tag span { font-size: 0.66rem; color: #b9c8e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-tag b { font-size: 1.05rem; line-height: 1.3; white-space: nowrap; }
+.cart-tag em { font-size: 0.62rem; font-style: normal; color: #7fe9ff; }
+.cart-hint { margin: 2px 0 0; font-size: 0.68rem; color: var(--text-2); text-align: center; }
+@keyframes cartIn { from { opacity: 0; transform: scale(0.4); } }
+@media (prefers-reduced-motion: reduce) { .cart-dot { animation: none; } }
 
 .v22-podium.is-pair { justify-content: center; gap: 48px; margin-bottom: 10px; }
 

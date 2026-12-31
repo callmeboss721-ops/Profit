@@ -5,10 +5,10 @@
  */
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight,
-  DoubleSide, EdgesGeometry, ExtrudeGeometry, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh,
+  DoubleSide, EdgesGeometry, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh,
   LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
   NeutralToneMapping, OctahedronGeometry, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
-  Points, PointsMaterial, Raycaster, Scene, ShadowMaterial, Shape, SphereGeometry, TorusGeometry, Vector2,
+  Points, PointsMaterial, Raycaster, Scene, ShadowMaterial, SphereGeometry, TorusGeometry, Vector2,
   Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -228,64 +228,6 @@ const BUILDERS = {
     };
   },
 
-  // Money in and money out this month as two glossy ribbons, daily spending as glass columns.
-  graph(root, M, d) {
-    board(root, M, 3.4);
-    const picks = [];
-    const n = d.income.length; // one point a day, month to date
-    const cols = d.days.length;
-    const X = (i, of = n) => -1.35 + (2.7 * i) / Math.max(1, of - 1);
-    const top = Math.max(1, ...d.income, ...d.expense);
-    const rise = [];
-    const ribbon = (values, color, z, info) => {
-      const shape = new Shape();
-      shape.moveTo(X(0), 0);
-      const Y = (v) => 0.07 + 1.25 * (v / top);
-      shape.lineTo(X(0), Y(values[0]));
-      for (let i = 1; i < n; i++) {
-        const mid = (X(i - 1) + X(i)) / 2;
-        shape.bezierCurveTo(mid, Y(values[i - 1]), mid, Y(values[i]), X(i), Y(values[i]));
-      }
-      shape.lineTo(X(n - 1), 0);
-      const geo = new ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: true, bevelSize: 0.028, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 10 });
-      const mat = paint(color, { roughness: 0.22, emissive: new Color(color), emissiveIntensity: 0.14 });
-      const m = add(root, geo, mat, 0, 0, z);
-      m.userData = { info, lit: [mat], mark: { x: X(n - 1), z: z + 0.1, w: 0.3, h: Y(values[n - 1]), top: Y(values[n - 1]) + 0.08 } };
-      m.scale.y = 0.001;
-      rise.push([m, rise.length * 0.18]);
-      picks.push(m);
-      return m;
-    };
-    ribbon(d.income, 0x16c4b4, -0.34, d.inInfo);
-    const out = ribbon(d.expense, 0x8a5cf0, 0.1, d.outInfo);
-    const most = Math.max(1, ...d.days.map((x) => x.value));
-    const glass = paint(0x8fb8f0, { transparent: true, opacity: 0.62, roughness: 0.12 });
-    d.days.forEach((day, i) => {
-      const bar = block(root, glass.clone(), Math.min(0.12, 2.2 / cols), 0.1 + 1.0 * (day.value / most), 0.12, X(i, cols), 0, -0.95);
-      bar.userData = { info: day, lit: [bar.material], mark: { x: X(i, cols), z: -0.95, w: 0.2, h: 0.1 + day.value / most, top: 0.2 + day.value / most } };
-      picks.push(bar);
-    });
-    // One ring per big category, its arc showing the share of this month's spending.
-    (d.shares || []).slice(0, 3).forEach((c, i) => {
-      const x = -0.95 + i * 0.95;
-      add(root, new TorusGeometry(0.23, 0.062, 14, 48), M.white, x, 0.065, 1.02).rotation.x = Math.PI / 2;
-      const arc = add(root, new TorusGeometry(0.23, 0.075, 14, 48, Math.max(0.15, c.share) * Math.PI * 2), paint(c.color), x, 0.09, 1.02);
-      arc.rotation.x = -Math.PI / 2;
-      arc.userData = { info: c, mark: { x, z: 1.02, w: 0.6, h: 0.2, top: 0.3 } };
-      picks.push(arc);
-    });
-    return {
-      picks,
-      first: out,
-      tick(t, age) {
-        for (const [m, delay] of rise) {
-          const k = Math.min(1, Math.max(0, (age - delay) / 1));
-          m.scale.y = Math.max(0.001, 1 - (1 - k) ** 3);
-        }
-      },
-    };
-  },
-
   // A strongroom with one stack of coins per wallet around it.
   vault(root, M, d) {
     board(root, M, 3.4);
@@ -397,7 +339,6 @@ const BUILDERS = {
 const FRAMING = {
   plinth: [2.55, 1.6, -0.1, 33],
   city: [2.8, 2.15, 0.25, 36],
-  graph: [2.25, 1.65, 0.45, 24],
   vault: [2.3, 1.55, 0.3, 32],
   crystal: [2.0, 1.95, 1.1, 22],
   orb: [2.0, 1.75, 1.0, 22],
@@ -481,9 +422,8 @@ export function mountScene(canvas, { variant, data, onPick, onAnchor, stopped })
   };
 
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const sway = variant === 'graph';
-  let angle = sway ? -0.42 : Math.PI / 4 - 0.12;
-  let spin = still || sway ? 0 : 0.05;
+  let angle = Math.PI / 4 - 0.12;
+  let spin = still ? 0 : 0.05;
   let drag = null;
   let busy = false;
   let seen = true;
@@ -525,8 +465,7 @@ export function mountScene(canvas, { variant, data, onPick, onAnchor, stopped })
       age += gap;
       if (!drag) {
         angle += spin * dt;
-        spin += ((sway ? 0 : 0.05) - spin) * Math.min(1, dt * 1.5);
-        if (sway) angle += (-0.42 + Math.sin(clock * 0.35) * 0.14 - angle) * Math.min(1, dt * 0.8);
+        spin += (0.05 - spin) * Math.min(1, dt * 1.5);
       }
     }
     root.rotation.y = angle;
