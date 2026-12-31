@@ -15,6 +15,10 @@ export default function CityHero({ amount, total, hide }) {
           จาก <span className={blur} aria-hidden={hide || undefined}>{total}</span>
         </span>
       </div>
+      <section className="flow" aria-label="กระแสเงินเดือนนี้">
+        <h3><span>กระแสเงินเดือนนี้</span><i className="is-in">รับ</i><i className="is-out">จ่าย</i></h3>
+        <Stage3D variant="graph" hint="แตะกราฟ แท่งรายวัน หรือวงหมวด" />
+      </section>
     </div>
   );
 }

@@ -176,7 +176,7 @@ export default function PageHero({ page }) {
         <Stage3D variant={LIVE[page]} />
       ) : (
         <>
-          {page !== 'life' && <img className="pg-isle" src="/assets/ui/v40/plinth.webp" alt="" draggable={false} />}
+          {page !== 'life' && <img className="pg-isle" src="/assets/ui/v41/plinth.webp" alt="" draggable={false} />}
           <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
         </>
       )}
