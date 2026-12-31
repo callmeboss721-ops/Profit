@@ -114,6 +114,16 @@ export function createSupabaseRemote(client, userId) {
     async downloadSlip(id) {
       return check(await slips().download(`${userId}/${id}`));
     },
+    /** Removes the slip images, then the account itself (its records go with it). */
+    async deleteAccount() {
+      for (;;) {
+        const files = check(await slips().list(userId, { limit: 100 }));
+        if (!files.length) break;
+        const gone = check(await slips().remove(files.map((f) => `${userId}/${f.name}`)));
+        if (!gone.length) throw new Error('slip images were not removed');
+      }
+      check(await client.rpc('delete_my_account'));
+    },
   };
 }
 
@@ -145,6 +155,14 @@ export function claimDevice(userId) {
     throw err;
   }
   window.localStorage.setItem(OWNER_KEY, userId);
+}
+
+/** After the account is deleted: forget it here, and erase this device's data too when asked. */
+export function forgetAccount(userId, { eraseDevice }) {
+  const mine = [SESSION_KEY, OWNER_KEY, metaKey(userId)];
+  for (const k of Object.keys(window.localStorage)) {
+    if (mine.includes(k) || (eraseDevice && k.startsWith('ce_'))) window.localStorage.removeItem(k);
+  }
 }
 
 /** One full sync: pull, merge, push, then move slip images to the cloud to free browser storage. */

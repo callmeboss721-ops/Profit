@@ -1,3 +1,5 @@
+import { IS_STORE_APP, WEB_ORIGIN } from '../lib/storeApp';
+import { PRIVACY_ENGLISH, PRIVACY_SECTIONS } from '../lib/privacyText';
 import CityPicker from '../components/CityPicker.jsx';
 import SkinPicker from '../components/SkinPicker.jsx';
 import { skinFor } from '../lib/skins.js';
@@ -89,7 +91,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
   const [ownerAliasesDraft, setOwnerAliasesDraft] = useState(settings.ownerAliases || '');
   const [geminiKeyDraft, setGeminiKeyDraft] = useState(settings.geminiApiKey || '');
   const isIosSafari = typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.navigator.standalone;
-  const [canInstall, setCanInstall] = useState(() => Boolean(typeof window !== 'undefined' && (window.__ceInstallPrompt || isIosSafari)));
+  const [canInstall, setCanInstall] = useState(() => !IS_STORE_APP && Boolean(typeof window !== 'undefined' && (window.__ceInstallPrompt || isIosSafari)));
   const fileRef = useRef();
 
   useEffect(() => {
@@ -214,7 +216,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
       hint: vaultCount > 0 ? `${vaultCount} รายการ` : 'AES-256',
       onClick: openVault,
     },
-    {
+    openCloudHub && {
       id: 'cloud_ai_hub',
       menu26: 'menu-ai',
       tint: 'bento-tint-sky',
@@ -241,7 +243,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
       hint: 'Executive',
       onClick: openExecutiveBrief,
     },
-  ];
+  ].filter(Boolean);
 
   const menuGroups = [
     {
@@ -299,8 +301,8 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
         { id: 'recurring', menu26: 'menu-recurring', label: 'รายการประจำอัตโนมัติ', hint: `${activeRecurring.length} รายการ`, onClick: () => go('recurring') },
         { id: 'categories', menu26: 'menu-categories', label: 'หมวดหมู่รายรับ-รายจ่าย', hint: `${categories.filter((c) => !c.deletedAt).length} หมวด`, onClick: () => go('categories') },
         { id: 'budgets_jump', menu26: 'menu-budgets', label: 'งบประมาณรายเดือน', hint: `${budgets.filter((b) => !b.deletedAt).length} งบ`, onClick: () => go('budgets') },
-        { id: 'bot', menu26: 'menu-bot', label: 'บอทแจ้งเตือน & สั่งด่วน Telegram', hint: botConfigured ? 'เชื่อมต่อแล้ว' : 'ตั้งค่า', onClick: () => go('bot') },
-      ],
+        !IS_STORE_APP && { id: 'bot', menu26: 'menu-bot', label: 'บอทแจ้งเตือน & สั่งด่วน Telegram', hint: botConfigured ? 'เชื่อมต่อแล้ว' : 'ตั้งค่า', onClick: () => go('bot') },
+      ].filter(Boolean),
     },
     {
       title: 'ความปลอดภัย & ข้อมูลส่วนตัว',
@@ -578,6 +580,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
               />
             </section>
 
+            {!IS_STORE_APP && (
             <section className="card stack" style={{ gap: 8 }}>
               <span style={{ fontWeight: 600 }}>2. Gemini API Key สำหรับ AI Vision ขั้นสูง (ไม่บังคับ)</span>
               <span className="label-xs" style={{ lineHeight: 1.5 }}>
@@ -592,6 +595,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
                 onChange={(e) => setGeminiKeyDraft(e.target.value)}
               />
             </section>
+            )}
 
             <button
               type="button"
@@ -664,33 +668,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
 }
 
 function PrivacyPolicySheet({ onClose }) {
-  const sections = [
-    {
-      n: 1,
-      title: 'การใช้งานเฉพาะเจ้าของบัญชี',
-      body: 'OS EMPIRE ออกแบบสำหรับการบันทึกรายรับ-รายจ่ายส่วนบุคคล ตรวจสอบตัวตนด้วยลายเซ็นดิจิทัล Telegram initData (HMAC-SHA256) ที่ฝั่งเซิร์ฟเวอร์ทุกคำขอ และรองรับการล็อกเฉพาะ OWNER_TELEGRAM_ID รวมถึงรหัส PIN ส่วนตัว',
-    },
-    {
-      n: 2,
-      title: 'การจัดเก็บข้อมูลและสลิปแบบส่วนตัว',
-      body: 'ข้อมูลธุรกรรม วอลเล็ท หมวดหมู่ และงบประมาณถูกจัดเก็บในฐานข้อมูล SQLite แยกตามรหัสผู้ใช้ ไฟล์รูปสลิปถูกเก็บแยกในพื้นที่ Private นอกโฟลเดอร์สาธารณะ เข้าดูได้เฉพาะเจ้าของบัญชีเท่านั้น และเก็บเลขบัญชีเฉพาะ 4 ตัวท้าย',
-    },
-    {
-      n: 3,
-      title: 'การไม่แชร์ข้อมูลและไม่มีโฆษณา',
-      body: 'แอปไม่มีโฆษณา ไม่มี SDK ติดตามพฤติกรรมของบุคคลที่สาม และไม่แชร์ ขาย หรือส่งต่อข้อมูลทางการเงินของคุณให้แก่บุคคลภายนอก',
-    },
-    {
-      n: 4,
-      title: 'ไฟล์สำรองข้อมูลและ CSV',
-      body: 'คุณสามารถส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON และส่งออกรายงานเป็นไฟล์ CSV (UTF-8) ได้ด้วยตนเองตลอดเวลา',
-    },
-    {
-      n: 5,
-      title: 'การปกป้องข้อมูลจากการลบโดยไม่ตั้งใจ',
-      body: 'การลบรายการในแอปเป็นการย้ายไปยังถังขยะ (Soft Delete) พร้อมบันทึกประวัติการแก้ไข (Audit History) เพื่อให้คุณกู้คืนข้อมูลกลับมาได้เสมอ และการอัปเดตเวอร์ชันจะไม่ลบข้อมูลเดิมของคุณ',
-    },
-  ];
+  const sections = PRIVACY_SECTIONS;
 
   return (
     <Sheet title="นโยบายความเป็นส่วนตัว" onClose={onClose} full>
@@ -701,13 +679,13 @@ function PrivacyPolicySheet({ onClose }) {
             <span style={{ fontWeight: 600 }}>ข้อมูลส่วนตัวสำหรับคุณเท่านั้น</span>
           </div>
           <p className="label" style={{ margin: 0 }}>
-            OS EMPIRE เป็นแอปบันทึกรายรับ-รายจ่ายส่วนบุคคล ข้อมูลและรูปสลิปทั้งหมดอยู่ภายใต้การควบคุมของคุณ ไม่มีโฆษณาและไม่มีการวิเคราะห์ข้อมูลโดยบุคคลที่สาม
+            OS EMPIRE เป็นแอปบันทึกรายรับ-รายจ่ายส่วนบุคคล ข้อมูลอยู่ในเครื่องของคุณ และขึ้นคลาวด์เฉพาะเมื่อคุณล็อกอิน ไม่มีโฆษณาและไม่มีตัวติดตามพฤติกรรม
           </p>
         </section>
 
-        {sections.map((s) => (
-          <div key={s.n} className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
-            <span className="step-num">{s.n}</span>
+        {sections.map((s, i) => (
+          <div key={s.title} className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
+            <span className="step-num">{i + 1}</span>
             <div className="col grow" style={{ gap: 4 }}>
               <h3 className="h2">{s.title}</h3>
               <p className="label" style={{ margin: 0, lineHeight: 1.6 }}>{s.body}</p>
@@ -718,10 +696,11 @@ function PrivacyPolicySheet({ onClose }) {
         <section className="card stack" style={{ gap: 8 }}>
           <h3 className="h2 en">Privacy Policy — English Summary</h3>
           <p className="label" style={{ margin: 0, lineHeight: 1.6 }}>
-            OS EMPIRE is a private personal finance tracker built as a Telegram Mini App. Every request is authenticated on the server via Telegram initData HMAC-SHA256 verification (plus optional PIN lock). All records and attached slip images are stored privately in an isolated SQLite database and private slip storage accessible only to the account owner. There are no ads, no third-party analytics, and full JSON backup & CSV export are available anytime.
+            {PRIVACY_ENGLISH}
           </p>
         </section>
 
+        <a className="c-link" href={`${WEB_ORIGIN}/privacy.html`} target="_blank" rel="noreferrer" style={{ alignSelf: 'center' }}>อ่านฉบับเต็มบนเว็บ</a>
         <p className="disclaimer">{DISCLAIMER}</p>
       </div>
     </Sheet>

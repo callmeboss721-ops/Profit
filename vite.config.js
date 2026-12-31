@@ -3,8 +3,14 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+// The Google Play and App Store build (npm run build:store) carries no code from other sites.
+const storeHtml = {
+  name: 'store-html',
+  transformIndexHtml: (html) => html.replace(/\s*<script[^>]*telegram\.org[^>]*><\/script>/, '').replace(/\s*<link rel="manifest"[^>]*>/, ''),
+};
+
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), mode === 'store' && storeHtml],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   base: './',
   build: {
@@ -25,4 +31,4 @@ export default defineConfig({
     },
   },
   preview: { host: true, port: 4173, allowedHosts: true },
-});
+}));

@@ -12,6 +12,7 @@ const TxForm = lazy(() => import('./components/forms').then((m) => ({ default: m
 const TxDetail = lazy(() => import('./components/forms').then((m) => ({ default: m.TxDetail })));
 const WalletForm = lazy(() => import('./components/forms').then((m) => ({ default: m.WalletForm })));
 import CeV17Dock, { V17_TABS } from './components/CeV17Dock';
+import { IS_STORE_APP } from './lib/storeApp';
 import V17Overview from './screens/V17Overview';
 import V17Wallets from './screens/V17Wallets';
 import V17Goals from './screens/V17Goals';
@@ -251,7 +252,7 @@ export default function App() {
     openRunway: () => { sfx.sheetOpen(); setRunwayOpen(true); },
     openExecutiveBrief: () => { sfx.sheetOpen(); setBriefOpen(true); },
     openVault: () => setLegacy('vault'),
-    openCloudHub: () => { sfx.sheetOpen(); setCloudHubOpen(true); },
+    openCloudHub: IS_STORE_APP ? undefined : () => { sfx.sheetOpen(); setCloudHubOpen(true); },
     openBudget: () => setBudgetOpen(true),
   };
 
@@ -374,7 +375,7 @@ export default function App() {
             openSoundStudio={() => { setAppMenu(false); setSoundStudio(true); }}
             openRunway={() => { setAppMenu(false); setRunwayOpen(true); }}
             openExecutiveBrief={() => { setAppMenu(false); setBriefOpen(true); }}
-            openCloudHub={() => { setAppMenu(false); setCloudHubOpen(true); }}
+            openCloudHub={IS_STORE_APP ? undefined : () => { setAppMenu(false); setCloudHubOpen(true); }}
             openCloudAccount={() => { setAppMenu(false); setCloudOpen(true); }}
             openRules={() => { setAppMenu(false); setRulesOpen(true); }}
             openSearch={() => { setAppMenu(false); setSearch(true); }}
@@ -670,11 +671,13 @@ function CommandMenuSheet({
         </div>
 
         <div className="inset-group">
-          <button type="button" className="inset-row" onClick={() => go('bot')}>
-            <Menu26Icon name="act-cloud-sync" size={34} />
-            <span className="grow" style={{ fontWeight: 500 }}>บอท Telegram &amp; สรุปอัตโนมัติ</span>
-            <PngIcon name="chevron-right" size={15} />
-          </button>
+          {!IS_STORE_APP && (
+            <button type="button" className="inset-row" onClick={() => go('bot')}>
+              <Menu26Icon name="act-cloud-sync" size={34} />
+              <span className="grow" style={{ fontWeight: 500 }}>บอท Telegram &amp; สรุปอัตโนมัติ</span>
+              <PngIcon name="chevron-right" size={15} />
+            </button>
+          )}
           <button type="button" className="inset-row" onClick={() => go('security')}>
             <Menu26Icon name="menu-security" size={34} />
             <span className="grow" style={{ fontWeight: 500 }}>PIN ล็อกแอป</span>

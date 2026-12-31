@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from './store';
-import { cloudAvailable, claimDevice, createSupabaseRemote, getCloudClient, hasStoredCloudSession, setSlipRemote, syncOnce, takeLinkError } from './cloudSync';
+import { IS_STORE_APP, WEB_ORIGIN } from './storeApp';
+import { cloudAvailable, claimDevice, createSupabaseRemote, forgetAccount, getCloudClient, hasStoredCloudSession, setSlipRemote, syncOnce, takeLinkError } from './cloudSync';
 
 const CloudCtx = createContext({ enabled: false });
 export const useCloud = () => useContext(CloudCtx);
@@ -38,8 +39,9 @@ export function CloudProvider({ children }) {
 
   const running = useRef(null);
   const again = useRef(false);
+  const deleting = useRef(false);
   const syncNow = useCallback(() => {
-    if (!userId || !remoteRef.current) return Promise.resolve(false);
+    if (!userId || !remoteRef.current || deleting.current) return Promise.resolve(false);
     if (running.current) {
       again.current = true;
       return running.current;
@@ -135,7 +137,7 @@ export function CloudProvider({ children }) {
       if (err) throw new Error(thaiError(err));
       return data;
     };
-    const redirect = () => window.location.origin + window.location.pathname;
+    const redirect = () => (IS_STORE_APP ? `${WEB_ORIGIN}/` : window.location.origin + window.location.pathname);
     return {
       enabled,
       user,
@@ -168,6 +170,20 @@ export function CloudProvider({ children }) {
       async signOut() {
         await syncNow();
         await call((auth) => auth.signOut({ scope: 'local' }));
+      },
+      /** Deletes the cloud account for good. Asks for the password again so a borrowed phone cannot do it. */
+      async deleteAccount(password, { eraseDevice }) {
+        const { user: me } = await call((auth) => auth.signInWithPassword({ email: user.email, password }));
+        deleting.current = true;
+        try {
+          await running.current;
+          await remoteRef.current.deleteAccount();
+        } catch {
+          deleting.current = false;
+          throw new Error('ลบบัญชีไม่สำเร็จ บัญชีของคุณยังอยู่ กรุณาลองใหม่');
+        }
+        forgetAccount(me.id, { eraseDevice });
+        window.location.reload();
       },
     };
   }, [enabled, user, status, error, lastSyncAt, recovery, linkError, syncNow, connect]);

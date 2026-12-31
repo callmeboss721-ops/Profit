@@ -1,3 +1,4 @@
+import { IS_STORE_APP } from '../lib/storeApp';
 import { FormActions } from '../components/formKit';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
@@ -576,7 +577,7 @@ export function AdvancedReportsPage({ onClose }) {
 </body>
 </html>`;
 
-    const win = window.open('', '_blank');
+    const win = IS_STORE_APP ? null : window.open('', '_blank');
     if (win && win.document) {
       win.document.open();
       win.document.write(html);
@@ -593,7 +594,9 @@ export function AdvancedReportsPage({ onClose }) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `ce-statement-${from}-to-${to}.html`;
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       toast('ดาวน์โหลดไฟล์ Statement (เปิดเพื่อสั่งพิมพ์เป็น PDF ได้ทันที)');
     }
@@ -816,10 +819,10 @@ export function SecurityPinPage({ onClose }) {
 
         <section className="card stack" style={{ gap: 8 }}>
           <span style={{ fontWeight: 600 }}>มาตรฐานความปลอดภัยระบบ</span>
-          <span className="label">• ตรวจ Telegram initData HMAC-SHA256 ด้วย BOT_TOKEN ที่เซิร์ฟเวอร์ทุกครั้ง</span>
-          <span className="label">• รหัส PIN จัดเก็บแบบ Salted Scrypt Hash และจำกัดจำนวนครั้งที่เดาผิด</span>
-          <span className="label">• ไฟล์สลิปเก็บในพื้นที่ส่วนตัว เข้าดูได้เฉพาะเจ้าของบัญชี</span>
-          <span className="label">• ปิดบังเลขบัญชีอัตโนมัติใน Log และเก็บเฉพาะเลขท้าย 4 ตัว</span>
+          <span className="label">• PIN ล็อกหน้าจอแอปในเครื่องนี้ ไม่ใช่รหัสของบัญชีคลาวด์</span>
+          <span className="label">• ไม่เก็บตัวเลข PIN ไว้ตรง ๆ เก็บเป็นค่าที่แปลงแล้ว</span>
+          <span className="label">• รูปสลิปบนคลาวด์เปิดได้เฉพาะบัญชีของคุณ</span>
+          <span className="label">• ลืม PIN แล้วกู้คืนไม่ได้ ควรสำรองข้อมูลไว้</span>
         </section>
       </div>
     </Sheet>

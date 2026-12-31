@@ -8,3 +8,4 @@ data
 results.json
 .env*
 base44/.app.jsonc
+dist-store

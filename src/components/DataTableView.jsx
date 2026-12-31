@@ -182,7 +182,7 @@ export default function DataTableView({ rows = [], fxMap, hide = false, yearForm
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
     toast(`ส่งออก CSV เฉพาะที่เลือก (${picked.length} รายการ) แล้ว`);
   };
 

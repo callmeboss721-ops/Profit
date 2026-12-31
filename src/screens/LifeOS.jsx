@@ -1,3 +1,4 @@
+import { IS_STORE_APP } from '../lib/storeApp';
 import { FormActions, MoreFields } from '../components/formKit';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
@@ -1775,6 +1776,8 @@ function LifeSyncSheet({ onClose, go }) {
           </div>
         </section>
 
+        {!IS_STORE_APP && (
+          <>
         <section className="card stack" style={{ gap: 10 }}>
           <div className="between">
             <div className="row" style={{ gap: 10 }}>
@@ -1975,6 +1978,8 @@ function LifeSyncSheet({ onClose, go }) {
             </button>
           )}
         </section>
+          </>
+        )}
       </div>
     </Sheet>
   );

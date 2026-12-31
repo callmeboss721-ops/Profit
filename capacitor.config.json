@@ -1,0 +1,11 @@
+{
+  "appId": "app.osempire.finance",
+  "appName": "OS EMPIRE",
+  "webDir": "dist-store",
+  "backgroundColor": "#050d1b",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 400, "backgroundColor": "#050d1b" },
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover", "style": "DARK" }
+  }
+}

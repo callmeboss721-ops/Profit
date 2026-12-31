@@ -111,10 +111,10 @@ export const ManifestHeroCard: React.FC<ManifestHeroCardProps> = ({
               onClick={momentum.onOpenSync}
               className="mf-hero-subbtn"
               style={{ minHeight: 32, padding: '0 9px', borderRadius: 999, fontSize: 11, whiteSpace: 'nowrap' }}
-              title="ตั้งค่าซิงก์ปฏิทิน Notion และ Telegram"
+              title="ตั้งค่าซิงก์ปฏิทิน"
             >
               <Link2 size={12} />
-              <span>Cal · Notion</span>
+              <span>ปฏิทิน</span>
             </button>
           )}
         </div>
