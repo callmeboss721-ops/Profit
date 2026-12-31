@@ -1,3 +1,5 @@
+import { m } from 'framer-motion';
+import { PAGE_IN } from '../lib/motion';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { logoUrl, ceBrandUrl, findProvider } from '../lib/logos';
@@ -630,7 +632,7 @@ export function Sheet({ title, onClose, children, full = false, right, hero }) {
   return createPortal(
     <>
       <div className="backdrop" style={{ zIndex: zBase }} onClick={onClose} />
-      <section className={`sheet ce-kit ${full ? 'full' : ''}`} style={{ zIndex: zBase + 1 }} role="dialog" aria-modal="true" aria-label={title}>
+      <m.section {...(full ? PAGE_IN : {})} className={`sheet ce-kit ${full ? 'full' : ''}`} style={{ zIndex: zBase + 1 }} role="dialog" aria-modal="true" aria-label={title}>
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
           <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">
@@ -643,7 +645,7 @@ export function Sheet({ title, onClose, children, full = false, right, hero }) {
           {hero && <PageHero page={hero} />}
           {children}
         </div>
-      </section>
+      </m.section>
     </>,
     document.body,
   );

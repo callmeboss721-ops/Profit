@@ -122,3 +122,8 @@
   .fx { display: none; }
   .v17-pane > * > *, .sheet-body > *, .legacy-overlay > div > * > * { animation: none !important; }
 }
+
+/* Sliding tabs never add sideways scroll; the dim behind a sheet fades in. */
+.v17-shell > main { overflow-x: clip; }
+.backdrop { animation: inFade 0.25s ease-out both; }
+@keyframes inFade { from { opacity: 0; } }

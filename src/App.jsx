@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, m } from 'framer-motion';
+import { PAGE_IN, PAGE_OUT, SPRING } from './lib/motion';
 import { useStore } from './lib/store';
 import { useCloud } from './lib/cloudAccount';
 import { fmtCurrency, dateTimeLabel } from './lib/format';
@@ -91,11 +93,27 @@ const LEGACY_SCREENS = {
   account: 'เมนูและตั้งค่า',
 };
 
+/** A main tab: it slides in from the side of the dock that was tapped. It stays mounted when hidden. */
+function TabPane({ active, dir, children }) {
+  return (
+    <m.div
+      className="v17-pane"
+      hidden={!active}
+      initial={dir === 0 ? false : undefined}
+      animate={active && dir !== 0 ? { x: [dir * 40, 0], opacity: [0, 1] } : { x: 0, opacity: 1 }}
+      transition={SPRING}
+    >
+      {children}
+    </m.div>
+  );
+}
+
 export default function App() {
   const { ready, authError, hasPin, pinUnlocked, reload, notifications, settings, updateSettings } = useStore();
   const [tab, setTab] = useState('overview');
   const [visitedTabs, setVisitedTabs] = useState(() => new Set(['overview']));
   const scrollPosRef = useRef({ overview: 0 });
+  const [tabDir, setTabDir] = useState(0);
   const [page, setPage] = useState(null);
   const [legacy, setLegacy] = useState(null);
   const [txForm, setTxForm] = useState(null);
@@ -132,6 +150,7 @@ export default function App() {
       next.add(nextTab);
       return next;
     });
+    setTabDir(V17_TABS.findIndex((t) => t.id === nextTab) > V17_TABS.findIndex((t) => t.id === tab) ? 1 : -1);
     setTab(nextTab);
     requestAnimationFrame(() => {
       window.scrollTo(0, scrollPosRef.current[nextTab] || 0);
@@ -284,23 +303,25 @@ export default function App() {
       <TxBurst />
 
       <main>
-        <div className="v17-pane" hidden={tab !== 'overview'}>
-          <V17Overview {...common} />
-        </div>
+        {visitedTabs.has('overview') && (
+          <TabPane active={tab === 'overview'} dir={tabDir}>
+            <V17Overview {...common} />
+          </TabPane>
+        )}
         {visitedTabs.has('wallets') && (
-          <div className="v17-pane" hidden={tab !== 'wallets'}>
+          <TabPane active={tab === 'wallets'} dir={tabDir}>
             <V17Wallets openWalletManager={() => setPage('wallets')} />
-          </div>
+          </TabPane>
         )}
         {visitedTabs.has('goals') && (
-          <div className="v17-pane" hidden={tab !== 'goals'}>
+          <TabPane active={tab === 'goals'} dir={tabDir}>
             <V17Goals />
-          </div>
+          </TabPane>
         )}
         {visitedTabs.has('ai') && (
-          <div className="v17-pane" hidden={tab !== 'ai'}>
+          <TabPane active={tab === 'ai'} dir={tabDir}>
             <V17AiCfo openCloudHub={common.openCloudHub} />
-          </div>
+          </TabPane>
         )}
       </main>
 
@@ -321,8 +342,9 @@ export default function App() {
         {page === 'trash' && <TrashAndHistoryPage onClose={() => setPage(null)} />}
         {page === 'bot' && <BotSettingsPage onClose={() => setPage(null)} />}
 
+        <AnimatePresence>
         {legacy && (
-          <div className="legacy-overlay ce-kit" data-page={legacy}>
+          <m.div key={legacy} className="legacy-overlay ce-kit" data-page={legacy} {...PAGE_IN} exit={PAGE_OUT}>
             <div className="legacy-bar">
               <button type="button" className="c-icon-btn" onClick={() => setLegacy(null)} aria-label="ย้อนกลับ">
                 <PngIcon name="chevron-left" size={18} />
@@ -340,8 +362,9 @@ export default function App() {
               {legacy === 'goalsFull' && <Summary defaultView="goals" {...common} />}
               {legacy === 'account' && <Account {...common} />}
             </div>
-          </div>
+          </m.div>
         )}
+        </AnimatePresence>
 
         {appMenu && (
           <CommandMenuSheet
