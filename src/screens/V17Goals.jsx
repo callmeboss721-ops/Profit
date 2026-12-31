@@ -60,7 +60,7 @@ export default function V17Goals() {
   return (
     <div className="v17-stack" data-layer="screen/goals">
       <section aria-label="วินัยการเงิน" className="v22-hero">
-        <GoalArt />
+        <GoalArt game />
         <div className="v22-podium is-pair">
           <div className="v22-side">
             <RingGauge

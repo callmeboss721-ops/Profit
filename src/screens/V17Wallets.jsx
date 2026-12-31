@@ -147,7 +147,7 @@ export default function V17Wallets({ openWalletManager }) {
           hide={hide}
           sub={`${activeWallets.length} กระเป๋า · ${currencyCount} สกุลเงิน · ${activeTx.length} รายการ`}
         >
-          <VaultArt />
+          <VaultArt game />
         </IsleStage>
         {rows.length > 0 && <WalletDeck rows={rows} hide={hide} onOpen={setEditing} />}
       </section>

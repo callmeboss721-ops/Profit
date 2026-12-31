@@ -187,7 +187,7 @@ export default function V17AiCfo({ openCloudHub }) {
     <div className="v17-stack" data-layer="screen/ai-cfo">
       <section aria-label="ผู้ช่วยการเงิน" className="v22-hero">
         <IsleStage label="ใช้ได้วันนี้" hide={hide} value={hide ? '฿ ••••' : fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}>
-          <AiArt busy={Boolean(thinking)} />
+          <AiArt game busy={Boolean(thinking)} />
         </IsleStage>
         <h2 className="v22-headline">วันนี้ให้ช่วยดูเรื่องอะไร</h2>
         <p className="v17-note">คำตอบคิดจากรายการที่คุณบันทึกไว้</p>

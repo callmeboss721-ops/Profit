@@ -16,7 +16,7 @@
 .cart-hit { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
 .cart-hit:focus-visible { outline: 2px solid #5fdcff; }
 .cart-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
-.cart-line line { stroke: #7fe9ff; stroke-width: 1.5px; }
+.cart-line polyline { fill: none; stroke: #7fe9ff; stroke-width: 1.5px; stroke-linejoin: round; }
 .cart-dot { position: absolute; z-index: 4; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #12c2d6, 0 0 16px 6px rgba(95, 220, 255, 0.7); pointer-events: none; animation: cartIn 0.35s ease; }
 .cart-tag { position: absolute; z-index: 5; left: 0; top: 2%; max-width: 46%; display: flex; flex-direction: column; padding: 7px 12px 8px; border-radius: 14px; background: rgba(12, 22, 42, 0.82); border: 1px solid rgba(127, 233, 255, 0.45); box-shadow: 0 8px 22px rgba(0, 6, 20, 0.45); color: #fff; pointer-events: none; }
 .cart-tag.is-right { left: auto; right: 0; }
@@ -48,3 +48,49 @@
 :root[data-theme='daylight'] .tb-hex { stroke: rgba(20, 70, 130, 0.13); }
 
 @keyframes s3dTurn { to { transform: rotate(360deg); } }
+
+/* Dark theme: the figure cards are frosted navy glass with a thin gold edge. */
+:root:not([data-theme='daylight']) .emp-plaque { background: rgba(10, 18, 35, 0.86); border: 1px solid rgba(212, 175, 55, 0.55); box-shadow: 0 12px 26px rgba(0, 4, 16, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #f4f7fa; }
+:root:not([data-theme='daylight']) .emp-plaque .emp-plaque-label { color: #d4af37; }
+:root:not([data-theme='daylight']) .emp-plaque .emp-plaque-sub, :root:not([data-theme='daylight']) .emp-plaque .emp-plaque-sub span { color: #aebbd6; }
+:root:not([data-theme='daylight']) .emp-plaque .emp-figure, :root:not([data-theme='daylight']) .emp-plaque .emp-figure b { color: #f4f7fa; }
+
+/* The other places that can be tapped. */
+.cart-pin { position: absolute; z-index: 3; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #7fe9ff; box-shadow: 0 0 8px 2px rgba(95, 220, 255, 0.6); pointer-events: none; animation: cartPin 1.8s ease-in-out infinite; }
+@keyframes cartPin { 50% { transform: scale(1.5); opacity: 0.55; } }
+
+/* One effect per picture. Transform and opacity only. */
+.cart-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cart-fx i { position: absolute; left: calc(8% + var(--i) * 12%); opacity: 0; animation: fxRise 4.2s linear infinite; animation-delay: calc(var(--i) * -0.53s); }
+/* City: lights drifting up from the streets. */
+.cart-fx--city i { top: 70%; width: 3px; height: 14px; border-radius: 2px; background: linear-gradient(transparent, #7fe9ff); }
+/* Strongroom: gold glints. */
+.cart-fx--vault i { top: calc(42% + var(--i) * 3%); left: calc(24% + var(--i) * 7%); width: 10px; height: 10px; background: #ffe9a6; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: fxGlint 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.34s); }
+/* Summit: confetti falling past the flag. */
+.cart-fx--goal i { top: 4%; width: 5px; height: 9px; border-radius: 1px; background: #ffcf4d; animation-name: fxFall; }
+.cart-fx--goal i:nth-child(odd) { background: #5fe3ff; }
+/* AI: rings scanning the core. */
+.cart-fx--ai i { left: 26%; top: 10%; width: 48%; height: 12%; border: 1.5px solid #9ff3ff; border-radius: 50%; animation: fxScan 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); }
+.cart-fx--ai i:nth-child(n + 4) { display: none; }
+@keyframes fxRise { 15% { opacity: 0.9; } to { opacity: 0; transform: translateY(-150px); } }
+@keyframes fxGlint { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes fxFall { 12% { opacity: 1; } to { opacity: 0; transform: translateY(230px) rotate(420deg); } }
+@keyframes fxScan { 0% { opacity: 0; transform: translateY(0) scale(0.7); } 35% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(150px) scale(1.05); } }
+
+/* The level strip over each tab's picture, one colour per tab. */
+.lv { --c: #35d0f5; display: flex; align-items: center; gap: 10px; width: min(380px, 100%); box-sizing: border-box; padding: 8px 12px; border-radius: 16px; background: rgba(10, 18, 35, 0.86); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); color: #f4f7fa; text-align: left; }
+.lv--vault { --c: #3fdc97; }
+.lv--summit { --c: #f2c14e; }
+.lv--core { --c: #a78bfa; }
+:root[data-theme='daylight'] .lv { background: #fff; color: #13203c; }
+.lv-badge { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 12px; font-size: 1.15rem; background: color-mix(in srgb, var(--c) 22%, transparent); }
+.lv-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.lv-title { font-size: 0.74rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-bar { display: block; height: 6px; border-radius: 99px; overflow: hidden; background: rgba(128, 146, 180, 0.28); }
+.lv-bar i { display: block; height: 100%; background: var(--c); transform-origin: left; transition: transform 0.6s ease; }
+.lv-next { font-size: 0.64rem; opacity: 0.75; }
+.lv-num { flex: none; font-size: 0.95rem; color: var(--c); }
+:root[data-theme='daylight'] .lv-num { color: color-mix(in srgb, var(--c) 60%, #13203c); }
+.lv.is-up { animation: lvUp 0.7s ease 3; box-shadow: 0 0 22px var(--c); }
+@keyframes lvUp { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .cart-pin, .lv.is-up { animation: none; } .cart-fx { display: none; } }

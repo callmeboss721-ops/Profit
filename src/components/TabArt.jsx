@@ -1,5 +1,6 @@
 import { useSceneInput } from '../lib/sceneData';
 import ArtScene from './ArtScene';
+import LevelBar from './LevelBar';
 
 const CITY = { src: '/assets/ui/v42/city.webp', width: 1110, height: 1025 };
 const VAULT = { src: '/assets/ui/v43/vault.webp', width: 1000, height: 880 };
@@ -29,31 +30,46 @@ const STACKS = [
 ];
 
 /** Wallets: the open vault is everything, each coin stack one of the largest wallets. */
-export function VaultArt() {
+export function VaultArt({ game = false }) {
   const { data, hide } = useSceneInput('vault');
   const spots = [{ x: 57, y: 8.1, box: [26, 2, 57, 38], info: data.core }, ...data.wallets.slice(0, STACKS.length).map((w, i) => ({ ...STACKS[i], info: w }))];
-  return <ArtScene art={VAULT} spots={spots} hide={hide} lift hint="แตะกองเหรียญเพื่อดูแต่ละกระเป๋า" />;
+  return (
+    <>
+      {game && <LevelBar track="vault" />}
+      <ArtScene art={VAULT} spots={spots} hide={hide} lift fx="vault" hint="แตะกองเหรียญเพื่อดูแต่ละกระเป๋า" />
+    </>
+  );
 }
 
 /** Goals: the jar holds what is saved, the flag is what it has to reach. */
-export function GoalArt() {
+export function GoalArt({ game = false }) {
   const { data, hide } = useSceneInput('crystal');
   const spots = [
     { x: 73.9, y: 15.7, box: [57, 15, 33, 48], info: data.core },
     { x: 41.2, y: 1.8, box: [38, 0, 21, 22], info: data.target },
   ];
-  return <ArtScene art={GOAL} spots={spots} hide={hide} lift hint="แตะโหลหรือธงเพื่อดูยอด" />;
+  return (
+    <>
+      {game && <LevelBar track="summit" />}
+      <ArtScene art={GOAL} spots={spots} hide={hide} lift fx="goal" hint="แตะโหลหรือธงเพื่อดูยอด" />
+    </>
+  );
 }
 
 /** AI CFO: the sphere and what it reads. */
-export function AiArt({ busy = false }) {
+export function AiArt({ busy = false, game = false }) {
   const { data, hide } = useSceneInput('orb');
   const spots = [
     { x: 49.8, y: 1, box: [30, 0, 39, 45], info: data.core },
     { x: 13, y: 58, box: [7, 57, 12, 16], info: data.wallets },
     { x: 86.5, y: 57.6, box: [80, 56, 12, 16], info: data.goals },
   ];
-  return <ArtScene art={AI} spots={spots} hide={hide} lift busy={busy} hint={busy ? 'กำลังคิด...' : 'แตะลูกแก้วหรือกล่องข้อมูล'} />;
+  return (
+    <>
+      {game && <LevelBar track="core" />}
+      <ArtScene art={AI} spots={spots} hide={hide} lift busy={busy} fx="ai" hint={busy ? 'กำลังคิด...' : 'แตะลูกแก้วหรือกล่องข้อมูล'} />
+    </>
+  );
 }
 
 /** Overview and account: the bank is today's figure, each tower a spending category. */
@@ -61,5 +77,5 @@ export function CityArt() {
   const { data, hide } = useSceneInput('city');
   const towers = (data.towers || []).slice(0, TOWERS.length);
   const spots = [{ ...BANK, info: data.core }, ...towers.map((info, i) => ({ ...TOWERS[i], info }))];
-  return <ArtScene art={CITY} spots={spots} start={towers.length ? 1 : 0} hide={hide} hint="แตะตึกเพื่อดูรายจ่ายแต่ละหมวด" />;
+  return <ArtScene art={CITY} spots={spots} start={towers.length ? 1 : 0} hide={hide} fx="city" hint="แตะตึกเพื่อดูรายจ่ายแต่ละหมวด" />;
 }
