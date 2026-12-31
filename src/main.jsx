@@ -1,3 +1,4 @@
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/ibm-plex-sans-thai/400.css';
@@ -78,7 +79,11 @@ createRoot(document.getElementById('root')).render(
     <StoreProvider>
       <CloudProvider>
         <UiProvider>
-          <App />
+          <LazyMotion features={domAnimation}>
+            <MotionConfig reducedMotion="user">
+              <App />
+            </MotionConfig>
+          </LazyMotion>
         </UiProvider>
       </CloudProvider>
     </StoreProvider>
