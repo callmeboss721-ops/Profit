@@ -8,7 +8,7 @@ const BUILDINGS = [
   { id: 'bank', name: 'คลังสมบัติ', at: 6, x: 78, bottom: 33, w: 37 },
   { id: 'tower', name: 'หอคอย', at: 10, x: 15, bottom: 45, w: 17 },
 ];
-const src = (n) => `/assets/ui/v35/${n}.webp`;
+const src = (n) => `/assets/ui/v39/${n}.webp`;
 const place = (b) => ({ left: `${b.x}%`, bottom: `${b.bottom}%`, width: `${b.w}%` });
 
 export default function EmpireHero({ count, amount, total, hide }) {

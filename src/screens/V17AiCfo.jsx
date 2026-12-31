@@ -6,7 +6,6 @@ import { balanceTrend, computeCashflowPulse, expenseByCategory } from '../lib/ca
 import { fmtTHB } from '../lib/format';
 import { Menu26Icon } from '../components/ui';
 import { Curve } from '../components/V22Kit';
-import { HoloStage } from '../components/V22Widgets';
 
 const TOPICS = [
   { id: 'runway', label: 'เงินอยู่ได้นานแค่ไหน', icon: 'stat-cashflow-bars' },
@@ -186,8 +185,8 @@ export default function V17AiCfo({ openCloudHub }) {
   return (
     <div className="v17-stack" data-layer="screen/ai-cfo">
       <section aria-label="ผู้ช่วยการเงิน" className="v22-hero">
-        <IsleStage label="ใช้ได้วันนี้" hide={hide} value={hide ? '฿ ••••' : fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}>
-          <HoloStage icon="nav-ai-robot" size={132} busy={Boolean(thinking)} />
+        <IsleStage bare label="ใช้ได้วันนี้" hide={hide} value={hide ? '฿ ••••' : fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}>
+          <img className={thinking ? 'is-busy' : ''} src="/assets/ui/v39/desk.webp" alt="" draggable={false} />
         </IsleStage>
         <h2 className="v22-headline">วันนี้ให้ช่วยดูเรื่องอะไร</h2>
         <p className="v17-note">คำตอบคิดจากรายการที่คุณบันทึกไว้</p>

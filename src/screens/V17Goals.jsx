@@ -4,7 +4,6 @@ import { budgetLevel, categorySpent } from '../lib/calc';
 import { computeCashflowPulse, spendingStreak } from '../lib/cashflowPulse';
 import { daysInMonth, fmtTHB } from '../lib/format';
 import { RingGauge } from '../components/V22Kit';
-import { HoloStage } from '../components/V22Widgets';
 import GoalsAndDebts from './GoalsAndDebts';
 import Budgets from './Budgets';
 
@@ -72,7 +71,7 @@ export default function V17Goals() {
             </RingGauge>
             <span>{budget.cap > 0 ? 'ใช้งบไป' : 'ยังไม่ตั้งงบ'}</span>
           </div>
-          <span className="isle-mini"><img className="isle-mini-land" src="/assets/ui/v35/island.webp" alt="" draggable={false} /><HoloStage icon="nav-goals-trophy" size={124} /></span>
+          <span className="isle-mini"><img className="isle-piece" src="/assets/ui/v39/compass.webp" alt="" draggable={false} /></span>
           <div className="v22-side">
             <RingGauge
               size={86}

@@ -6,6 +6,9 @@ import { TH_MONTHS_SHORT, fmtTHB } from '../lib/format';
 import PageFx from './PageFx';
 import { SCENES } from './PageScenes';
 
+// Pages shown as one of the marble pieces, which carry their own plinth.
+const PIECES = { wallets: 'bank', summary: 'bank', goalsFull: 'compass', security: 'safe', account: 'desk' };
+
 const shortDay = (d) => {
   if (!d) return '';
   if (d === ymd()) return 'วันนี้';
@@ -167,9 +170,15 @@ export default function PageHero({ page }) {
   return (
     <>
     <PageFx page={page === 'wallets' ? 'walletsPage' : page} />
-    <section className="pg-hero" data-page={page}>
-      {page !== 'life' && <img className="pg-isle" src="/assets/ui/v35/island.webp" alt="" draggable={false} />}
-      <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
+    <section className={`pg-hero ${PIECES[page] ? 'is-piece' : ''}`} data-page={page}>
+      {PIECES[page] ? (
+        <img className="pg-piece" src={`/assets/ui/v39/${PIECES[page]}.webp`} alt="" draggable={false} />
+      ) : (
+        <>
+          {page !== 'life' && <img className="pg-isle" src="/assets/ui/v39/island.webp" alt="" draggable={false} />}
+          <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
+        </>
+      )}
       {/* The page's one line, set into the front of its island. */}
       <div className="emp-plaque">
         <span className="emp-plaque-label">{line[0]}</span>

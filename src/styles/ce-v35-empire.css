@@ -31,6 +31,8 @@
 .emp-plaque::before, .emp-plaque::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #d39a2a 60%, #6b4306); }
 .emp-plaque::before { left: 8px; }
 .emp-plaque::after { right: 8px; }
+/* v39: black marble, gold trim and a thin cyan line, from the reference pieces. */
+.emp-plaque { outline: 1px solid rgba(110, 220, 255, 0.55); outline-offset: -6px; }
 .emp-plaque-label, .emp-plaque-sub { font-size: 0.72rem; line-height: 1.3; color: #e6dcc4; font-variant-numeric: tabular-nums; }
 /* Depth comes from stacked shadows behind the gradient letters. */
 .emp-figure { display: block; white-space: nowrap; font-family: var(--font-num, inherit); font-size: min(2.35rem, calc(132cqw / var(--n))); line-height: 1.12; filter: drop-shadow(0 1px 0 #a8761d) drop-shadow(0 1px 0 #83590f) drop-shadow(0 1px 0 #5e3f08) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.6)); }
@@ -89,3 +91,16 @@ html[style*='overflow: hidden'] .emp-stage *, .v17-shell:has(~ .legacy-overlay) 
 .isle-mini-land { position: absolute; left: 50%; top: 62%; width: 230px; max-width: none; margin-left: -115px; z-index: 0; pointer-events: none; }
 .isle-mini .v22-holo-stage { z-index: 1; }
 .emp-plaque.isle-flat { position: relative; left: auto; bottom: auto; transform: perspective(520px) rotateX(11deg); width: min(280px, 100%); margin: 46px auto 4px; }
+
+/* v39 marble pieces standing on their own plinth */
+.isle-stage.is-bare { height: 288px; }
+.isle-stage.is-bare .isle-top { height: 210px; }
+.isle-stage.is-bare .isle-top > img { height: 204px; max-width: 100%; object-fit: contain; margin-bottom: 0; animation: pgFloat 7s ease-in-out infinite; }
+.isle-top > img.is-busy { animation: isleBusy 0.9s ease-in-out infinite alternate; }
+.isle-piece { width: min(176px, 40vw); height: auto; animation: pgFloat 7s ease-in-out infinite; }
+.isle-mini + .v22-side { align-self: center; }
+.emp-plaque.isle-flat { margin-top: 12px; }
+.pg-hero.is-piece { height: 276px; }
+.pg-piece { position: absolute; left: 50%; bottom: 40px; height: 230px; max-width: 100%; object-fit: contain; transform: translateX(-50%); }
+@keyframes isleBusy { from { filter: brightness(1); } to { filter: brightness(1.35) drop-shadow(0 0 14px rgba(90, 210, 255, 0.7)); } }
+@media (prefers-reduced-motion: reduce) { .isle-stage.is-bare .isle-top > img, .isle-piece, .isle-top > img.is-busy { animation: none; } }

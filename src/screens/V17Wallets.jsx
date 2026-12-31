@@ -140,12 +140,13 @@ export default function V17Wallets({ openWalletManager }) {
     <div className="v17-stack" data-layer="screen/wallets">
       <section aria-label="ทรัพย์สินรวมทุกกระเป๋า" className="v22-hero">
         <IsleStage
+          bare
           label="เงินรวมทุกกระเป๋า"
           value={hide ? '฿ ••••••' : `${signed(netWorth)}${fmtTHB(netWorth)}`}
           hide={hide}
           sub={`${activeWallets.length} กระเป๋า · ${currencyCount} สกุลเงิน · ${activeTx.length} รายการ`}
         >
-          <img src="/assets/ui/v35/bank.webp" alt="" draggable={false} />
+          <img src="/assets/ui/v39/bank.webp" alt="" draggable={false} />
         </IsleStage>
         {rows.length > 0 && <WalletDeck rows={rows} hide={hide} onOpen={setEditing} />}
       </section>
