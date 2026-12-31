@@ -195,8 +195,8 @@
 .v22-action-tile--gold { --t: #c99a2c; }
 .v22-action-tile--violet { --t: #8a4be0; }
 .v22-action .v22-action-tile img {
-  width: 48px;
-  height: 48px;
+  width: 62px;
+  height: 62px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -204,7 +204,7 @@
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.42));
   transition: transform 0.28s cubic-bezier(0.22, 1.28, 0.36, 1);
 }
-.v22-action:active .v22-action-tile img { transform: translateY(-3px) rotate(-6deg) scale(1.06); }
+.v22-action:active .v22-action-tile img { transform: translateY(-2px); }
 
 /* ---------- Balance curve ---------- */
 .v22-curve { display: block; width: 100%; height: auto; overflow: visible; }

@@ -60,22 +60,77 @@
 @keyframes cartPin { 50% { transform: scale(1.5); opacity: 0.55; } }
 
 /* One effect per picture. Transform and opacity only. */
+.cart { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out; }
+.cart > .cart-blur { position: absolute; inset: 0; z-index: 1; filter: blur(2px) brightness(0.82) saturate(0.85); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; -webkit-mask-image: radial-gradient(ellipse 14% 27% at var(--fx) var(--fy), transparent 65%, #000 100%); mask-image: radial-gradient(ellipse 14% 27% at var(--fx) var(--fy), transparent 65%, #000 100%); }
+.cart > .cart-blur.is-on { opacity: 1; }
+.cart-hit { z-index: 3; }
 .cart-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.cart-fx i { position: absolute; left: calc(8% + var(--i) * 12%); opacity: 0; animation: fxRise 4.2s linear infinite; animation-delay: calc(var(--i) * -0.53s); }
-/* City: lights drifting up from the streets. */
-.cart-fx--city i { top: 70%; width: 3px; height: 14px; border-radius: 2px; background: linear-gradient(transparent, #7fe9ff); }
-/* Strongroom: gold glints. */
+.cart-fx i { position: absolute; opacity: 0; }
+
+/* City: two lights run along the front roads, and the pool glimmers. */
+.cart-fx--city i:nth-child(-n + 4) { inset: 0; animation: roadL 5s linear infinite; animation-delay: calc(var(--i) * -2.5s); }
+.cart-fx--city i:nth-child(-n + 4)::after { content: ''; position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #c9f8ff; box-shadow: 0 0 9px 3px rgba(63, 224, 255, 0.75); }
+.cart-fx--city i:nth-child(n + 3):nth-child(-n + 4) { animation-name: roadR; }
+.cart-fx--city i:nth-child(5) { left: 56%; top: 74%; width: 18%; height: 8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 245, 255, 0.85), transparent); animation: water 3.4s ease-in-out infinite; }
+.cart-fx--city i:nth-child(n + 6) { display: none; }
+@keyframes roadL { from { opacity: 0; transform: translate(12%, 64%); } 15%, 85% { opacity: 1; } to { opacity: 0; transform: translate(46%, 83%); } }
+@keyframes roadR { from { opacity: 0; transform: translate(61%, 83%); } 15%, 85% { opacity: 1; } to { opacity: 0; transform: translate(93%, 70%); } }
+@keyframes water { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.8; transform: scale(1.05); } }
+
+/* Strongroom: gold glints, the picked stack hops, and a lock while the figures are hidden. */
 .cart-fx--vault i { top: calc(42% + var(--i) * 3%); left: calc(24% + var(--i) * 7%); width: 10px; height: 10px; background: #ffe9a6; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: fxGlint 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.34s); }
-/* Summit: confetti falling past the flag. */
-.cart-fx--goal i { top: 4%; width: 5px; height: 9px; border-radius: 1px; background: #ffcf4d; animation-name: fxFall; }
-.cart-fx--goal i:nth-child(odd) { background: #5fe3ff; }
-/* AI: rings scanning the core. */
-.cart-fx--ai i { left: 26%; top: 10%; width: 48%; height: 12%; border: 1.5px solid #9ff3ff; border-radius: 50%; animation: fxScan 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); }
-.cart-fx--ai i:nth-child(n + 4) { display: none; }
-@keyframes fxRise { 15% { opacity: 0.9; } to { opacity: 0; transform: translateY(-150px); } }
+.cart > .vx-bounce { position: absolute; inset: 0; width: 100%; z-index: 1; pointer-events: none; animation: vxHop 0.5s ease 2; }
+@keyframes vxHop { 40% { transform: translateY(-2.2%); } 70% { transform: translateY(0.4%); } }
+.vx-lock { position: absolute; left: 33%; top: 14%; width: 30%; height: 34%; z-index: 2; display: grid; place-items: center; border-radius: 22px; background: rgba(6, 16, 32, 0.88); border: 1px solid rgba(212, 175, 55, 0.6); pointer-events: none; animation: vxShut 0.35s ease; transform-origin: left; }
+.vx-lock i { font-style: normal; font-size: 1.6rem; }
+@keyframes vxShut { from { transform: scaleX(0); } }
+
+/* Summit: gold motes drift up, the jar glows to the share saved, the flag waves. */
+.cart-fx--goal i { left: calc(56% + var(--i) * 4.5%); top: 60%; width: 4px; height: 4px; border-radius: 50%; background: #ffe39a; box-shadow: 0 0 6px 2px rgba(255, 207, 77, 0.7); animation: fxRise 5.5s linear infinite; animation-delay: calc(var(--i) * -0.7s); }
+.cart-fx--goal i:nth-child(n + 8) { display: none; }
+@keyframes fxRise { 20% { opacity: 0.9; } to { opacity: 0; transform: translateY(-130px); } }
+.gx-jar { position: absolute; left: 59.5%; top: 29%; width: 27%; height: 32%; z-index: 1; pointer-events: none; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+.gx-jar i { position: absolute; inset: 0; transform-origin: bottom; background: linear-gradient(rgba(255, 224, 120, 0.75), rgba(255, 170, 20, 0.3) 45%, rgba(255, 170, 20, 0.45)); mix-blend-mode: multiply; transition: transform 0.9s ease; }
+.gx-level { position: absolute; left: 61%; width: 24%; height: 3.5%; z-index: 1; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff3b8; box-shadow: 0 0 10px 3px rgba(255, 196, 40, 0.75); pointer-events: none; animation: gxLevel 2.4s ease-in-out infinite alternate; }
+@keyframes gxLevel { from { opacity: 0.55; } to { opacity: 1; } }
+.cart > .gx-flag { position: absolute; left: 42.6%; top: 0; width: 17.4%; z-index: 1; pointer-events: none; transform-origin: left center; animation: gxWave 2.2s ease-in-out infinite alternate; }
+@keyframes gxWave { from { transform: skewY(-4deg) scaleX(1); } to { transform: skewY(4deg) scaleX(0.9); } }
+
+/* AI: two rings turn against each other round the sphere, faster while it thinks. */
+.ax-ring { position: absolute; left: 25%; top: -2%; width: 50%; aspect-ratio: 1; z-index: 2; pointer-events: none; transform: rotate(-16deg) scaleY(0.34); }
+.ax-ring--b { transform: rotate(22deg) scaleY(0.46); }
+.ax-ring i { display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: 2px dashed rgba(63, 224, 255, 0.75); animation: s3dTurn 14s linear infinite; }
+.ax-ring--b i { border-color: rgba(212, 175, 55, 0.8); animation-duration: 19s; animation-direction: reverse; }
+.cart.is-busy .ax-ring i { animation-duration: 2.6s; }
+.ax-bars { position: absolute; left: 41%; top: 20%; width: 18%; height: 13%; z-index: 2; display: flex; align-items: flex-end; gap: 8%; pointer-events: none; }
+.ax-bars i { flex: 1; height: 100%; transform-origin: bottom; background: #d9fbff; border-radius: 2px; animation: axBar 0.7s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.23s); }
+@keyframes axBar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
 @keyframes fxGlint { 0%, 100% { opacity: 0; transform: scale(0.3); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
-@keyframes fxFall { 12% { opacity: 1; } to { opacity: 0; transform: translateY(230px) rotate(420deg); } }
-@keyframes fxScan { 0% { opacity: 0; transform: translateY(0) scale(0.7); } 35% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(150px) scale(1.05); } }
+
+/* The advisor owl. */
+.owl { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+.owl-lean { width: 108px; flex: none; transform: perspective(600px) rotateY(var(--lx, 0deg)) rotateX(var(--ly, 0deg)) rotateZ(calc(var(--lx, 0deg) / 2)); transition: transform 0.3s ease-out; }
+.owl-float { position: relative; animation: owlFloat 4s ease-in-out infinite; }
+.owl-float img { display: block; width: 100%; height: auto; }
+.owl-lid { position: absolute; top: 21.5%; width: 12%; height: 7%; border-radius: 50%; background: linear-gradient(#56627a 0 55%, #8fe9ff 56% 63%, #3b475e 64%); box-shadow: inset 0 0 0 1px rgba(20, 28, 44, 0.6); transform: scaleY(0); transform-origin: top; animation: owlBlink 4.6s infinite; }
+.owl-lid--l { left: 57%; }
+.owl-lid--r { left: 81%; }
+.owl-glint { position: absolute; left: 80%; top: 19%; width: 15%; height: 11%; border-radius: 50%; background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%); opacity: 0; animation: owlGlint 5.5s ease-in-out infinite; }
+.owl p { margin: 0; max-width: 190px; font-size: 0.74rem; color: var(--text-2); text-align: left; }
+@keyframes owlFloat { 50% { transform: translateY(-5px); } }
+@keyframes owlBlink { 0%, 93%, 99%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+@keyframes owlGlint { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 1; } }
+
+/* Gold light sweeping round the plus button and across the four shortcuts; both sink a little when pressed. */
+.v17-fab::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; pointer-events: none; background: conic-gradient(transparent 0 70%, #fff6cf 85%, transparent 100%); -webkit-mask: radial-gradient(closest-side, transparent 84%, #000 86%); mask: radial-gradient(closest-side, transparent 84%, #000 86%); animation: s3dTurn 3.6s linear infinite; }
+.v22-action .v22-action-tile { position: relative; overflow: hidden; transition: transform 0.15s ease; }
+.v22-action .v22-action-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 236, 170, 0.45) 50%, transparent 62%); transform: translateX(-120%); animation: sweep 5s ease-in-out infinite; }
+.v22-action:active .v22-action-tile, .v17-fab:active { scale: 0.95; }
+@keyframes sweep { 0%, 65% { transform: translateX(-120%); } 90%, 100% { transform: translateX(120%); } }
+
+/* Overdrawn wallets: a faint rose shimmer. */
+.v22-metal-amt.is-neg { position: relative; overflow: hidden; }
+.v22-metal-amt.is-neg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 190, 204, 0.55) 50%, transparent 65%); transform: translateX(-120%); animation: sweep 4s ease-in-out infinite; }
 
 /* The level strip over each tab's picture, one colour per tab. */
 .lv { --c: #35d0f5; display: flex; align-items: center; gap: 10px; width: min(380px, 100%); box-sizing: border-box; padding: 8px 12px; border-radius: 16px; background: rgba(10, 18, 35, 0.86); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); color: #f4f7fa; text-align: left; }
@@ -93,7 +148,11 @@
 :root[data-theme='daylight'] .lv-num { color: color-mix(in srgb, var(--c) 60%, #13203c); }
 .lv.is-up { animation: lvUp 0.7s ease 3; box-shadow: 0 0 22px var(--c); }
 @keyframes lvUp { 50% { transform: scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .cart-pin, .lv.is-up { animation: none; } .cart-fx { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cart-pin, .lv.is-up, .ax-ring i, .ax-bars i, .gx-flag, .vx-bounce, .vx-lock, .gx-level, .owl-float, .owl-lid, .owl-glint, .v17-fab::before, .v22-action .v22-action-tile::after, .v22-metal-amt.is-neg::after { animation: none !important; }
+  .cart-fx { display: none; }
+  .cart, .owl-lean { transform: none; }
+}
 
 /* Overdrawn wallets: deep rose, not a bright red. */
 .v22-metal-amt.is-neg { padding: 2px 9px; border-radius: 99px; background: #b33a4d; border: 1px solid #f06e86; color: #fff; text-shadow: none; }
