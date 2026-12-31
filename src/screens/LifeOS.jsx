@@ -598,7 +598,7 @@ export default function LifeOS({ go }) {
               compact
               kind={activeLifeTasks.length === 0 ? 'tasks' : 'ledger'}
               title={activeLifeTasks.length === 0 ? 'ยังไม่มีงานวันนี้' : areaFilter === 'done' ? 'ยังไม่มีรายการที่ทำเสร็จ' : 'ไม่มีงานค้างในหมวดนี้'}
-              subtitle="เพิ่มสิ่งที่ต้องทำ นัดหมาย หรือบิลที่ต้องจ่าย แล้วซิงก์เข้าปฏิทิน iPhone / Google / Notion ได้ทันที"
+              subtitle="เพิ่มสิ่งที่ต้องทำ นัดหมาย หรือบิลที่ต้องจ่าย แล้วส่งเข้าปฏิทินในเครื่องได้"
             >
               <button
                 type="button"
