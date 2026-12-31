@@ -1,0 +1,32 @@
+/* Overview hero: a gold piggy bank with coins dropping in, and three bars instead of the old rings. */
+.pig { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.pig-stage { position: relative; width: min(268px, 72vw); aspect-ratio: 1; margin-top: 4px; }
+.pig-glow { position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 196, 84, 0.45), rgba(255, 180, 60, 0.12) 60%, transparent); animation: pigGlow 4s ease-in-out infinite; }
+.pig-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 88%; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45)); animation: pigHop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1), pigBreathe 3.6s ease-in-out 0.9s infinite; }
+/* The slot sits at 53% across and 12% down in the picture; coins end there. */
+.pig-coins { position: absolute; left: 53%; top: 12%; z-index: 1; }
+.pig-coins i { position: absolute; left: -17px; top: -34px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cf, #ffc93c 48%, #a8730f); border: 2px solid #ffe59a; box-shadow: 0 0 10px rgba(255, 205, 80, 0.7); opacity: 0; animation: pigCoin 3.6s cubic-bezier(0.5, 0, 0.9, 0.55) infinite; }
+.pig-coins i::after { content: '฿'; position: absolute; inset: 0; display: grid; place-items: center; font: 700 17px/1 var(--font-num, sans-serif); color: #8a5a00; }
+.pig-coins i:nth-child(2) { animation-delay: 1.2s; }
+.pig-coins i:nth-child(3) { animation-delay: 2.4s; }
+.pig-glint { position: absolute; z-index: 1; width: 22px; height: 22px; left: 14%; top: 26%; background: #fff6cf; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; animation: pigGlint 3.2s ease-in-out 0.4s infinite; }
+.pig-glint.is-b { left: 82%; top: 40%; width: 16px; height: 16px; animation-delay: 1.6s; }
+.pig-glint.is-c { left: 62%; top: 74%; width: 14px; height: 14px; animation-delay: 2.4s; }
+.pig-core { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 6px; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); }
+:root[data-theme='daylight'] .pig-core { text-shadow: none; }
+.pig-core .v22-gauge-amt { font-size: 2.3rem; }
+.v22-legend.pig-bars { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.v22-legend.pig-bars li { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.pig-bar { display: block; width: 100%; height: 6px; border-radius: 6px; overflow: hidden; background: rgba(214, 230, 250, 0.16); }
+:root[data-theme='daylight'] .pig-bar { background: rgba(15, 35, 70, 0.1); }
+.pig-bar > i { display: block; width: 100%; height: 100%; border-radius: 6px; background: var(--c); transform-origin: left; animation: pigFill 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes pigGlow { 50% { transform: scale(1.08); opacity: 0.75; } }
+@keyframes pigHop { 0% { transform: scale(0.82); } 45% { transform: translate3d(0, -14px, 0) scale(1.04, 0.97); } 70% { transform: scale(1.04, 0.95); } 100% { transform: none; } }
+@keyframes pigBreathe { 50% { transform: scale(1.018, 0.985); } }
+@keyframes pigCoin { 0% { opacity: 0; transform: translate3d(0, -52px, 0) rotateY(0deg); } 8% { opacity: 1; } 30% { opacity: 1; transform: translate3d(0, 16px, 0) rotateY(540deg) scale(0.75); } 34%, 100% { opacity: 0; transform: translate3d(0, 24px, 0) rotateY(540deg) scale(0.4, 0.1); } }
+@keyframes pigGlint { 0%, 100% { opacity: 0; transform: scale(0.2); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+@keyframes pigFill { from { transform: scaleX(0); } }
+html[style*='overflow: hidden'] .pig-stage *, .v17-shell:has(~ .legacy-overlay) .pig-stage * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .pig-stage *, .pig-bar > i { animation: none !important; }
+}

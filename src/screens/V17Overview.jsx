@@ -5,7 +5,7 @@ import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
 import { balanceTrend, computeCashflowPulse, dailyActivity, expenseByCategory, spendingStreak } from '../lib/cashflowPulse';
 import { CategoryIcon, Menu26Icon } from '../components/ui';
 import { CeIcon3D } from '../components/ui/icon-3d';
-import { RingGauge } from '../components/V22Kit';
+import PiggyHero from '../components/PiggyHero';
 import { BalanceScrubber, CategoryRing, ForecastArc, Odometer, SpendBars, StreakWidget } from '../components/V22Widgets';
 import V17QuickCapture from '../components/V17QuickCapture';
 
@@ -14,6 +14,8 @@ const FILTERS = [
   { id: 'income', label: '+ รายรับ' },
   { id: 'expense', label: '− รายจ่าย' },
 ];
+
+const BAR = { cyan: '#35d0f5', emerald: '#3fdc97', gold: '#f2c14e' };
 
 export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }) {
   const { activeTx, activeWallets, categories, recurring, settings, fxMap } = useStore();
@@ -61,7 +63,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
   return (
     <div className="v17-stack" data-layer="screen/overview">
       <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
-        <RingGauge rings={legend} label={legend.map((l) => `${l.label} ${l.value}`).join(', ')}>
+        <PiggyHero count={activeTx.length} label={legend.map((l) => `${l.label} ${l.value}`).join(', ')}>
           <span className="v22-gauge-label">ใช้ได้วันนี้</span>
           <span className={`v22-gauge-amt v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>
             <Odometer text={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')} />
@@ -69,13 +71,13 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           <span className="v22-gauge-sub">
             จาก <span className={`v17-blur ${hide ? 'is-hidden' : ''}`} aria-hidden={hide || undefined}>{fmtTHB(Math.round(pulse.liquid)).replace(/\.\d+$/, '')}</span>
           </span>
-        </RingGauge>
-        <ul className="v22-legend">
+        </PiggyHero>
+        <ul className="v22-legend pig-bars">
           {legend.map((l) => (
             <li key={l.tone}>
-              <i className={`v22-dot v22-tone--${l.tone}`} aria-hidden="true" />
               <span>{l.label}</span>
               <b>{l.value}</b>
+              <span className="pig-bar" style={{ '--c': BAR[l.tone] }} aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, l.pct || 0))}%` }} /></span>
             </li>
           ))}
         </ul>
