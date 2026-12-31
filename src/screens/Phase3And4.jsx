@@ -1,3 +1,4 @@
+import { FormActions } from '../components/formKit';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { txTHB, collectAllTags } from '../lib/calc';
@@ -282,7 +283,7 @@ function RecurringForm({ initial, onClose }) {
 
   return (
     <Sheet title={initial?.id ? 'แก้ไขรายการประจำ' : 'เพิ่มรายการประจำ'} onClose={onClose}>
-      <div className="stack">
+      <div className="stack form-kit">
         <div className="seg">
           <button type="button" className={type === 'expense' ? 'on t-expense' : ''} onClick={() => { setType('expense'); setCategoryId(''); }}>รายจ่าย</button>
           <button type="button" className={type === 'income' ? 'on t-income' : ''} onClick={() => { setType('income'); setCategoryId(''); }}>รายรับ</button>
@@ -300,10 +301,39 @@ function RecurringForm({ initial, onClose }) {
         </div>
 
         <div className="field">
-          <label className="label" htmlFor="rec-cat">หมวดหมู่</label>
-          <select id="rec-cat" value={effCat} onChange={(e) => setCategoryId(e.target.value)}>
-            {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <label className="label" htmlFor="rec-note">ชื่อรายการประจำ / โน้ต</label>
+          <input id="rec-note" placeholder="เช่น ค่าไฟ PEA, Netflix, ChatGPT Plus, ประกันสังคม" value={note} onChange={(e) => setNote(e.target.value)} />
+        </div>
+
+        <div className="form-pair">
+          <div className="field">
+            <label className="label" htmlFor="rec-cat">หมวดหมู่</label>
+            <select id="rec-cat" value={effCat} onChange={(e) => setCategoryId(e.target.value)}>
+              {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="rec-wallet">วอลเล็ท</label>
+            <select id="rec-wallet" value={walletId} onChange={(e) => setWalletId(e.target.value)}>
+              {activeWallets.map((w) => <option key={w.id} value={w.id}>{w.name} ({w.currency})</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div className="form-pair">
+          <div className="field">
+            <label className="label" htmlFor="rec-freq">ความถี่</label>
+            <select id="rec-freq" value={frequency} onChange={(e) => setFrequency(e.target.value)}>
+              <option value="daily">รายวัน</option>
+              <option value="weekly">รายสัปดาห์</option>
+              <option value="monthly">รายเดือน</option>
+              <option value="yearly">รายปี</option>
+            </select>
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="rec-next">วันที่เริ่ม / รอบถัดไป</label>
+            <input id="rec-next" type="date" value={nextRunDate} onChange={(e) => setNextRunDate(e.target.value)} />
+          </div>
         </div>
 
         <div className="field">
@@ -345,35 +375,9 @@ function RecurringForm({ initial, onClose }) {
           </div>
         </div>
 
-        <div className="field">
-          <label className="label" htmlFor="rec-note">ชื่อรายการประจำ / โน้ต</label>
-          <input id="rec-note" placeholder="เช่น ค่าไฟ PEA, Netflix, ChatGPT Plus, ประกันสังคม" value={note} onChange={(e) => setNote(e.target.value)} />
-        </div>
-
-        <div className="field">
-          <label className="label" htmlFor="rec-freq">ความถี่</label>
-          <select id="rec-freq" value={frequency} onChange={(e) => setFrequency(e.target.value)}>
-            <option value="daily">รายวัน</option>
-            <option value="weekly">รายสัปดาห์</option>
-            <option value="monthly">รายเดือน</option>
-            <option value="yearly">รายปี</option>
-          </select>
-        </div>
-
-        <div className="field">
-          <label className="label" htmlFor="rec-next">วันที่เริ่ม / รอบถัดไป</label>
-          <input id="rec-next" type="date" value={nextRunDate} onChange={(e) => setNextRunDate(e.target.value)} />
-        </div>
-
-        <div className="field">
-          <label className="label" htmlFor="rec-wallet">วอลเล็ท</label>
-          <select id="rec-wallet" value={walletId} onChange={(e) => setWalletId(e.target.value)}>
-            {activeWallets.map((w) => <option key={w.id} value={w.id}>{w.name} ({w.currency})</option>)}
-          </select>
-        </div>
-
-        <button id="rec-save" className="btn-gold" disabled={!(amt > 0)} onClick={save}>บันทึก</button>
-        {initial?.id && <button className="btn-danger" onClick={del}><PngIcon name="trash" size={18} /> ลบรายการประจำ</button>}
+        <FormActions onDelete={initial?.id && del}>
+          <button id="rec-save" className="btn-gold" disabled={!(amt > 0)} onClick={save}>บันทึก</button>
+        </FormActions>
       </div>
     </Sheet>
   );

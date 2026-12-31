@@ -1,3 +1,4 @@
+import { FormActions, useCategoriesByUse, useChosenInView } from './formKit';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { Sheet, PngIcon, CategoryIcon, useUi } from './ui';
@@ -15,16 +16,15 @@ export default function QuickAddSheet({ defaultType = 'expense', onClose, onFull
   const [walletId, setWalletId] = useState(activeWallets[0]?.id || '');
   const [saving, setSaving] = useState(false);
 
-  const cats = useMemo(
-    () => (categories || []).filter((c) => !c.deletedAt && c.type === type),
-    [categories, type],
-  );
+  const cats = useCategoriesByUse(type);
   const suggested = useMemo(
     () => suggestCategoryId({ text: note, type, categories, rules: settings?.autoRules }),
     [note, type, categories, settings?.autoRules],
   );
   const chosenId = pickedId || suggested || null;
   const chosen = cats.find((c) => c.id === chosenId) || null;
+
+  const chipsRef = useChosenInView(chosen?.id);
 
   const switchType = (next) => {
     setType(next);
@@ -69,7 +69,7 @@ export default function QuickAddSheet({ defaultType = 'expense', onClose, onFull
 
   return (
     <Sheet title="บันทึกเร็ว" onClose={onClose}>
-      <div className="stack" style={{ gap: 16 }}>
+      <div className="stack form-kit">
         <div className="c-split">
           <button type="button" className={`c-btn c-btn-sm ${type === 'expense' ? 'c-btn-primary' : 'c-btn-soft'}`} onClick={() => switchType('expense')}>
             รายจ่าย
@@ -107,7 +107,7 @@ export default function QuickAddSheet({ defaultType = 'expense', onClose, onFull
               </button>
             )}
           </div>
-          <div className="c-chips">
+          <div className="c-chips" ref={chipsRef}>
             {cats.map((c) => (
               <button
                 key={c.id}
@@ -132,15 +132,20 @@ export default function QuickAddSheet({ defaultType = 'expense', onClose, onFull
           </select>
         )}
 
-        <button type="button" className="c-btn c-btn-primary" onClick={submit} disabled={saving}>
-          {saving ? 'กำลังบันทึก…' : 'บันทึก'}
-        </button>
-
-        {onFullForm && (
-          <button type="button" className="c-btn c-btn-line c-btn-sm" style={{ width: '100%' }} onClick={onFullForm}>
-            ตัวเลือกเพิ่มเติม (สลิป · แท็ก · โอน)
+        <FormActions>
+          {onFullForm && (
+            <button
+              type="button"
+              className="c-btn c-btn-line"
+              onClick={() => onFullForm({ type, amount, note, categoryId: chosen?.id, walletId })}
+            >
+              เพิ่มเติม
+            </button>
+          )}
+          <button type="button" className="c-btn c-btn-primary" onClick={submit} disabled={saving}>
+            {saving ? 'กำลังบันทึก…' : 'บันทึก'}
           </button>
-        )}
+        </FormActions>
       </div>
     </Sheet>
   );

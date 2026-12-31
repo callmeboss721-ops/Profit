@@ -413,6 +413,7 @@ export default function App() {
         {txForm && (
           <TxForm
             initial={txForm.id ? txForm : null}
+            draft={txForm.draft}
             defaultType={txForm.defaultType}
             onClose={() => setTxForm(null)}
             onAddWallet={() => setWalletForm(true)}
@@ -425,7 +426,7 @@ export default function App() {
           defaultType={quickAdd.defaultType}
           onClose={() => setQuickAdd(null)}
           onOpenRules={() => setRulesOpen(true)}
-          onFullForm={() => { const type = quickAdd.defaultType; setQuickAdd(null); setTxForm({ defaultType: type }); }}
+          onFullForm={({ type, ...draft }) => { setQuickAdd(null); setTxForm({ defaultType: type, draft }); }}
         />
       )}
       {budgetOpen && <BudgetSheet onClose={() => setBudgetOpen(false)} />}

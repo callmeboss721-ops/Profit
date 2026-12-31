@@ -37,6 +37,8 @@ import './styles/ce-v27-slips.css';
 import './styles/ce-v32-wall.css';
 import './styles/ce-v33-fx.css';
 import './styles/ce-v35-empire.css';
+import './styles/ce-v36-forms.css';
+import { watchKeyboard } from './lib/keyboard';
 import App from './App';
 import { triggerHapticRipple } from './lib/ce-empire-v10-vfx-engine';
 import { StoreProvider } from './lib/store';
@@ -93,3 +95,5 @@ createRoot(document.getElementById('root')).render(
 document.addEventListener('pointerdown', (e) => {
   if (e.target && e.target.closest && e.target.closest('button, .btn-gold')) triggerHapticRipple(e.clientX, e.clientY);
 }, { passive: true });
+
+watchKeyboard();

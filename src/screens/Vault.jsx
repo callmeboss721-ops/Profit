@@ -1,3 +1,4 @@
+import { FormActions } from '../components/formKit';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { PngIcon, Sheet, useUi } from '../components/ui';
@@ -414,7 +415,7 @@ function ItemEditorSheet({ initial, onSave, onClose }) {
 
   return (
     <Sheet title={initial.id ? 'แก้ไขรายการ' : 'เพิ่มรายการ'} onClose={onClose}>
-      <div className="stack" style={{ gap: 12 }}>
+      <div className="stack form-kit">
         <input className="c-input" placeholder="ชื่อ เช่น Facebook, Wi-Fi บ้าน" value={title} onChange={(e) => setTitle(e.target.value)} aria-label="ชื่อรายการ" />
         <div className="c-chips c-chips-wrap">
           {KINDS.map((k) => (
@@ -432,9 +433,11 @@ function ItemEditorSheet({ initial, onSave, onClose }) {
           aria-label="ข้อมูลสำคัญ"
         />
         <textarea className="c-input" placeholder="โน้ต (ไม่บังคับ)" value={note} onChange={(e) => setNote(e.target.value)} aria-label="โน้ต" />
-        <button type="button" className="c-btn c-btn-primary" onClick={save} disabled={saving}>
-          {saving ? 'กำลังบันทึก…' : 'บันทึก'}
-        </button>
+        <FormActions>
+          <button type="button" className="c-btn c-btn-primary" onClick={save} disabled={saving}>
+            {saving ? 'กำลังบันทึก…' : 'บันทึก'}
+          </button>
+        </FormActions>
       </div>
     </Sheet>
   );
