@@ -12,7 +12,7 @@ import {
   SLIPS_DIR,
   ensureUserSeeded,
   getUserBootstrap,
-  sanitizeLast4,
+  walletNumberColumns,
   roundAmount,
   hashPin,
   verifyPinHash,
@@ -901,20 +901,21 @@ async function handleApi(req, res, url) {
   if ((pathname === '/api/wallets' && req.method === 'POST') || (walletMatch && req.method === 'PUT')) {
     const body = await readJson(req);
     const id = walletMatch ? walletMatch[1] : body.id || uid();
-    const last4 = sanitizeLast4(body.last4);
+    const { last4, numbersJson } = walletNumberColumns(body);
     const currency = sanitizeWalletCurrency(body.currency);
     const now = new Date().toISOString();
     const prev = db.prepare('SELECT created_at, sort_order FROM wallets WHERE user_id = ? AND id = ?').get(user.id, id);
     const order = prev?.sort_order ?? (body.order ?? 99);
 
     db.prepare(
-      `INSERT INTO wallets (user_id, id, provider_code, grp, name, last4, initial_balance, currency, sort_order, deleted_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
+      `INSERT INTO wallets (user_id, id, provider_code, grp, name, last4, numbers_json, initial_balance, currency, sort_order, deleted_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)
        ON CONFLICT(user_id, id) DO UPDATE SET
          provider_code = excluded.provider_code,
          grp = excluded.grp,
          name = excluded.name,
          last4 = excluded.last4,
+         numbers_json = excluded.numbers_json,
          initial_balance = excluded.initial_balance,
          currency = excluded.currency,
          deleted_at = NULL,
@@ -926,6 +927,7 @@ async function handleApi(req, res, url) {
       String(body.group || 'cash').slice(0, 24),
       String(body.name || 'วอลเล็ท').trim().slice(0, 80),
       last4,
+      numbersJson,
       roundAmount(body.initialBalance || 0, currency),
       currency,
       order,
@@ -1904,12 +1906,13 @@ async function handleApi(req, res, url) {
       const cur = db.prepare('SELECT updated_at FROM wallets WHERE user_id = ? AND id = ?').get(user.id, w.id);
       if (!cur || (w.updatedAt || w.createdAt || '') >= (cur.updated_at || '')) {
         const curCode = sanitizeWalletCurrency(w.currency);
+        const numbers = walletNumberColumns(w);
         db.prepare(
-          `INSERT INTO wallets (user_id, id, provider_code, grp, name, last4, initial_balance, currency, sort_order, deleted_at, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO wallets (user_id, id, provider_code, grp, name, last4, numbers_json, initial_balance, currency, sort_order, deleted_at, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(user_id, id) DO UPDATE SET
              provider_code = excluded.provider_code, grp = excluded.grp, name = excluded.name,
-             last4 = excluded.last4, initial_balance = excluded.initial_balance, currency = excluded.currency,
+             last4 = excluded.last4, numbers_json = excluded.numbers_json, initial_balance = excluded.initial_balance, currency = excluded.currency,
              deleted_at = excluded.deleted_at, updated_at = excluded.updated_at`,
         ).run(
           user.id,
@@ -1917,7 +1920,8 @@ async function handleApi(req, res, url) {
           String(w.providerCode || 'CASH'),
           String(w.group || 'cash'),
           String(w.name || 'เงินสด').slice(0, 80),
-          sanitizeLast4(w.last4),
+          numbers.last4,
+          numbers.numbersJson,
           roundAmount(w.initialBalance || 0, curCode),
           curCode,
           w.order ?? 0,

@@ -186,7 +186,7 @@ export function buildUserSummaryText(userId) {
   const pendingTasks = (boot.lifeTasks || []).filter((t) => !t.deletedAt && t.status !== 'done').length;
 
   return (
-    `<b>📊 สรุปการเงิน & ชีวิต CE Money Tracker Pro</b>\n` +
+    `<b>📊 สรุปการเงิน & ชีวิต OS EMPIRE</b>\n` +
     `ยอดรวมทุกวอลเล็ท: <b>${totalThb < 0 ? '-' : ''}${fmtMoney(totalThb)}</b>\n` +
     `รายรับเดือนนี้: <b>+ ${fmtMoney(monthInc)}</b>\n` +
     `รายจ่ายเดือนนี้: <b>- ${fmtMoney(monthExp)}</b>\n` +
@@ -458,13 +458,13 @@ export async function handleTelegramUpdate(update) {
   const text = rawText;
   const appUrl = resolvePublicOrigin();
   const replyMarkup = appUrl
-    ? { inline_keyboard: [[{ text: '💰 เปิด CE Money & Life OS', web_app: { url: appUrl } }]] }
+    ? { inline_keyboard: [[{ text: '💰 เปิด OS EMPIRE', web_app: { url: appUrl } }]] }
     : undefined;
 
   if (text.startsWith('/start') || text.startsWith('/help')) {
     await sendTelegramMessage(
       msg.chat.id,
-      `<b>ยินดีต้อนรับสู่ CE Money & Life OS</b> ✨\n\n` +
+      `<b>ยินดีต้อนรับสู่ OS EMPIRE</b> ✨\n\n` +
         `<b>⚡ พิมพ์สั่งลงบัญชีด่วน 1 บรรทัด (ไม่ต้องพิมพ์ /):</b>\n` +
         `• <code>กาแฟอเมซอน 65 kbank</code>\n` +
         `• <code>+50000 เงินเดือน scb</code>\n` +
@@ -894,7 +894,7 @@ export async function handleTelegramUpdate(update) {
       });
 
       const undoRows = [[{ text: '↩️ ยกเลิกรายการนี้ (Undo)', callback_data: `tx_undo:${txId}` }]];
-      if (appUrl) undoRows.push([{ text: '💰 เปิด CE Money & Life OS', web_app: { url: appUrl } }]);
+      if (appUrl) undoRows.push([{ text: '💰 เปิด OS EMPIRE', web_app: { url: appUrl } }]);
 
       await sendTelegramMessage(
         msg.chat.id,
@@ -1040,13 +1040,13 @@ export async function registerTelegramWebhook(originOverride = '') {
       return { ok: false, error: whData.description || `setWebhook HTTP ${whRes.status}` };
     }
 
-    // Best-effort: configure bot Menu Button ("CE Money") & "/" command menu
+    // Best-effort: configure bot Menu Button ("OS EMPIRE") & "/" command menu
     await Promise.allSettled([
       fetch(`${base}/setChatMenuButton`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          menu_button: { type: 'web_app', text: 'CE Money', web_app: { url: `${origin}/` } },
+          menu_button: { type: 'web_app', text: 'OS EMPIRE', web_app: { url: `${origin}/` } },
         }),
       }),
       fetch(`${base}/setMyCommands`, {
@@ -1054,7 +1054,7 @@ export async function registerTelegramWebhook(originOverride = '') {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           commands: [
-            { command: 'start', description: 'เปิดแอป CE Money & Life OS และวิธีใช้งาน' },
+            { command: 'start', description: 'เปิดแอป OS EMPIRE และวิธีใช้งาน' },
             { command: 'todo', description: 'เพิ่มสิ่งที่ต้องทำ เช่น /todo จ่ายค่าไฟพรุ่งนี้ 2450 บาท' },
             { command: 'tasks', description: 'ดูรายการสิ่งที่ต้องทำและกดติ๊กเสร็จจากในแชท' },
             { command: 'habit', description: 'เช็กชื่อกิจวัตรประจำวัน' },

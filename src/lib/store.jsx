@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { cleanWalletNumbers } from './walletNumbers';
 import { getAll, get, getMeta, setMeta, uid, requestPersistence, STORES, DB_VERSION } from './db';
 import { loadProviders } from './logos';
 import { round2, round4 } from './format';
@@ -532,13 +533,12 @@ export function StoreProvider({ children }) {
         await reload();
         return;
       }
-      const last4 = w.last4 ? String(w.last4).replace(/\D/g, '').slice(-4) : null;
       const cur = sanitizeWalletCurrency(w.currency);
       const payload = {
         ...w,
         id: w.id || uid(),
         currency: cur,
-        last4: last4 && last4.length === 4 ? last4 : null,
+        ...cleanWalletNumbers(w),
         initialBalance: roundByCurrency(w.initialBalance || 0, cur),
       };
       if (w.id) await apiJson(`/api/wallets/${encodeURIComponent(w.id)}`, { method: 'PUT', body: payload });

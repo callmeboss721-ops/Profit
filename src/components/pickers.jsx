@@ -4,7 +4,8 @@ import { CATEGORY_COLORS } from '../lib/categories';
 import { ICON_NAMES } from '../lib/iconSet';
 import { useStore } from '../lib/store';
 import { walletBalance } from '../lib/calc';
-import { fmtCurrency, maskLast4, HIDDEN } from '../lib/format';
+import { fmtCurrency, HIDDEN } from '../lib/format';
+import { walletNumberLabel } from '../lib/walletNumbers';
 import { Sheet, WalletLogo, CategoryIcon, PngIcon } from './ui';
 import { useCategoriesByUse, useChosenInView } from './formKit';
 
@@ -60,7 +61,7 @@ export function WalletSelect({ value, excludeId, title = 'เลือกวอ�
             <WalletLogo code={w.providerCode} />
             <div className="col grow">
               <span className="truncate">{w.name}</span>
-              <span className="label-xs num">{w.currency || 'THB'}{w.last4 ? ` · ${maskLast4(w.last4)}` : ''}</span>
+              <span className="label-xs num">{[w.currency || 'THB', walletNumberLabel(w)].filter(Boolean).join(' · ')}</span>
             </div>
             <span className="num-md">{settings.hideBalance ? HIDDEN : fmtCurrency(walletBalance(w, transactions), w.currency)}</span>
             {value === w.id && <PngIcon name="check" size={20} />}

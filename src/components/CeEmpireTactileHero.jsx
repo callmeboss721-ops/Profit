@@ -99,7 +99,7 @@ export default function CeEmpireTactileHero({
   }, []);
 
   return (
-    <section className="ce-empire-deck stack" style={{ gap: 12 }} aria-label="แผงควบคุมสภาพคล่อง CE EMPIRE">
+    <section className="ce-empire-deck stack" style={{ gap: 12 }} aria-label="แผงควบคุมสภาพคล่อง OS EMPIRE">
       {/* L2 — Primary Metric */}
       <div className="card ce-empire-card">
         <div className="between" style={{ marginBottom: 6 }}>

@@ -93,7 +93,7 @@ export default function CeBottomActionSheet({ isOpen, onClose, onFullForm }) {
         )}
         {isOpen && (
           <motion.section
-            key="panel" id="ce-quick-sheet" className="ce-qs-panel" role="dialog" aria-modal="true" aria-label="บันทึกรายการด่วน CE EMPIRE"
+            key="panel" id="ce-quick-sheet" className="ce-qs-panel" role="dialog" aria-modal="true" aria-label="บันทึกรายการด่วน OS EMPIRE"
             initial={{ y: '100%', opacity: 0.6 }} animate={{ y: 0, opacity: 1 }} exit={{ y: '100%', opacity: 0.6 }} transition={SHEET_SPRING}
             drag="y" dragControls={drag} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0.06, bottom: 0.4 }}
             onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 480) onClose(); }}

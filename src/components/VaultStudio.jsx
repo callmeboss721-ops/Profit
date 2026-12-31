@@ -1094,7 +1094,7 @@ function VaultItemEditorSheet({ initial, vaultKey, onClose, onSaved }) {
               kind === 'seed'
                 ? 'เช่น Phantom พอร์ตหลักเก็บ SOL / Ledger เย็น'
                 : kind === 'project'
-                  ? 'เช่น CE Money Tracker Pro (Vercel + Bot)'
+                  ? 'เช่น OS EMPIRE (Vercel + Bot)'
                   : 'เช่น รหัสหลัก Google / ที่เก็บสมุดบัญชีและโฉนด'
             }
             value={title}
