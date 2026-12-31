@@ -199,7 +199,7 @@ export default function App() {
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
         <div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}>
           <CeLoader tier="hard" />
-          <span className="en gold" style={{ letterSpacing: '0.16em', fontWeight: 700 }}>CE EMPIRE</span>
+          <span className="en gold" style={{ letterSpacing: '0.16em', fontWeight: 700 }}>OS EMPIRE</span>
         </div>
       </div>
     );
@@ -273,7 +273,7 @@ export default function App() {
           <Mascot tab={tab} paused={Boolean(page || legacy)} />
           <div>
             <h1 className="v17-title">
-              CE EMPIRE
+              OS EMPIRE
             </h1>
             <p className="v17-sub">{activeTab.subtitle}</p>
           </div>
@@ -413,6 +413,7 @@ export default function App() {
         {txForm && (
           <TxForm
             initial={txForm.id ? txForm : null}
+            draft={txForm.draft}
             defaultType={txForm.defaultType}
             onClose={() => setTxForm(null)}
             onAddWallet={() => setWalletForm(true)}
@@ -425,7 +426,7 @@ export default function App() {
           defaultType={quickAdd.defaultType}
           onClose={() => setQuickAdd(null)}
           onOpenRules={() => setRulesOpen(true)}
-          onFullForm={() => { const type = quickAdd.defaultType; setQuickAdd(null); setTxForm({ defaultType: type }); }}
+          onFullForm={({ type, ...draft }) => { setQuickAdd(null); setTxForm({ defaultType: type, draft }); }}
         />
       )}
       {budgetOpen && <BudgetSheet onClose={() => setBudgetOpen(false)} />}

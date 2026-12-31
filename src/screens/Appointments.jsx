@@ -1,3 +1,4 @@
+import { FormActions } from '../components/formKit';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { PngIcon, Sheet, useUi } from '../components/ui';
@@ -149,7 +150,7 @@ function AppointmentSheet({ initial, onClose }) {
 
   return (
     <Sheet title={initial.id ? 'แก้ไขนัดหมาย' : 'เพิ่มนัดหมาย'} onClose={onClose}>
-      <div className="stack" style={{ gap: 14 }}>
+      <div className="stack form-kit">
         <input
           id="appt-title"
           className="c-input"
@@ -216,14 +217,11 @@ function AppointmentSheet({ initial, onClose }) {
           aria-label="รายละเอียด"
         />
 
-        <button type="button" className="c-btn c-btn-primary" onClick={save} disabled={saving}>
-          {saving ? 'กำลังบันทึก…' : 'บันทึก'}
-        </button>
-        {initial.id && (
-          <button type="button" className="c-btn c-btn-line c-btn-sm" style={{ width: '100%' }} onClick={remove}>
-            ลบนัดหมาย
+        <FormActions onDelete={initial.id && remove}>
+          <button type="button" className="c-btn c-btn-primary" onClick={save} disabled={saving}>
+            {saving ? 'กำลังบันทึก…' : 'บันทึก'}
           </button>
-        )}
+        </FormActions>
       </div>
     </Sheet>
   );

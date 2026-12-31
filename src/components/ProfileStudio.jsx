@@ -81,7 +81,7 @@ export function resolveUserProfile(settings, serverUser) {
   const monogram =
     (p.monogram || '').trim().slice(0, 3).toUpperCase() ||
     displayName.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2).toUpperCase() ||
-    'CE';
+    'OS';
   const tgPhoto = serverUser?.photoUrl || tg?.photo || '';
   const isTelegramVerified = serverUser?.authMode === 'telegram' || serverUser?.authMode === 'telegram_local';
 
@@ -144,7 +144,7 @@ export function ProfileAvatar({ profile, size = 54, onClick }) {
           letterSpacing: '-0.02em',
         }}
       >
-        {profile.monogram || 'CE'}
+        {profile.monogram || 'OS'}
       </div>
     );
   } else if (profile?.avatarMode?.startsWith('menu-')) {
@@ -362,7 +362,7 @@ export function ProfileStudioSheet({ onClose }) {
     ringId,
     avatarMode,
     avatarDataUrl,
-    monogram: (monogram || 'CE').trim().slice(0, 3).toUpperCase(),
+    monogram: (monogram || 'OS').trim().slice(0, 3).toUpperCase(),
   };
 
   const handleAvatarUpload = async (e) => {
@@ -399,7 +399,7 @@ export function ProfileStudioSheet({ onClose }) {
         ringId,
         avatarMode,
         avatarDataUrl: avatarMode === 'upload' ? avatarDataUrl : avatarDataUrl || '',
-        monogram: (monogram || 'CE').trim().slice(0, 3).toUpperCase(),
+        monogram: (monogram || 'OS').trim().slice(0, 3).toUpperCase(),
       },
       monthlySpendTarget: parsedTarget > 0 ? Math.round(parsedTarget) : 0,
     });
@@ -512,7 +512,7 @@ export function ProfileStudioSheet({ onClose }) {
                       fontSize: 12,
                     }}
                   >
-                    {(monogram || 'CE').slice(0, 2)}
+                    {(monogram || 'OS').slice(0, 2)}
                   </span>
                 ) : (
                   <BrandMark size={32} rounded={10} />
@@ -531,7 +531,7 @@ export function ProfileStudioSheet({ onClose }) {
                 maxLength={3}
                 value={monogram}
                 onChange={(e) => setMonogram(e.target.value.toUpperCase())}
-                placeholder="CE"
+                placeholder="OS"
               />
             </div>
           )}

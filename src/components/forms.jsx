@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { findDuplicate, transferToAmount, walletBalance, collectAllTags, txTHB } from '../lib/calc';
-import { fmtTHB, fmtCurrency, toLocalInput, dateTimeLabel, maskLast4, round2, round4 } from '../lib/format';
+import { fmtTHB, fmtCurrency, toLocalInput, dateTimeLabel, round2, round4 } from '../lib/format';
+import { formatAccountNo, formatCardExp, formatCardNo, walletNumberLabel } from '../lib/walletNumbers';
 import { findProvider } from '../lib/logos';
 import { findMerchant, detectMerchantCode, merchantsForCategory, resolveTxMerchant } from '../lib/merchants';
 import { CHANNELS, channelInfo, inferChannelFromWallet } from '../lib/channels';
@@ -10,7 +11,8 @@ import { haptic } from '../lib/telegram';
 import { sfx } from '../lib/soundFx';
 import { WALLET_CURRENCIES, fetchPublicAddressBalance, roundByCurrency, DEFAULT_MARKET_RATES_THB } from '../lib/cryptoHub';
 import { Sheet, WalletLogo, MerchantLogo, CategoryIcon, TxRealAvatar, useUi, PngIcon, Steps, NumericStepper } from './ui';
-import { CategoryGrid, WalletSelect, ProviderPicker, IconPicker, ColorPicker } from './pickers';
+import { CategoryField, CategoryTiles, WalletSelect, ProviderPicker, IconPicker, ColorPicker } from './pickers';
+import { DateTimeButton, FormActions, MoreFields } from './formKit';
 
 const MAX_SLIP = 5 * 1024 * 1024;
 
@@ -67,7 +69,8 @@ export function evalSafeMathExpr(raw) {
 }
 
 /* ======================= Add / edit transaction (Expense / Income / Transfer + Multi-Coin + Tags + Real Photo & Official Brand) ======================= */
-export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
+/** `draft` carries what was already typed in quick add. */
+export function TxForm({ initial, draft, defaultType, onClose, onAddWallet }) {
   const { activeWallets, categories, activeTx, settings, updateSettings, usdtRate, refreshRate, saveUsdtRate, saveTransaction, analyzeSlipFile, getSlipUrl } = useStore();
   const { confirm, toast, openSlip } = useUi();
 
@@ -77,7 +80,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
   const isEdit = Boolean(initial?.id);
   const [type, setType] = useState(initial?.type || defaultType || 'expense');
 
-  const defaultWallet = activeWallets.find((w) => w.id === initial?.walletId) || activeWallets[0] || null;
+  const defaultWallet = activeWallets.find((w) => w.id === (initial || draft)?.walletId) || activeWallets[0] || null;
   const [walletId, setWalletId] = useState(defaultWallet?.id || null);
   const secondWallet =
     activeWallets.find((w) => w.id === initial?.toWalletId) ||
@@ -85,8 +88,8 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
     null;
   const [toWalletId, setToWalletId] = useState(secondWallet?.id || null);
 
-  const [currency, setCurrency] = useState(initial?.currency || defaultWallet?.currency || 'THB');
-  const [amount, setAmount] = useState(isEdit ? String(initial.amount) : '');
+  const [currency, setCurrency] = useState(initial?.currency || (draft?.amount ? 'THB' : defaultWallet?.currency) || 'THB');
+  const [amount, setAmount] = useState(isEdit ? String(initial.amount) : draft?.amount || '');
   const [fxRate, setFxRate] = useState(String(initial?.fxRate && initial.fxRate !== 1 ? initial.fxRate : fxMap[initial?.currency] || usdtRate || 34.5));
   // Only a received amount typed by hand is kept; otherwise it follows the amount being edited.
   const [toAmount, setToAmount] = useState(() => {
@@ -98,13 +101,13 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
   });
   const [fee, setFee] = useState(isEdit && initial?.fee ? String(initial.fee) : '');
 
-  const [categoryId, setCategoryId] = useState(initial?.categoryId && initial.categoryId !== 'transfer' ? initial.categoryId : null);
+  const [categoryId, setCategoryId] = useState(initial?.categoryId && initial.categoryId !== 'transfer' ? initial.categoryId : draft?.categoryId || null);
   const [merchantCode, setMerchantCode] = useState(initial?.merchantCode || '');
   const [merchantSheet, setMerchantSheet] = useState(false);
   const [channel, setChannel] = useState(initial?.channel || inferChannelFromWallet(defaultWallet));
   const [date, setDate] = useState(toLocalInput(initial?.date || new Date()));
   const [reference, setReference] = useState(initial?.reference || '');
-  const [note, setNote] = useState(initial?.note || '');
+  const [note, setNote] = useState(initial?.note || draft?.note || '');
   const [tags, setTags] = useState(initial?.tags || []);
   const [tagInput, setTagInput] = useState('');
 
@@ -436,6 +439,23 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
     toast(`เติมข้อมูลด่วน "${tpl.label}" แล้ว`);
   };
 
+  const swapWallets = () => {
+    if (!wallet || !toWallet) return;
+    sfx.tap();
+    setWalletId(toWallet.id);
+    setToWalletId(wallet.id);
+    setCurrency(toWallet.currency || 'THB');
+    setChannel(inferChannelFromWallet(toWallet));
+    setToAmount('');
+  };
+
+  const merchantName = activeMerchantObj?.name;
+  const moreSummary = [
+    type !== 'transfer' && (merchantName || channelInfo(channel).label),
+    tags.length > 0 && `${tags.length} แท็ก`,
+    reference.trim() && `อ้างอิง ${reference.trim()}`,
+  ].filter(Boolean).join(' · ') || 'รูป · แท็ก · อ้างอิง';
+
   const pinCurrentAsPreset = async () => {
     if (!(amt > 0) || (type !== 'transfer' && !categoryId)) {
       toast('กรุณากรอกยอดเงินและเลือกหมวดหมู่ก่อนปักหมุด');
@@ -462,7 +482,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
 
   return (
     <Sheet title={isEdit ? 'แก้ไขรายการ' : 'บันทึกรายการ'} onClose={onClose}>
-      <div className="stack">
+      <div className="stack form-kit">
         {/* 3 Tabs: รายจ่าย | รายรับ | โอน */}
         <div className="seg" role="tablist">
           <button type="button" role="tab" aria-selected={type === 'expense'} className={type === 'expense' ? 'on t-expense' : ''} onClick={() => setType('expense')}>รายจ่าย</button>
@@ -470,64 +490,17 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
           <button type="button" id="tab-transfer" role="tab" aria-selected={type === 'transfer'} className={type === 'transfer' ? 'on t-transfer' : ''} onClick={() => setType('transfer')}>โอน</button>
         </div>
 
-        {/* 1-Tap Smart Slip Auto-Scan + Bank Notification Paste + Smart Quick Templates */}
         {!isEdit && (
-          <div className="stack" style={{ gap: 8 }}>
-            <div className="row" style={{ gap: 8 }}>
-              <button
-                type="button"
-                id="btn-quick-scan-slip"
-                className="btn-gold grow"
-                style={{ minHeight: 46, padding: '0 12px', fontSize: 14.5 }}
-                disabled={scanningSlip}
-                onClick={() => fileRef.current?.click()}
-              >
-                {scanningSlip ? (
-                  <>
-                    <PngIcon name="loader-dark" size={17} className="spin" /> กำลังสแกนอ่านสลิป…
-                  </>
-                ) : (
-                  <>
-                    <PngIcon name="sparkles-dark" size={17} /> สแกนสลิป / ใบเสร็จอัตโนมัติ
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                id="btn-toggle-autoparse"
-                className="btn-ghost"
-                style={{ minHeight: 46, padding: '0 12px', fontSize: 13.5 }}
-                onClick={() => setParseOpen((o) => !o)}
-              >
-                <PngIcon name="paste" size={16} /> วางแจ้งเตือน
-              </button>
-            </div>
-
-            {type !== 'transfer' && (smartTemplates.length > 0 || amt > 0) && (
-              <div className="quick-tpl-bar">
-                {smartTemplates.map((tpl) => (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    className="quick-tpl-chip"
-                    onClick={() => applyQuickTemplate(tpl)}
-                  >
-                    <span>{tpl.label}</span>
-                    <strong className="num">฿{tpl.amount.toLocaleString()}</strong>
-                  </button>
-                ))}
-                {amt > 0 && categoryId && (
-                  <button
-                    type="button"
-                    className="quick-tpl-chip pin"
-                    onClick={pinCurrentAsPreset}
-                  >
-                    <PngIcon name="plus" size={12} /> ปักหมุดด่วน
-                  </button>
-                )}
-              </div>
-            )}
-
+          <div className="form-pair">
+            <button type="button" id="btn-quick-scan-slip" className="btn-ghost" disabled={scanningSlip} onClick={() => fileRef.current?.click()}>
+              <PngIcon name={scanningSlip ? 'loader-2' : 'sparkles'} size={17} className={scanningSlip ? 'spin' : ''} />
+              {scanningSlip ? 'กำลังอ่านสลิป…' : 'สแกนสลิป'}
+            </button>
+            <button type="button" id="btn-toggle-autoparse" className="btn-ghost" aria-expanded={parseOpen} onClick={() => setParseOpen((o) => !o)}>
+              <PngIcon name="paste" size={16} /> วางแจ้งเตือน
+            </button>
+          </div>
+        )}
             {slipDupWarn && (
               <div
                 id="tx-slip-dup-banner"
@@ -585,43 +558,38 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                 </button>
               </div>
             )}
-          </div>
-        )}
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onFile} />
+        <input ref={camRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={onFile} />
 
-        {/* Amount + Currency (THB / USDT / custom FX) + Inline Math & Bill-Split */}
-        <div className="card stack" style={{ padding: '12px 16px', gap: 8 }}>
-          <div className="between" style={{ flexWrap: 'wrap', gap: 6 }}>
-            <span className="label">จำนวนเงิน ({currency === 'THB' ? 'บาท' : currency}) · พิมพ์บวกลบ/หารบิลได้</span>
-            <div className="cur-seg" role="tablist" aria-label="สกุลเงิน">
-              {currencyOptions.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  role="tab"
-                  aria-selected={currency === c}
-                  id={`cur-${c}`}
-                  className={currency === c ? 'on' : ''}
-                  onClick={() => {
-                    setCurrency(c);
-                    if (c !== 'THB' && fxMap[c]) setFxRate(String(fxMap[c]));
-                  }}
-                >
-                  {c}
-                </button>
-              ))}
+        {/* Amount + currency, then one sliding row of shortcuts */}
+        <div className="stack form-amount">
+          <div className="row" style={{ gap: 8 }}>
+            <div className="form-amount-box">
+              <span className={`num-lg ${type}`}>{currency === 'THB' ? '฿' : currency === 'USDT' ? '₮' : ''}</span>
+              <input
+                id="tx-amount"
+                className={`amount-input ${type}`}
+                inputMode="text"
+                aria-label={`จำนวนเงิน (${currency === 'THB' ? 'บาท' : currency})`}
+                placeholder="0.00 หรือ 120+65"
+                value={amount}
+                autoFocus={!isEdit}
+                onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,+\-*/()]/g, ''))}
+              />
             </div>
-          </div>
-          <div className="row" style={{ gap: 6 }}>
-            <span className={`num-lg ${type}`}>{currency === 'THB' ? '฿' : currency === 'USDT' ? '₮' : currency}</span>
-            <input
-              id="tx-amount"
-              className={`amount-input ${type}`}
-              inputMode="text"
-              placeholder={currency === 'USDT' ? '0.0000' : '0.00 หรือ 120+65'}
-              value={amount}
-              autoFocus={!isEdit}
-              onChange={(e) => setAmount(e.target.value.replace(/[^0-9.,+\-*/()]/g, ''))}
-            />
+            <select
+              id="tx-currency"
+              className="num"
+              aria-label="สกุลเงิน"
+              value={currency}
+              onChange={(e) => {
+                const c = e.target.value;
+                setCurrency(c);
+                if (c !== 'THB' && fxMap[c]) setFxRate(String(fxMap[c]));
+              }}
+            >
+              {(currencyOptions.includes(currency) ? currencyOptions : [currency, ...currencyOptions]).map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
           </div>
 
           {hasMathExpr && amt > 0 && (
@@ -639,15 +607,14 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
             </div>
           )}
 
-          <div className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
+          <div className="c-chips">
+            {!isEdit && !(amt > 0) && type !== 'transfer' && smartTemplates.map((tpl) => (
+              <button key={tpl.id} type="button" className="f-chip" onClick={() => applyQuickTemplate(tpl)}>
+                {tpl.label} <strong className="num">฿{tpl.amount.toLocaleString()}</strong>
+              </button>
+            ))}
             {[100, 500, 1000].map((step) => (
-              <button
-                key={step}
-                type="button"
-                className="f-chip num"
-                style={{ minHeight: 27, padding: '0 9px', fontSize: 11.5 }}
-                onClick={() => setAmount(String(round2((amt || 0) + step)))}
-              >
+              <button key={step} type="button" className="f-chip num" onClick={() => setAmount(String(round2((amt || 0) + step)))}>
                 +{step.toLocaleString('en-US')}
               </button>
             ))}
@@ -657,7 +624,6 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                   id="btn-split-2"
                   type="button"
                   className="f-chip"
-                  style={{ minHeight: 27, padding: '0 9px', fontSize: 11.5 }}
                   onClick={() => setAmount(String(currency === 'THB' ? round2(amt / 2) : round4(amt / 2)))}
                 >
                   ÷2 หารครึ่ง
@@ -666,7 +632,6 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                   id="btn-split-4"
                   type="button"
                   className="f-chip"
-                  style={{ minHeight: 27, padding: '0 9px', fontSize: 11.5 }}
                   onClick={() => setAmount(String(currency === 'THB' ? round2(amt / 4) : round4(amt / 4)))}
                 >
                   ÷4
@@ -675,11 +640,15 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                   id="btn-add-vat"
                   type="button"
                   className="f-chip"
-                  style={{ minHeight: 27, padding: '0 9px', fontSize: 11.5 }}
                   onClick={() => setAmount(String(currency === 'THB' ? round2(amt * 1.07) : round4(amt * 1.07)))}
                 >
                   +VAT 7%
                 </button>
+                {!isEdit && type !== 'transfer' && categoryId && (
+                  <button type="button" className="f-chip" onClick={pinCurrentAsPreset}>
+                    <PngIcon name="plus" size={12} /> ปักหมุดด่วน
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -692,7 +661,6 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
           )}
         </div>
 
-        {/* Foreign currency / Cross-currency exchange rate */}
         {needsFx && (
           <div className="card" style={{ padding: '10px 14px' }}>
             <div className="between">
@@ -713,36 +681,25 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
           </div>
         )}
 
-        {/* Transfer Wallets OR Category + Channel */}
         {type === 'transfer' ? (
-          <div className="stack" style={{ gap: 10 }}>
-            <div className="field">
-              <span className="label">โอนจากวอลเล็ท (ต้นทาง)</span>
+          <>
+            <div className="form-route">
               <button id="tx-from-wallet" type="button" className="pick-btn" onClick={() => setPickWallet('from')}>
-                {wallet ? <WalletLogo code={wallet.providerCode} /> : <span className="logo-fallback">—</span>}
+                {wallet ? <WalletLogo code={wallet.providerCode} size={32} /> : <span className="logo-fallback">—</span>}
                 <span className="col grow">
-                  <span className="truncate">{wallet?.name || 'เลือกวอลเล็ทต้นทาง'}</span>
-                  <span className="label-xs num">{wallet?.currency || 'THB'}{wallet?.last4 ? ` · ${maskLast4(wallet.last4)}` : ''}</span>
+                  <span className="label-xs truncate">จาก · {walletNumberLabel(wallet) || wallet?.currency || 'THB'}</span>
+                  <span className="truncate">{wallet?.name || 'เลือกต้นทาง'}</span>
                 </span>
-                <PngIcon name="chevron-right" size={18} />
               </button>
-            </div>
-
-            <div className="row" style={{ justifyContent: 'center' }}>
-              <span className="icon-btn" style={{ width: 36, height: 36, borderRadius: '50%', color: 'var(--gold)' }}>
-                <PngIcon name="arrow-down" size={18} />
-              </span>
-            </div>
-
-            <div className="field">
-              <span className="label">ไปยังวอลเล็ท (ปลายทาง)</span>
+              <button type="button" className="form-swap" onClick={swapWallets} disabled={!wallet || !toWallet} aria-label="สลับต้นทางกับปลายทาง">
+                <PngIcon name="arrow-down" size={16} />
+              </button>
               <button id="tx-to-wallet" type="button" className="pick-btn" onClick={() => setPickWallet('to')}>
-                {toWallet ? <WalletLogo code={toWallet.providerCode} /> : <span className="logo-fallback">—</span>}
+                {toWallet ? <WalletLogo code={toWallet.providerCode} size={32} /> : <span className="logo-fallback">—</span>}
                 <span className="col grow">
-                  <span className="truncate">{toWallet?.name || 'เลือกวอลเล็ทปลายทาง'}</span>
-                  <span className="label-xs num">{toWallet?.currency || 'THB'}{toWallet?.last4 ? ` · ${maskLast4(toWallet.last4)}` : ''}</span>
+                  <span className="label-xs truncate">ไป · {walletNumberLabel(toWallet) || toWallet?.currency || 'THB'}</span>
+                  <span className="truncate">{toWallet?.name || 'เลือกปลายทาง'}</span>
                 </span>
-                <PngIcon name="chevron-right" size={18} />
               </button>
             </div>
 
@@ -767,86 +724,81 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
               </div>
             )}
 
-            <div className="field">
-              <label className="label" htmlFor="tx-fee">ค่าธรรมเนียมโอน ({currency}, ไม่บังคับ)</label>
-              <input id="tx-fee" inputMode="decimal" className="num" placeholder="0.00" value={fee} onChange={(e) => setFee(e.target.value.replace(/[^\d.,]/g, ''))} />
-            </div>
-          </div>
+          </>
         ) : (
-          <>
-            <div className="field">
-              <div className="between">
-                <span className="label">หมวดหมู่</span>
-                <button type="button" className="link" style={{ minHeight: 34 }} onClick={() => setCatModal(true)}>
-                  <PngIcon name="plus" size={15} /> เพิ่มหมวด
-                </button>
-              </div>
-              <CategoryGrid type={type} value={categoryId} onPick={(c) => setCategoryId(c.id)} />
+          <CategoryField type={type} value={categoryId} onPick={(c) => setCategoryId(c.id)} onAdd={() => setCatModal(true)} />
+        )}
+
+        <div className="form-note">
+          {type !== 'transfer' && activeMerchantObj && <MerchantLogo code={activeMerchantObj.code} size={28} rounded={8} optical />}
+          <textarea
+            id="tx-note"
+            rows={1}
+            aria-label="ชื่อรายการหรือโน้ต"
+            placeholder="ชื่อรายการ เช่น กาแฟ, ค่าไฟ PEA"
+            value={note}
+            onChange={(e) => {
+              const v = e.target.value;
+              setNote(v);
+              if (merchantCode === '__NONE__' && !v.trim()) setMerchantCode('');
+            }}
+          />
+        </div>
+
+        <div className="form-pair">
+          {type === 'transfer' ? (
+            <label className="form-fee">
+              <span className="label-xs">ค่าธรรมเนียม ({currency})</span>
+              <input id="tx-fee" inputMode="decimal" className="num" placeholder="0.00" value={fee} onChange={(e) => setFee(e.target.value.replace(/[^\d.,]/g, ''))} />
+            </label>
+          ) : (
+            <button id="tx-wallet" type="button" className="pick-btn" onClick={() => setPickWallet('from')}>
+              {wallet ? <WalletLogo code={wallet.providerCode} size={32} /> : <span className="logo-fallback">—</span>}
+              <span className="col grow">
+                <span className="truncate">{wallet?.name || 'เลือกวอลเล็ท'}</span>
+                <span className="label-xs num truncate">{[wallet?.currency || 'THB', walletNumberLabel(wallet)].filter(Boolean).join(' · ')}</span>
+              </span>
+            </button>
+          )}
+          <DateTimeButton id="tx-date" value={date} onChange={setDate} yearFormat={settings?.yearFormat} />
+        </div>
+
+        {slipPreview && (
+          <div className="form-photo">
+            <button type="button" onClick={() => openSlip({ src: slipPreview, caption: 'รูปจริงของรายการ / สลิป' })} aria-label="ดูรูปเต็มจอ">
+              <img src={slipPreview} alt="รูปจริงของรายการ" />
+            </button>
+            <span className="grow">แนบรูปแล้ว</span>
+            <button type="button" className="btn-ghost" onClick={() => fileRef.current.click()}>เปลี่ยน</button>
+            <button type="button" className="btn-ghost" onClick={() => { setSlipFile(null); setSlipPreview(null); }} aria-label="เอารูปออก">
+              <PngIcon name="trash" size={17} />
+            </button>
+          </div>
+        )}
+
+        <MoreFields summary={moreSummary}>
+          {!slipPreview && (
+            <div className="form-pair">
+              <button id="tx-camera" type="button" className="btn-ghost" onClick={() => camRef.current.click()}>
+                <PngIcon name="camera" size={18} /> ถ่ายรูป
+              </button>
+              <button id="tx-slip" type="button" className="btn-ghost" onClick={() => fileRef.current.click()}>
+                <PngIcon name="image-plus" size={18} /> แนบรูป / สลิป
+              </button>
             </div>
+          )}
 
-            {/* Official Merchant / Brand Logo Quick Selector ("ใช้ภาพของจริงของรายการนั้น ห้ามใช้ภาพมั่ว") */}
-            <div className="field">
-              <div className="between">
-                <span className="label row" style={{ gap: 5 }}>
-                  <PngIcon name="store-gold" size={15} /> ร้านค้า / แบรนด์จริง (ไม่บังคับ)
-                </span>
-                <div className="row" style={{ gap: 8 }}>
-                  {activeMerchantObj && (
-                    <button
-                      type="button"
-                      className="label-xs"
-                      style={{ color: '#ff8a95' }}
-                      onClick={() => setMerchantCode('__NONE__')}
-                    >
-                      ไม่ใช้โลโก้ร้าน
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    id="btn-pick-merchant"
-                    className="link"
-                    style={{ minHeight: 32 }}
-                    onClick={() => setMerchantSheet(true)}
-                  >
-                    ดูทั้งหมด
-                  </button>
+          {type !== 'transfer' && (
+            <>
+              <div className="field">
+                <div className="between form-head">
+                  <span className="label">ร้านค้า / แบรนด์</span>
+                  <span className="row" style={{ gap: 16 }}>
+                    {activeMerchantObj && <button type="button" className="link" onClick={() => setMerchantCode('__NONE__')}>ไม่ใช้โลโก้</button>}
+                    <button type="button" id="btn-pick-merchant" className="link" onClick={() => setMerchantSheet(true)}>ดูทั้งหมด</button>
+                  </span>
                 </div>
-              </div>
-
-              {activeMerchantObj && (
-                <div
-                  className="between brand-row"
-                  style={{
-                    padding: '8px 11px',
-                    borderRadius: 13,
-                    background: 'rgba(228, 201, 139, 0.1)',
-                    border: '1px solid var(--line)',
-                  }}
-                >
-                  <div className="row" style={{ gap: 9, minWidth: 0 }}>
-                    <MerchantLogo code={activeMerchantObj.code} size={30} rounded={8} optical />
-                    <div className="col" style={{ gap: 0, minWidth: 0 }}>
-                      <span className="truncate" style={{ fontWeight: 600, fontSize: 14 }}>
-                        {activeMerchantObj.name}
-                      </span>
-                      <span className="label-xs" style={{ fontSize: 11.5 }}>
-                        {merchantCode ? 'เลือกโลโก้ทางการของร้านนี้แล้ว' : 'ตรวจพบโลโก้ทางการจากชื่อรายการอัตโนมัติ'}
-                      </span>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="icon-btn plain"
-                    style={{ width: 32, height: 32 }}
-                    onClick={() => setMerchantCode('__NONE__')}
-                    aria-label="ล้างโลโก้ร้านค้า"
-                  >
-                    <PngIcon name="x" size={16} />
-                  </button>
-                </div>
-              )}
-
-              <div className="merchant-strip ce-tile-grid" role="region" aria-label="เลือกร้านค้าหรือแบรนด์ของจริง">
+                <div className="merchant-strip ce-tile-grid" role="region" aria-label="เลือกร้านค้าหรือแบรนด์ของจริง">
                 {quickMerchants.map((m) => {
                   const isOn = effectiveMerchantCode === m.code;
                   return (
@@ -864,12 +816,12 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                     </button>
                   );
                 })}
+                </div>
               </div>
-            </div>
 
-            <div className="field">
-              <span className="label">ช่องทางชำระเงิน</span>
-              <div className="channel-grid" role="radiogroup" aria-label="ช่องทาง">
+              <div className="field">
+                <span className="label">ช่องทางชำระเงิน</span>
+                <div className="channel-grid" role="radiogroup" aria-label="ช่องทาง">
                 {CHANNELS.map((ch) => (
                   <button
                     key={ch.code}
@@ -884,104 +836,13 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                     <span>{ch.label}</span>
                   </button>
                 ))}
+                </div>
               </div>
-            </div>
-
-            <div className="field">
-              <span className="label">บัญชี / วอลเล็ท</span>
-              <button id="tx-wallet" type="button" className="pick-btn" onClick={() => setPickWallet('from')}>
-                {wallet ? <WalletLogo code={wallet.providerCode} /> : <span className="logo-fallback">—</span>}
-                <span className="col grow">
-                  <span className="truncate">{wallet?.name || 'เลือกวอลเล็ท'}</span>
-                  <span className="label-xs num">{wallet?.currency || 'THB'}{wallet?.last4 ? ` · ${maskLast4(wallet.last4)}` : ''}</span>
-                </span>
-                <PngIcon name="chevron-right" size={18} />
-              </button>
-            </div>
-          </>
-        )}
-
-        <div className="field">
-          <label className="label row" style={{ gap: 5 }} htmlFor="tx-note"><PngIcon name="sticky-note" size={15} /> ชื่อรายการ / โน้ต (แสดงบนหน้ารายการ)</label>
-          <textarea
-            id="tx-note"
-            rows={2}
-            placeholder="เช่น กาแฟ Café Amazon, ค่าไฟ PEA, ข้าวมันไก่, ยิงแอด Meta"
-            value={note}
-            onChange={(e) => {
-              const v = e.target.value;
-              setNote(v);
-              if (merchantCode === '__NONE__' && !v.trim()) setMerchantCode('');
-            }}
-          />
-        </div>
-
-        {/* Real Item Photo / Slip Attachment — becomes #1 real thumbnail on TxRow! */}
-        <div className="field">
-          <div className="between">
-            <span className="label">รูปจริงของรายการ / รูปสลิป (แสดงเป็นภาพประจำรายการทันที)</span>
-          </div>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onFile} />
-          <input ref={camRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden onChange={onFile} />
-          {slipPreview ? (
-            <div className="stack" style={{ gap: 8 }}>
-              <div style={{ position: 'relative' }}>
-                <img
-                  className="slip-prev"
-                  src={slipPreview}
-                  alt="รูปจริงของรายการ"
-                  style={{ cursor: 'zoom-in' }}
-                  onClick={() => openSlip({ src: slipPreview, caption: 'รูปจริงของรายการ / สลิป' })}
-                />
-                <button
-                  type="button"
-                  className="slip-pill"
-                  style={{ position: 'absolute', right: 8, bottom: 8, background: 'rgba(7,8,12,0.82)' }}
-                  onClick={() => openSlip({ src: slipPreview, caption: 'รูปจริงของรายการ / สลิป' })}
-                >
-                  <PngIcon name="maximize" size={14} /> ขยายเต็มจอ
-                </button>
-              </div>
-              <div className="row">
-                <button type="button" className="btn-ghost grow" onClick={() => camRef.current.click()}><PngIcon name="camera" size={17} /> ถ่ายใหม่</button>
-                <button type="button" className="btn-ghost grow" onClick={() => fileRef.current.click()}><PngIcon name="image-plus" size={17} /> เลือกรูป</button>
-                <button type="button" className="btn-ghost" style={{ color: '#ff8a95', borderColor: 'rgba(255,92,108,.35)', background: 'rgba(255,92,108,.06)' }} onClick={() => { setSlipFile(null); setSlipPreview(null); }}>
-                  <PngIcon name="trash" size={17} />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="row" style={{ gap: 8 }}>
-              <button
-                id="tx-camera"
-                type="button"
-                className="btn-ghost grow"
-                style={{ minHeight: 50 }}
-                onClick={() => camRef.current.click()}
-              >
-                <PngIcon name="camera" size={19} /> ถ่ายรูปของจริง
-              </button>
-              <button
-                id="tx-slip"
-                type="button"
-                className="btn-ghost grow"
-                style={{ minHeight: 50 }}
-                onClick={() => fileRef.current.click()}
-              >
-                <PngIcon name="image-plus" size={19} /> แนบรูป / สลิป
-              </button>
-            </div>
+            </>
           )}
-        </div>
 
-        <div className="field">
-          <label className="label row" style={{ gap: 5 }} htmlFor="tx-date"><PngIcon name="calendar-clock" size={15} /> วันที่-เวลา</label>
-          <input id="tx-date" type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} />
-        </div>
-
-        {/* Phase 2: Tags */}
-        <div className="field">
-          <label className="label row" style={{ gap: 5 }} htmlFor="tx-tags"><PngIcon name="tag" size={15} /> แท็ก (ไม่บังคับ)</label>
+          <div className="field">
+            <label className="label" htmlFor="tx-tags">แท็ก</label>
           <div className="row" style={{ gap: 8 }}>
             <input
               id="tx-tags"
@@ -1023,14 +884,17 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
           )}
         </div>
 
-        <div className="field">
-          <label className="label row" style={{ gap: 5 }} htmlFor="tx-ref"><PngIcon name="hash" size={15} /> อ้างอิง / เลขที่สลิป (ไม่บังคับ)</label>
-          <input id="tx-ref" placeholder="เช่น 202611250001 หรือรหัสอ้างอิง" value={reference} onChange={(e) => setReference(e.target.value)} />
-        </div>
+          <div className="field">
+            <label className="label" htmlFor="tx-ref">เลขอ้างอิง / เลขที่สลิป</label>
+            <input id="tx-ref" placeholder="เช่น 202611250001" value={reference} onChange={(e) => setReference(e.target.value)} />
+          </div>
+        </MoreFields>
 
-        <button id="tx-save" className="btn-gold" disabled={!valid || saving} onClick={save}>
-          {saving ? 'กำลังบันทึก…' : 'บันทึกรายการ'}
-        </button>
+        <FormActions>
+          <button id="tx-save" type="button" className="btn-gold" disabled={!valid || saving} onClick={save}>
+            {saving ? 'กำลังบันทึก…' : 'บันทึกรายการ'}
+          </button>
+        </FormActions>
       </div>
 
       {pickWallet && (
@@ -1214,7 +1078,7 @@ export function TxDetail({ tx, onClose, onEdit }) {
                   {wallet && <WalletLogo code={wallet.providerCode} mini={false} />}
                   <span className="col" style={{ alignItems: 'flex-end' }}>
                     <span>{wallet?.name || '—'}</span>
-                    {wallet?.last4 && <span className="label-xs num">{maskLast4(wallet.last4)}</span>}
+                    {walletNumberLabel(wallet) && <span className="label-xs num">{walletNumberLabel(wallet)}</span>}
                   </span>
                 </span>
               </Row>
@@ -1288,6 +1152,28 @@ function Row({ label, children }) {
   );
 }
 
+/** Number input with a copy button that copies the bare number. */
+function NumberField({ id, label, value, onChange, placeholder, inputMode = 'numeric' }) {
+  const { toast } = useUi();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value.replace(/[\s-]/g, ''));
+      toast(`คัดลอก${label}แล้ว`);
+    } catch {
+      toast('คัดลอกไม่สำเร็จ');
+    }
+  };
+  return (
+    <div className="field">
+      <label className="label" htmlFor={id}>{label}</label>
+      <div className="wallet-number-input">
+        <input id={id} className="num" inputMode={inputMode} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+        {value && <button type="button" className="btn-ghost" onClick={copy}>คัดลอก</button>}
+      </div>
+    </div>
+  );
+}
+
 /* ======================= Wallet form (supports THB & USDT) ======================= */
 /* ======================= Wallet form (Multi-Coin THB / USDT / USDC / USD / BTC / ETH / SOL / BNB + Read-Only On-Chain Sync) ======================= */
 export function WalletForm({ initial, onClose }) {
@@ -1296,7 +1182,10 @@ export function WalletForm({ initial, onClose }) {
   const [code, setCode] = useState(initial?.providerCode || null);
   const [name, setName] = useState(initial?.name || '');
   const [currency, setCurrency] = useState(initial?.currency || 'THB');
-  const [last4, setLast4] = useState(initial?.last4 || '');
+  const [accountNo, setAccountNo] = useState(initial?.accountNo || '');
+  const [cardNo, setCardNo] = useState(initial?.cardNo || '');
+  const [cardExp, setCardExp] = useState(initial?.cardExp || '');
+  const [holderName, setHolderName] = useState(initial?.holderName || '');
   const [initBal, setInitBal] = useState(initial ? String(initial.initialBalance ?? 0) : '');
   const [pubAddr, setPubAddr] = useState('');
   const [syncingChain, setSyncingChain] = useState(false);
@@ -1327,7 +1216,12 @@ export function WalletForm({ initial, onClose }) {
       group: p?.group || 'cash',
       name: name.trim() || p?.th || code,
       currency,
-      last4: last4 || null,
+      accountNo,
+      cardNo,
+      cardExp,
+      holderName,
+      // Keep an ending saved before full numbers existed; one taken from a number goes away with that number.
+      last4: initial?.accountNo || initial?.cardNo ? null : initial?.last4 || null,
       initialBalance: parseFloat(String(initBal).replace(/,/g, '')) || 0,
     });
     haptic('success');
@@ -1353,7 +1247,7 @@ export function WalletForm({ initial, onClose }) {
 
   return (
     <Sheet title={initial ? 'แก้ไขวอลเล็ท' : 'เพิ่มวอลเล็ท'} onClose={onClose}>
-      <div className="stack">
+      <div className="stack form-kit">
         {!initial && (
           <Steps
             steps={['เลือกแอป', 'ตั้งค่าเหรียญ', 'บันทึก']}
@@ -1373,7 +1267,7 @@ export function WalletForm({ initial, onClose }) {
 
         <div className="field">
           <span className="label">สกุลเงิน / เหรียญประจำกระเป๋า</span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, paddingTop: 2 }}>
+          <div className="c-chips">
             {WALLET_CURRENCIES.map((wc) => (
               <button
                 key={wc.code}
@@ -1432,18 +1326,41 @@ export function WalletForm({ initial, onClose }) {
           <label className="label" htmlFor="w-name">ชื่อที่แสดง</label>
           <input id="w-name" placeholder={p?.th || 'เช่น พอร์ตหลัก / ออมทรัพย์'} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        {p?.group !== 'cash' && (
-          <div className="field">
-            <label className="label" htmlFor="w-last4">เลขท้าย 4 ตัว (ไม่บังคับ)</label>
-            <input
-              id="w-last4"
-              inputMode="numeric"
-              placeholder="เช่น 1234"
-              value={last4}
-              onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(-4))}
-              className="num"
+        {p && p.group !== 'cash' && (
+          <div className="wallet-numbers">
+            <NumberField
+              id="w-account"
+              label={p.group === 'crypto' ? 'ที่อยู่กระเป๋า (Public Address)' : p.group === 'ewallet' ? 'เลขบัญชี / เบอร์โทร' : 'เลขบัญชี'}
+              placeholder={p.group === 'crypto' ? '0x... / bc1... / T...' : p.group === 'ewallet' ? '081-234-5678' : '123-4-56789-0'}
+              inputMode={p.group === 'crypto' ? 'text' : 'numeric'}
+              value={formatAccountNo(accountNo, p.group)}
+              onChange={(v) => setAccountNo(p.group === 'crypto' ? v.trim() : v.replace(/\D/g, '').slice(0, 20))}
             />
-            <span className="label-xs">เก็บเพียง 4 ตัวท้ายเพื่อความปลอดภัย แสดงเป็น {maskLast4(last4 || '1234')}</span>
+            {p.group !== 'crypto' && (
+              <>
+                <NumberField
+                  id="w-card"
+                  label="เลขบัตร"
+                  placeholder="1234 5678 9012 3456"
+                  value={formatCardNo(cardNo)}
+                  onChange={(v) => setCardNo(v.replace(/\D/g, '').slice(0, 19))}
+                />
+                <div className="wallet-numbers-row">
+                  <div className="field">
+                    <label className="label" htmlFor="w-holder">ชื่อบนบัตร / บัญชี</label>
+                    <input id="w-holder" autoComplete="off" maxLength={60} value={holderName} onChange={(e) => setHolderName(e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label className="label" htmlFor="w-exp">หมดอายุ</label>
+                    <input id="w-exp" className="num" inputMode="numeric" autoComplete="off" placeholder="MM/YY" value={formatCardExp(cardExp)} onChange={(e) => setCardExp(e.target.value.replace(/\D/g, '').slice(0, 4))} />
+                  </div>
+                </div>
+              </>
+            )}
+            <span className="label-xs">
+              {initial?.last4 && !initial.accountNo && !initial.cardNo ? `เดิมเก็บไว้แค่ลงท้าย ${initial.last4} ใส่เลขเต็มเพื่อแสดงทั้งหมด · ` : ''}
+              ไม่บังคับ แสดงเต็มทุกหน้า{p.group === 'crypto' ? ' ห้ามใส่ Seed Phrase' : ' ห้ามใส่ CVV หรือ PIN'}
+            </span>
           </div>
         )}
         <div className="field">
@@ -1456,8 +1373,9 @@ export function WalletForm({ initial, onClose }) {
           )}
           {initial && <span className="label-xs">ยอดปัจจุบัน {fmtCurrency(walletBalance({ ...initial, currency, initialBalance: parseFloat(initBal) || 0 }, transactions, null, fxMap), currency)}</span>}
         </div>
-        <button className="btn-gold" disabled={!code} onClick={save}>บันทึก</button>
-        {initial && <button className="btn-danger" onClick={del}><PngIcon name="trash" size={18} /> ลบวอลเล็ท</button>}
+        <FormActions onDelete={initial && del}>
+          <button className="btn-gold" disabled={!code} onClick={save}>บันทึก</button>
+        </FormActions>
       </div>
       {picker && (
         <ProviderPicker
@@ -1503,7 +1421,7 @@ export function CategoryForm({ initial, type, onClose, onSaved }) {
 
   return (
     <Sheet title={initial ? 'แก้ไขหมวดหมู่' : `เพิ่มหมวด${t === 'income' ? 'รายรับ' : 'รายจ่าย'}`} onClose={onClose}>
-      <div className="stack">
+      <div className="stack form-kit">
         <div className="row" style={{ justifyContent: 'center', padding: '4px 0' }}>
           <CategoryIcon cat={{ icon, color }} size={64} />
         </div>
@@ -1519,8 +1437,9 @@ export function CategoryForm({ initial, type, onClose, onSaved }) {
           <span className="label">ไอคอน</span>
           <IconPicker value={icon} onPick={setIcon} />
         </div>
-        <button className="btn-gold" disabled={!name.trim()} onClick={save}>บันทึก</button>
-        {initial && <button className="btn-danger" onClick={del}><PngIcon name="trash" size={18} /> ลบหมวดหมู่</button>}
+        <FormActions onDelete={initial && del}>
+          <button className="btn-gold" disabled={!name.trim()} onClick={save}>บันทึก</button>
+        </FormActions>
       </div>
     </Sheet>
   );
@@ -1553,7 +1472,7 @@ export function BudgetForm({ initial, onClose }) {
 
   return (
     <Sheet title={initial ? 'แก้ไขงบประมาณ' : 'เพิ่มงบประมาณ'} onClose={onClose}>
-      <div className="stack">
+      <div className="stack form-kit">
         <div className="card stack" style={{ padding: '12px 16px', gap: 8 }}>
           <div className="between">
             <span className="label">งบต่อเดือน (บาท)</span>
@@ -1577,25 +1496,14 @@ export function BudgetForm({ initial, onClose }) {
           {initial ? (
             <div className="pick-btn"><CategoryIcon cat={categories.find((c) => c.id === categoryId)} /><span>{categories.find((c) => c.id === categoryId)?.name}</span></div>
           ) : options.length ? (
-            <div className="grid-cats ce-tile-grid">
-              {options.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={`ce-glass-tile ${categoryId === c.id ? 'on' : ''}`.trim()}
-                  onClick={() => setCategoryId(c.id)}
-                >
-                  <CategoryIcon cat={c} />
-                  <span className="ce-tile-label">{c.name}</span>
-                </button>
-              ))}
-            </div>
+            <CategoryTiles list={options} value={categoryId} onPick={(c) => setCategoryId(c.id)} />
           ) : (
             <div className="empty">ทุกหมวดมีงบประมาณแล้ว</div>
           )}
         </div>
-        <button className="btn-gold" disabled={!(amt > 0) || !categoryId} onClick={save}>บันทึก</button>
-        {initial && <button className="btn-danger" onClick={del}><PngIcon name="trash" size={18} /> ลบงบประมาณ</button>}
+        <FormActions onDelete={initial && del}>
+          <button className="btn-gold" disabled={!(amt > 0) || !categoryId} onClick={save}>บันทึก</button>
+        </FormActions>
       </div>
     </Sheet>
   );

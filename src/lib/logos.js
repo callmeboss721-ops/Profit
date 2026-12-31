@@ -22,7 +22,7 @@ export const ceBrandUrl = () => {
     return window.__CE_LOGOS__['ce-mark.png'];
   }
   if (typeof window !== 'undefined' && window.__CE_STANDALONE__) return null;
-  return `${BASE}icons/mark-192.png`;
+  return `${BASE}icons/os-mark-192.png`;
 };
 
 function normalize(json) {

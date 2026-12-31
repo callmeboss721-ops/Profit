@@ -103,6 +103,6 @@ export function reportToText(report) {
     });
   }
   lines.push('', report.count > 0 ? `ทั้งหมด ${report.count} รายการ` : 'สัปดาห์นี้ยังไม่มีรายการ');
-  lines.push('— CE Money Tracker');
+  lines.push('— OS EMPIRE');
   return lines.join('\n');
 }

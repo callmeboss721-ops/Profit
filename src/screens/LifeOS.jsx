@@ -1,3 +1,4 @@
+import { FormActions, MoreFields } from '../components/formKit';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, HIDDEN } from '../lib/format';
@@ -1169,7 +1170,7 @@ function TaskFormSheet({ initial, onClose, onSave, onDelete }) {
 
   return (
     <Sheet title={initial ? 'แก้ไขสิ่งที่ต้องทำ' : 'เพิ่มสิ่งที่ต้องทำ'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="stack">
+      <form onSubmit={handleSubmit} className="stack form-kit">
         <div className="field">
           <label className="label" htmlFor="task-title">สิ่งที่ต้องทำ *</label>
           <div className="row" style={{ gap: 8 }}>
@@ -1317,78 +1318,76 @@ function TaskFormSheet({ initial, onClose, onSave, onDelete }) {
           )}
         </section>
 
-        <div className="field">
-          <span className="label">เช็กลิสต์ย่อย ({subtasks.length})</span>
-          <div className="stack" style={{ gap: 6 }}>
-            {subtasks.map((s, idx) => (
-              <div key={s.id} className="between" style={{ padding: '6px 10px', borderRadius: 10, background: 'rgba(255,255,255,0.03)' }}>
-                <button
-                  type="button"
-                  className="row grow"
-                  style={{ gap: 8, textAlign: 'left' }}
-                  onClick={() => {
-                    const copy = [...subtasks];
-                    copy[idx] = { ...s, done: !s.done };
-                    setSubtasks(copy);
+        <MoreFields title="เช็กลิสต์และโน้ต" summary={[subtasks.length > 0 && `${subtasks.length} ขั้นตอน`, notes.trim()].filter(Boolean).join(' · ')}>
+          <div className="field">
+            <span className="label">เช็กลิสต์ย่อย ({subtasks.length})</span>
+            <div className="stack" style={{ gap: 6 }}>
+              {subtasks.map((s, idx) => (
+                <div key={s.id} className="between" style={{ padding: '6px 10px', borderRadius: 10, background: 'rgba(255,255,255,0.03)' }}>
+                  <button
+                    type="button"
+                    className="row grow"
+                    style={{ gap: 8, textAlign: 'left' }}
+                    onClick={() => {
+                      const copy = [...subtasks];
+                      copy[idx] = { ...s, done: !s.done };
+                      setSubtasks(copy);
+                    }}
+                  >
+                    <PngIcon name={s.done ? 'check-circle' : 'circle-outline'} size={17} />
+                    <span style={{ textDecoration: s.done ? 'line-through' : 'none', fontSize: 14 }}>{s.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSubtasks(subtasks.filter((_, i) => i !== idx))}
+                    style={{ color: 'var(--text-3)', padding: 4 }}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              <div className="row" style={{ gap: 8 }}>
+                <input
+                  placeholder="เพิ่มขั้นตอนย่อย..."
+                  value={newSub}
+                  onChange={(e) => setNewSub(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addSubtask();
+                    }
                   }}
-                >
-                  <PngIcon name={s.done ? 'check-circle' : 'circle-outline'} size={17} />
-                  <span style={{ textDecoration: s.done ? 'line-through' : 'none', fontSize: 14 }}>{s.title}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSubtasks(subtasks.filter((_, i) => i !== idx))}
-                  style={{ color: 'var(--text-3)', padding: 4 }}
-                >
-                  ×
-                </button>
+                />
+                <button type="button" className="btn-ghost" onClick={addSubtask}>เพิ่ม</button>
               </div>
-            ))}
-            <div className="row" style={{ gap: 8 }}>
-              <input
-                placeholder="เพิ่มขั้นตอนย่อย..."
-                value={newSub}
-                onChange={(e) => setNewSub(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addSubtask();
-                  }
-                }}
-              />
-              <button type="button" className="btn-ghost" onClick={addSubtask}>เพิ่ม</button>
             </div>
           </div>
-        </div>
 
-        <div className="field">
-          <label className="label" htmlFor="task-notes">โน้ตเพิ่มเติม</label>
-          <textarea
-            id="task-notes"
-            rows={2}
-            placeholder="รายละเอียด เลขสัญญา หรือลิงก์อ้างอิง"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-        </div>
+          <div className="field">
+            <label className="label" htmlFor="task-notes">โน้ตเพิ่มเติม</label>
+            <textarea
+              id="task-notes"
+              rows={2}
+              placeholder="รายละเอียด เลขสัญญา หรือลิงก์อ้างอิง"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+        </MoreFields>
 
-        <button id="btn-save-task" type="submit" className="btn-gold">
-          {initial ? 'บันทึกการแก้ไข' : 'บันทึกสิ่งที่ต้องทำ'}
-        </button>
-
-        {initial?.id && (
-          <button
-            type="button"
-            className="btn-danger"
-            onClick={async () => {
+        <FormActions
+          onDelete={
+            initial?.id && (async () => {
               await onDelete(initial.id);
               toast('ย้ายไปถังขยะแล้ว (กู้คืนได้ตลอดเวลา)');
               onClose();
-            }}
-          >
-            <PngIcon name="trash" size={17} /> ย้ายไปถังขยะ
+            })
+          }
+        >
+          <button id="btn-save-task" type="submit" className="btn-gold">
+            {initial ? 'บันทึกการแก้ไข' : 'บันทึกสิ่งที่ต้องทำ'}
           </button>
-        )}
+        </FormActions>
       </form>
     </Sheet>
   );
@@ -1414,7 +1413,7 @@ function HabitFormSheet({ initial, onClose, onSave, onDelete }) {
 
   return (
     <Sheet title={initial ? 'แก้ไขกิจวัตร' : 'สร้างกิจวัตรประจำวัน'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="stack">
+      <form onSubmit={handleSubmit} className="stack form-kit">
         <div className="field">
           <label className="label" htmlFor="habit-title">ชื่อกิจวัตรประจำวัน *</label>
           <input
@@ -1466,20 +1465,17 @@ function HabitFormSheet({ initial, onClose, onSave, onDelete }) {
           </button>
         </div>
 
-        <button id="btn-save-habit" type="submit" className="btn-gold">บันทึกกิจวัตร</button>
-        {initial?.id && (
-          <button
-            type="button"
-            className="btn-danger"
-            onClick={async () => {
+        <FormActions
+          onDelete={
+            initial?.id && (async () => {
               await onDelete(initial.id);
               toast('ย้ายกิจวัตรไปถังขยะแล้ว');
               onClose();
-            }}
-          >
-            <PngIcon name="trash" size={17} /> ย้ายไปถังขยะ
-          </button>
-        )}
+            })
+          }
+        >
+          <button id="btn-save-habit" type="submit" className="btn-gold">บันทึกกิจวัตร</button>
+        </FormActions>
       </form>
 
       {designerOpen && (
@@ -1532,7 +1528,7 @@ function GoalFormSheet({ initial, onClose, onSave, onDelete }) {
 
   return (
     <Sheet title={initial ? 'อัปเดตเป้าหมาย' : 'ตั้งเป้าหมายชีวิต / การเงิน'} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="stack">
+      <form onSubmit={handleSubmit} className="stack form-kit">
         <div className="field">
           <label className="label" htmlFor="goal-title">ชื่อเป้าหมาย *</label>
           <input
@@ -1589,20 +1585,17 @@ function GoalFormSheet({ initial, onClose, onSave, onDelete }) {
           </div>
         </div>
 
-        <button id="btn-save-goal" type="submit" className="btn-gold">บันทึกเป้าหมาย</button>
-        {initial?.id && (
-          <button
-            type="button"
-            className="btn-danger"
-            onClick={async () => {
+        <FormActions
+          onDelete={
+            initial?.id && (async () => {
               await onDelete(initial.id);
               toast('ย้ายเป้าหมายไปถังขยะแล้ว');
               onClose();
-            }}
-          >
-            <PngIcon name="trash" size={17} /> ย้ายไปถังขยะ
-          </button>
-        )}
+            })
+          }
+        >
+          <button id="btn-save-goal" type="submit" className="btn-gold">บันทึกเป้าหมาย</button>
+        </FormActions>
       </form>
     </Sheet>
   );

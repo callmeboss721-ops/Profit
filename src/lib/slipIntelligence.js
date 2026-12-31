@@ -1,4 +1,5 @@
 import { detectMerchantCode } from './merchantRules.js';
+import { walletHasDigits } from './walletNumbers.js';
 
 /**
  * Shared Smart Slip & Receipt Intelligence Engine (Pure JS — runs in Browser, Standalone HTML, Node Server & Telegram Bot).
@@ -394,9 +395,9 @@ function matchesAliases(partyName, aliases) {
 function findMatchingUserWallet(wallets, bankCode, last4, currency = 'THB') {
   const active = (wallets || []).filter((w) => !w.deletedAt);
   if (last4) {
-    const byLast4 = active.find((w) => w.last4 && w.last4 === last4 && (!bankCode || w.providerCode === bankCode));
+    const byLast4 = active.find((w) => walletHasDigits(w, last4) && (!bankCode || w.providerCode === bankCode));
     if (byLast4) return byLast4;
-    const anyLast4 = active.find((w) => w.last4 && w.last4 === last4);
+    const anyLast4 = active.find((w) => walletHasDigits(w, last4));
     if (anyLast4) return anyLast4;
   }
   if (bankCode) {
@@ -430,8 +431,8 @@ export function classifyAndEnrichSlip(rawSlip, { settings, wallets = [], counter
   const senderWalletMatch = findMatchingUserWallet(activeWallets, rawSlip.senderBankCode, rawSlip.senderLast4, rawSlip.currency);
   const receiverWalletMatch = findMatchingUserWallet(activeWallets, rawSlip.receiverBankCode, rawSlip.receiverLast4, rawSlip.currency);
 
-  const senderByLast4 = Boolean(rawSlip.senderLast4 && activeWallets.some((w) => w.last4 === rawSlip.senderLast4));
-  const receiverByLast4 = Boolean(rawSlip.receiverLast4 && activeWallets.some((w) => w.last4 === rawSlip.receiverLast4));
+  const senderByLast4 = Boolean(rawSlip.senderLast4 && activeWallets.some((w) => walletHasDigits(w, rawSlip.senderLast4)));
+  const receiverByLast4 = Boolean(rawSlip.receiverLast4 && activeWallets.some((w) => walletHasDigits(w, rawSlip.receiverLast4)));
 
   const senderIsOwner = matchesAliases(rawSlip.senderName, aliases) || senderByLast4;
   const receiverIsOwner = matchesAliases(rawSlip.receiverName, aliases) || receiverByLast4;

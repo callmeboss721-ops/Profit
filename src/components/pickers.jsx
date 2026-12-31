@@ -4,8 +4,10 @@ import { CATEGORY_COLORS } from '../lib/categories';
 import { ICON_NAMES } from '../lib/iconSet';
 import { useStore } from '../lib/store';
 import { walletBalance } from '../lib/calc';
-import { fmtCurrency, maskLast4, HIDDEN } from '../lib/format';
+import { fmtCurrency, HIDDEN } from '../lib/format';
+import { walletNumberLabel } from '../lib/walletNumbers';
 import { Sheet, WalletLogo, CategoryIcon, PngIcon } from './ui';
+import { useCategoriesByUse, useChosenInView } from './formKit';
 
 /** Choose a provider (bank / e-wallet / crypto / cash) from logos.json. */
 export function ProviderPicker({ value, onPick, onClose }) {
@@ -59,7 +61,7 @@ export function WalletSelect({ value, excludeId, title = 'เลือกวอ�
             <WalletLogo code={w.providerCode} />
             <div className="col grow">
               <span className="truncate">{w.name}</span>
-              <span className="label-xs num">{w.currency || 'THB'}{w.last4 ? ` · ${maskLast4(w.last4)}` : ''}</span>
+              <span className="label-xs num">{[w.currency || 'THB', walletNumberLabel(w)].filter(Boolean).join(' · ')}</span>
             </div>
             <span className="num-md">{settings.hideBalance ? HIDDEN : fmtCurrency(walletBalance(w, transactions), w.currency)}</span>
             {value === w.id && <PngIcon name="check" size={20} />}
@@ -75,29 +77,11 @@ export function WalletSelect({ value, excludeId, title = 'เลือกวอ�
   );
 }
 
-/**
- * Fixed 3-column grid of categories (icon + 2-line label).
- * Deduplicates by id AND by name so an older seeded duplicate (e.g. a second
- * "พนัน" row) can never spill out of the grid.
- */
-export function CategoryGrid({ type, value, onPick }) {
-  const { categories } = useStore();
-  const list = useMemo(() => {
-    const seenIds = new Set();
-    const seenNames = new Set();
-    const out = [];
-    for (const c of categories) {
-      if (c.deletedAt || c.type !== type) continue;
-      const nameKey = String(c.name || '').trim().toLowerCase();
-      if (seenIds.has(c.id) || (nameKey && seenNames.has(nameKey))) continue;
-      seenIds.add(c.id);
-      if (nameKey) seenNames.add(nameKey);
-      out.push(c);
-    }
-    return out;
-  }, [categories, type]);
+/** Two rows of category tiles that slide sideways, or every tile at once with `all`. */
+export function CategoryTiles({ list, value, onPick, all = false }) {
+  const ref = useChosenInView(value);
   return (
-    <div className="grid-cats ce-tile-grid">
+    <div ref={ref} className={`grid-cats ce-tile-grid ${all ? 'cats-all' : 'cats-slide'}`}>
       {list.map((c) => (
         <button
           key={c.id}
@@ -106,10 +90,38 @@ export function CategoryGrid({ type, value, onPick }) {
           onClick={() => onPick(c)}
           aria-pressed={value === c.id}
         >
-          <CategoryIcon cat={c} />
+          <CategoryIcon cat={c} size={34} />
           <span className="gc-name ce-tile-label">{c.name}</span>
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Category field: label, "add" and "show all" links, and the tiles. */
+export function CategoryField({ type, value, onPick, onAdd }) {
+  const list = useCategoriesByUse(type);
+  const [all, setAll] = useState(false);
+  return (
+    <div className="field">
+      <div className="between form-head">
+        <span className="label">หมวดหมู่</span>
+        <span className="row" style={{ gap: 16 }}>
+          <button type="button" className="link" onClick={onAdd}>+ เพิ่มหมวด</button>
+          <button type="button" className="link" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+            {all ? 'ย่อ' : `ดูทั้งหมด (${list.length})`}
+          </button>
+        </span>
+      </div>
+      <CategoryTiles
+        list={list}
+        value={value}
+        all={all}
+        onPick={(c) => {
+          onPick(c);
+          setAll(false);
+        }}
+      />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { FormActions } from '../components/formKit';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, round2 } from '../lib/format';
@@ -216,7 +217,7 @@ export default function GoalsAndDebts() {
               <div className="col grow" style={{ gap: 4, minWidth: 0 }}>
                 <div className="between" style={{ gap: 8 }}>
                   <span className="label-xs" style={{ fontWeight: 700, letterSpacing: '0.05em', color: 'var(--accent-2)' }}>
-                    CE EMPIRE CITADEL · SINKING FUNDS
+                    OS EMPIRE CITADEL · SINKING FUNDS
                   </span>
                   <span className="num" style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--accent-2)' }}>
                     {goalTotals.pct}%
@@ -489,7 +490,7 @@ function FinanceGoalModal({ initial, onClose, onSave, onDelete }) {
 
   return (
     <Sheet title={initial ? 'แก้ไขเป้าหมายเงินออม' : 'สร้างเป้าหมายเงินออม'} onClose={onClose}>
-      <div className="stack">
+      <div className="stack form-kit">
         <div className="field">
           <label className="label" htmlFor="fg-title">ชื่อกองทุน / เป้าหมาย</label>
           <input id="fg-title" placeholder="เช่น เงินสำรองฉุกเฉิน, ดาวน์บ้าน, พอร์ต BTC" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -508,6 +509,7 @@ function FinanceGoalModal({ initial, onClose, onSave, onDelete }) {
           <label className="label" htmlFor="fg-deadline">วันเป้าหมาย (ไม่บังคับ)</label>
           <input id="fg-deadline" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
         </div>
+        <FormActions onDelete={initial?.id && (() => onDelete(initial.id))}>
         <button
           id="fg-save"
           type="button"
@@ -528,11 +530,7 @@ function FinanceGoalModal({ initial, onClose, onSave, onDelete }) {
         >
           บันทึกเป้าหมาย
         </button>
-        {initial?.id && (
-          <button type="button" className="btn-danger" onClick={() => onDelete(initial.id)}>
-            <PngIcon name="trash" size={17} /> ลบเป้าหมาย
-          </button>
-        )}
+        </FormActions>
       </div>
     </Sheet>
   );
@@ -551,7 +549,7 @@ function DebtTrackerModal({ wallets, onClose, onSave }) {
 
   return (
     <Sheet title="เพิ่มรายการผ่อนชำระ / ลูกหนี้" onClose={onClose}>
-      <div className="stack">
+      <div className="stack form-kit">
         <div className="seg">
           <button type="button" className={kind === 'payable' ? 'on t-expense' : ''} onClick={() => setKind('payable')}>
             เจ้าหนี้ / ผ่อนชำระ
@@ -600,6 +598,7 @@ function DebtTrackerModal({ wallets, onClose, onSave }) {
             </select>
           </div>
         </div>
+        <FormActions>
         <button
           id="dt-save"
           type="button"
@@ -621,6 +620,7 @@ function DebtTrackerModal({ wallets, onClose, onSave }) {
         >
           บันทึกรายการ
         </button>
+        </FormActions>
       </div>
     </Sheet>
   );

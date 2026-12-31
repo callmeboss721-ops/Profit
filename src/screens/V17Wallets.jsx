@@ -1,4 +1,5 @@
 import { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import { formatCardNo, walletNumberLabel } from '../lib/walletNumbers';
 import IsleStage from '../components/IsleStage';
 import Stage3D from '../components/Stage3D';
 import { useStore } from '../lib/store';
@@ -284,9 +285,10 @@ export default function V17Wallets({ openWalletManager }) {
                       />
                       <span className="truncate">
                         {groupLabel} · {(w.currency || 'THB').toUpperCase()}
-                        {w.last4 ? ` ••${w.last4}` : ''}
                       </span>
                     </span>
+                    {walletNumberLabel(w) && <span className="wallet-row-num">{walletNumberLabel(w)}</span>}
+                    {w.accountNo && w.cardNo && <span className="wallet-row-num">บัตร {formatCardNo(w.cardNo)}</span>}
                     {!hide && assets > 0 && thb > 0 && (
                       <span className="v22-share" aria-hidden="true">
                         <i style={{ width: `${Math.max(2, (thb / assets) * 100)}%` }} />
