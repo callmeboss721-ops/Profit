@@ -4,7 +4,7 @@ import { periodTotals, scopeBalance } from '../lib/calc';
 import { splitAppointments, timeText, ymd } from '../lib/appointments';
 import { TH_MONTHS_SHORT, fmtTHB } from '../lib/format';
 import PageFx from './PageFx';
-import { CityArt, GoalArt, VaultArt } from './TabArt';
+import { CityArt, GoalArt, VaultArt, useCity } from './TabArt';
 import { SCENES } from './PageScenes';
 
 // Pages that open with a live 3D scene in place of a drawn one.
@@ -165,6 +165,7 @@ export function HeroBand({ label, value, art }) {
 export default function PageHero({ page }) {
   const line = useHeroLine(page);
   const data = useSceneData(page);
+  const city = useCity();
   const Scene = SCENES[page];
   const Art = LIVE[page];
   if (page === 'vault') return <PageFx page="vault" />;
@@ -177,7 +178,7 @@ export default function PageHero({ page }) {
         <Art />
       ) : (
         <>
-          {page !== 'life' && <img className="pg-isle" src="/assets/ui/v41/plinth.webp" alt="" draggable={false} />}
+          {page !== 'life' && <img className="pg-isle" src={city.art.plinth.src} alt="" draggable={false} />}
           <div className="pg-scene" aria-hidden="true"><Scene d={data} /></div>
         </>
       )}

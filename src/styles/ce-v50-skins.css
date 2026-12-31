@@ -13,6 +13,8 @@
 .skin-look i:nth-child(1) { width: 45%; height: 8px; background: var(--c); }
 .skin-look i:nth-child(2) { height: 20px; border: 1.5px solid var(--b); }
 .skin-look i:nth-child(3) { width: 70%; height: 10px; justify-self: center; background: var(--b); }
+.skin-city { display: grid; place-items: center; height: 104px; border-radius: 11px; background: radial-gradient(80% 70% at 50% 40%, #1d3358, #0a1426); overflow: hidden; }
+.skin-city img { max-width: 94%; max-height: 96px; }
 .skin-look--neon i { border-radius: 1px; }
 .skin-look--sakura i, .skin-look--candy i { border-radius: 99px; }
 
@@ -49,8 +51,7 @@
 :root[data-skin='royal'] .sc { filter: sepia(1) saturate(1.6) hue-rotate(2deg); opacity: 0.6; }
 /* Calm styles hold the island still. */
 :root[data-skin='mono'] .cart, :root[data-skin='mono'] .pg-isle, :root[data-skin='mono'] .pg-scene { animation: none; }
-:root[data-skin='mono'] .cart img { filter: grayscale(0.85) brightness(0.92); }
-:root[data-skin='royal'] .cart img, :root[data-skin='royal'] .pg-isle { filter: sepia(0.38) saturate(1.25); }
+:root[data-skin='mono'][data-city='auto'] .cart img { filter: grayscale(0.85) brightness(0.92); }
 
 /* ---------- Surfaces ---------- */
 :root[data-theme][data-skin] :is(.v17-card, .card, .lv, .emp-plaque, .cart-tag, .v22-gauge, .v17-dock, .v17-ai-reply) {

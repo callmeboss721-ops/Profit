@@ -1,3 +1,4 @@
+import CityPicker from '../components/CityPicker.jsx';
 import SkinPicker from '../components/SkinPicker.jsx';
 import { skinFor } from '../lib/skins.js';
 import { useEffect, useRef, useState } from 'react';
@@ -513,6 +514,11 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
             <div className="card">
               <span className="label">ธีมและสไตล์ของแอป</span>
               <SkinPicker settings={settings} onPick={updateSettings} />
+            </div>
+
+            <div className="card">
+              <span className="label">ดีไซน์เมือง</span>
+              <CityPicker settings={settings} onPick={updateSettings} />
             </div>
 
             <div className="card">

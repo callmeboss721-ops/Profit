@@ -66,12 +66,13 @@ export function StoreProvider({ children }) {
     document.documentElement.dataset.theme = skin.theme;
     if (skin.id) document.documentElement.dataset.skin = skin.id;
     else delete document.documentElement.dataset.skin;
+    document.documentElement.dataset.city = settings.city || 'auto';
     const bg = skin.bar;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', bg);
     window.Telegram?.WebApp?.setHeaderColor?.(bg);
     window.Telegram?.WebApp?.setBackgroundColor?.(bg);
-  }, [settings.theme, settings.skin]);
+  }, [settings.theme, settings.skin, settings.city]);
 
   useEffect(() => {
     configureSoundFx(settings?.soundPrefs || {});
