@@ -517,7 +517,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
             </div>
 
             <div className="card">
-              <span className="label">ดีไซน์เมือง</span>
+              <span className="label">ประเภทเมือง</span>
               <CityPicker settings={settings} onPick={updateSettings} />
             </div>
 
