@@ -1,3 +1,6 @@
+import CityPicker from '../components/CityPicker.jsx';
+import SkinPicker from '../components/SkinPicker.jsx';
+import { skinFor } from '../lib/skins.js';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { walletBalance, walletBalanceTHB } from '../lib/calc';
@@ -283,8 +286,8 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
         {
           id: 'display',
           menu26: 'menu-display',
-          label: 'การแสดงผลและโทนสี',
-          hint: `${settings.theme !== 'daylight' ? 'Sovereign Night' : 'Banknote Paper'} · ${settings.yearFormat === 'BE' ? 'พ.ศ.' : 'ค.ศ.'}`,
+          label: 'ธีมและการแสดงผล',
+          hint: `${skinFor(settings).name} · ${settings.yearFormat === 'BE' ? 'พ.ศ.' : 'ค.ศ.'}`,
           onClick: () => setSub('display'),
         },
       ],
@@ -506,18 +509,16 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
 
       {/* Display Sheet */}
       {sub === 'display' && (
-        <Sheet title="การแสดงผลและโทนสี" onClose={() => setSub(null)}>
+        <Sheet title="ธีมและการแสดงผล" onClose={() => setSub(null)}>
           <div className="stack">
             <div className="card">
-              <span className="label">โทนสีของแอป (Sovereign Passbook Dual-Mode)</span>
-              <div className="seg" style={{ marginTop: 10 }}>
-                <button className={settings.theme === 'daylight' ? 'on' : ''} onClick={() => updateSettings({ theme: 'daylight' })}>
-                  Banknote Paper (สว่าง)
-                </button>
-                <button className={settings.theme !== 'daylight' ? 'on' : ''} onClick={() => updateSettings({ theme: 'slate' })}>
-                  Sovereign Night (มืด)
-                </button>
-              </div>
+              <span className="label">ธีมและสไตล์ของแอป</span>
+              <SkinPicker settings={settings} onPick={updateSettings} />
+            </div>
+
+            <div className="card">
+              <span className="label">ดีไซน์เมือง</span>
+              <CityPicker settings={settings} onPick={updateSettings} />
             </div>
 
             <div className="card">

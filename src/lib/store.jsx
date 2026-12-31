@@ -15,6 +15,8 @@ import { DEFAULT_MARKET_RATES_THB, fetchLiveMarketRatesTHB, roundByCurrency, san
 const StoreCtx = createContext(null);
 export const useStore = () => useContext(StoreCtx);
 
+import { skinFor } from './skins.js';
+
 const DEFAULT_SETTINGS = {
   hideBalance: false,
   yearFormat: 'BE',
@@ -60,14 +62,17 @@ export function StoreProvider({ children }) {
   const isStandaloneRef = useRef(false);
 
   useEffect(() => {
-    const mode = settings.theme === "daylight" ? "daylight" : "slate";
-    document.documentElement.dataset.theme = mode;
-    const bg = mode === 'slate' ? '#061020' : '#EAF0F6';
+    const skin = skinFor(settings);
+    document.documentElement.dataset.theme = skin.theme;
+    if (skin.id) document.documentElement.dataset.skin = skin.id;
+    else delete document.documentElement.dataset.skin;
+    document.documentElement.dataset.city = settings.city || 'auto';
+    const bg = skin.bar;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', bg);
     window.Telegram?.WebApp?.setHeaderColor?.(bg);
     window.Telegram?.WebApp?.setBackgroundColor?.(bg);
-  }, [settings.theme]);
+  }, [settings.theme, settings.skin, settings.city]);
 
   useEffect(() => {
     configureSoundFx(settings?.soundPrefs || {});

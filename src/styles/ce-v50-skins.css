@@ -1,0 +1,85 @@
+/* App styles picked in settings (src/lib/skins.js). `data-skin` sits on <html> beside the light/dark theme.
+   Each style sets the variables below; the rules after them apply those variables everywhere.
+   --c is the accent of the current tab, so every tab stays distinct inside a style. */
+
+/* ---------- Picker tiles ---------- */
+.skins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.skin { display: grid; gap: 4px; text-align: left; padding: 8px; border-radius: 16px; border: 1.5px solid rgba(128, 148, 180, 0.3); background: transparent; color: inherit; cursor: pointer; min-width: 0; }
+.skin.is-on { border-color: #e9c65a; box-shadow: 0 0 0 2px rgba(233, 198, 90, 0.35); }
+.skin b { font-size: 0.86rem; }
+.skin small { font-size: 0.68rem; opacity: 0.72; line-height: 1.35; }
+.skin-look { display: grid; gap: 5px; height: 66px; padding: 8px; border-radius: 11px; background: var(--a); border: 1px solid rgba(128, 148, 180, 0.28); }
+.skin-look i { display: block; border-radius: 6px; }
+.skin-look i:nth-child(1) { width: 45%; height: 8px; background: var(--c); }
+.skin-look i:nth-child(2) { height: 20px; border: 1.5px solid var(--b); }
+.skin-look i:nth-child(3) { width: 70%; height: 10px; justify-self: center; background: var(--b); }
+.skin-city { display: grid; place-items: center; height: 104px; border-radius: 11px; background: radial-gradient(80% 70% at 50% 40%, #1d3358, #0a1426); overflow: hidden; }
+.skin-city img { max-width: 94%; max-height: 96px; }
+.skin-look--neon i { border-radius: 1px; }
+.skin-look--sakura i, .skin-look--candy i { border-radius: 99px; }
+
+/* ---------- Palettes ---------- */
+:root[data-skin='neon'] { --c1: 0, 240, 255; --c2: 57, 255, 160; --c3: 255, 196, 0; --c4: 255, 43, 214; --deep: #07010f; --deep2: #16032a; --card: rgba(14, 4, 30, 0.86); --line: rgba(var(--c), 0.75); --rad: 4px; --halo: 0 0 14px rgba(var(--c), 0.35), inset 0 0 18px rgba(var(--c), 0.08); --ink1: #ff2bd6; --ink2: #00f0ff; }
+:root[data-skin='royal'] { --c1: 233, 198, 90; --c2: 208, 170, 70; --c3: 247, 214, 120; --c4: 216, 180, 100; --deep: #070604; --deep2: #17120a; --card: rgba(18, 14, 8, 0.9); --line: rgba(233, 198, 90, 0.6); --rad: 10px; --halo: inset 0 0 0 3px rgba(7, 6, 4, 0.9), inset 0 0 0 4px rgba(233, 198, 90, 0.28), 0 12px 26px rgba(0, 0, 0, 0.5); --ink1: #fff3c4; --ink2: #c79a2b; }
+:root[data-skin='sakura'] { --c1: 255, 143, 191; --c2: 150, 222, 190; --c3: 255, 188, 140; --c4: 204, 160, 255; --deep: #1a0917; --deep2: #3a1431; --card: rgba(58, 22, 50, 0.82); --line: rgba(255, 176, 212, 0.32); --rad: 26px; --halo: 0 10px 28px rgba(255, 110, 170, 0.18); --ink1: #ffe0ee; --ink2: #ff8fbf; }
+:root[data-skin='mono'] { --c1: 244, 244, 245; --c2: 212, 212, 216; --c3: 228, 228, 231; --c4: 200, 200, 208; --deep: #000; --deep2: #000; --card: #0d0d0f; --line: #2a2a2e; --rad: 14px; --halo: none; --ink1: #fafafa; --ink2: #d4d4d8; }
+:root[data-skin='paper'] { --c1: 17, 24, 39; --c2: 6, 95, 70; --c3: 146, 96, 10; --c4: 76, 29, 149; --deep: #ffffff; --deep2: #f7f7f8; --card: #ffffff; --line: #e5e7eb; --rad: 8px; --halo: none; --ink1: #111827; --ink2: #374151; }
+:root[data-skin='candy'] { --c1: 192, 79, 160; --c2: 20, 140, 120; --c3: 208, 110, 40; --c4: 110, 90, 214; --deep: #fdeef6; --deep2: #e6f6ff; --card: rgba(255, 255, 255, 0.88); --line: rgba(192, 79, 160, 0.22); --rad: 28px; --halo: 0 5px 0 rgba(var(--c), 0.22), 0 12px 22px rgba(var(--c), 0.12); --ink1: #b83a92; --ink2: #5b6fd6; }
+
+:root[data-skin], :root[data-skin] .v17-shell[data-tab='overview'] { --c: var(--c1); }
+:root[data-skin] .v17-shell[data-tab='wallets'] { --c: var(--c2); }
+:root[data-skin] .v17-shell[data-tab='goals'] { --c: var(--c3); }
+:root[data-skin] .v17-shell[data-tab='ai'] { --c: var(--c4); }
+:root[data-theme][data-skin] .v17-shell[data-tab] { --hue: rgb(var(--c)); --pc: var(--c); --glass: var(--card); }
+
+/* ---------- Backgrounds: one wall per style ---------- */
+:root[data-skin] { --skin-wall: linear-gradient(180deg, var(--deep2), var(--deep) 60%); }
+:root[data-skin='neon'] { --skin-wall: repeating-linear-gradient(0deg, transparent 0 37px, rgba(255, 43, 214, 0.11) 37px 38px), repeating-linear-gradient(90deg, transparent 0 37px, rgba(0, 240, 255, 0.09) 37px 38px), radial-gradient(100% 50% at 50% 0%, rgba(var(--c), 0.26), transparent 70%), linear-gradient(180deg, #16032a, #07010f 60%); }
+:root[data-skin='royal'] { --skin-wall: repeating-linear-gradient(118deg, transparent 0 90px, rgba(233, 198, 90, 0.1) 91px, transparent 93px 150px), repeating-linear-gradient(62deg, transparent 0 170px, rgba(255, 255, 255, 0.05) 171px, transparent 174px 260px), radial-gradient(110% 50% at 50% 0%, rgba(233, 198, 90, 0.2), transparent 70%), linear-gradient(180deg, #17120a, #070604 60%); }
+:root[data-skin='sakura'] { --skin-wall: radial-gradient(9px 6px at 18% 14%, rgba(255, 190, 220, 0.6), transparent), radial-gradient(7px 10px at 82% 31%, rgba(255, 190, 220, 0.5), transparent), radial-gradient(10px 7px at 34% 58%, rgba(255, 190, 220, 0.35), transparent), radial-gradient(8px 8px at 72% 79%, rgba(255, 190, 220, 0.4), transparent), radial-gradient(6px 9px at 9% 88%, rgba(255, 190, 220, 0.45), transparent), radial-gradient(100% 45% at 50% 0%, rgba(var(--c), 0.34), transparent 70%), radial-gradient(80% 40% at 100% 100%, rgba(255, 143, 191, 0.24), transparent 70%), linear-gradient(180deg, #3a1431, #1a0917 62%); }
+:root[data-skin='paper'] { --skin-wall: linear-gradient(180deg, #ffffff, #f7f7f8); }
+:root[data-skin='candy'] { --skin-wall: radial-gradient(70% 34% at 0% 0%, #ffd3ea, transparent 70%), radial-gradient(70% 36% at 100% 22%, #cdeeff, transparent 70%), radial-gradient(80% 36% at 0% 74%, #fff0bd, transparent 70%), radial-gradient(80% 36% at 100% 100%, #d9d2ff, transparent 70%), linear-gradient(180deg, #fdf3f9, #eef8ff); }
+:root[data-theme][data-skin] .v17-shell[data-tab]::before,
+:root[data-theme][data-skin] .legacy-overlay,
+:root[data-theme][data-skin] .sheet,
+:root[data-theme][data-skin] .pin-screen { background: var(--skin-wall); }
+:root[data-theme][data-skin] .v17-shell[data-tab] .v17-top::before { background: linear-gradient(180deg, var(--deep2) 68%, transparent); }
+/* Only the two showy dark styles keep the drawn scenery. */
+:root[data-skin='sakura'] .sc, :root[data-skin='mono'] .sc, :root[data-skin='paper'] .sc, :root[data-skin='candy'] .sc,
+:root[data-skin='mono'] .fx, :root[data-skin='mono'] .pw, :root[data-skin='paper'] .fx, :root[data-skin='paper'] .pw,
+:root[data-skin='mono'] .orbit, :root[data-skin='mono'] .cart-fx, :root[data-skin='paper'] .orbit, :root[data-skin='paper'] .cart-fx { display: none; }
+:root[data-skin='royal'] .sc { filter: sepia(1) saturate(1.6) hue-rotate(2deg); opacity: 0.6; }
+/* Calm styles hold the island still. */
+:root[data-skin='mono'] .cart, :root[data-skin='mono'] .pg-isle, :root[data-skin='mono'] .pg-scene { animation: none; }
+:root[data-skin='mono'][data-city='auto'] .cart img { filter: grayscale(0.85) brightness(0.92); }
+
+/* ---------- Surfaces ---------- */
+:root[data-theme][data-skin] :is(.v17-card, .card, .lv, .emp-plaque, .cart-tag, .v22-gauge, .v17-dock, .v17-ai-reply) {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--rad);
+  box-shadow: var(--halo);
+}
+:root[data-theme][data-skin] :is(.v17-pill-btn, .v17-chip, .f-chip, .seg, .seg button, .v17-input, .v17-select, .v17-cmd-input, .v17-tx, .v17-pay, .v17-btn-gold, .v17-btn-cyan, .btn-gold, .btn-ghost, .c-btn, .v22-action-tile, .v22-dock-pill, .v22-metal, .skin) { border-radius: min(var(--rad), 20px); }
+:root[data-theme][data-skin='neon'] :is(.v17-pill-btn, .v17-chip, .v22-action-tile) { border: 1px solid var(--line); box-shadow: 0 0 10px rgba(var(--c), 0.3); }
+:root[data-theme][data-skin] .v17-title { background-image: linear-gradient(100deg, var(--ink1), var(--ink2)); }
+
+/* Style-specific lettering. */
+:root[data-skin='neon'] .v17-title, :root[data-skin='neon'] .lv-title { letter-spacing: 0.08em; }
+:root[data-skin='royal'] .v17-title, :root[data-skin='royal'] .emp-figure b { font-family: 'Bricolage Grotesque', 'IBM Plex Sans Thai', serif; letter-spacing: 0.05em; }
+:root[data-skin='mono'] .num, :root[data-skin='neon'] .num { font-family: 'JetBrains Mono', 'IBM Plex Sans Thai', monospace; letter-spacing: -0.04em; }
+/* Money lettering follows the style where the default is a gold gradient. */
+:root[data-theme][data-skin='neon'] .emp-figure b, :root[data-theme][data-skin='sakura'] .emp-figure b, :root[data-theme][data-skin='mono'] .emp-figure b,
+:root[data-theme][data-skin='paper'] .emp-figure b, :root[data-theme][data-skin='candy'] .emp-figure b { background-image: linear-gradient(180deg, var(--ink1), var(--ink2)); }
+:root[data-theme][data-skin='paper'] .emp-plaque-label, :root[data-theme][data-skin='paper'] .emp-plaque-sub,
+:root[data-theme][data-skin='candy'] .emp-plaque-label, :root[data-theme][data-skin='candy'] .emp-plaque-sub { color: #52607a; }
+
+/* The dock sits over scrolling content, so it is opaque. */
+:root[data-theme][data-skin] .v17-dock { background: var(--deep2); }
+:root[data-theme][data-skin='candy'] .v17-dock { background: #fff; }
+/* Today's figure in solid ink: a gradient fill shows as a block where the letters are not clipped. */
+:root[data-theme][data-skin='neon'] .emp-figure b, :root[data-theme][data-skin='sakura'] .emp-figure b, :root[data-theme][data-skin='mono'] .emp-figure b,
+:root[data-theme][data-skin='paper'] .emp-figure b, :root[data-theme][data-skin='candy'] .emp-figure b { background: none; color: var(--ink1); -webkit-text-fill-color: var(--ink1); }
+/* Light styles: the call-out on the island has a pale card, so its words go dark. */
+:root[data-skin='paper'] .cart-tag, :root[data-skin='paper'] .cart-tag *, :root[data-skin='candy'] .cart-tag, :root[data-skin='candy'] .cart-tag * { color: #1f2937; -webkit-text-fill-color: #1f2937; }
+:root[data-theme][data-skin] .v17-top .v17-pill-btn { background: var(--card); }
