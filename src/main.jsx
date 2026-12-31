@@ -41,7 +41,6 @@ import './styles/ce-v36-forms.css';
 import './styles/ce-v40-city.css';
 import './styles/ce-v46-scenery.css';
 import './styles/ce-v50-skins.css';
-import './styles/living-world-3d.css';
 import { watchKeyboard } from './lib/keyboard';
 import App from './App';
 import { triggerHapticRipple } from './lib/ce-empire-v10-vfx-engine';
