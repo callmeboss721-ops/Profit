@@ -1,21 +1,5 @@
-/* v40: the app's own 3D city. Live scenes, hex plinths and glass read-outs. */
+/* v40: rendered 3D pictures with the person's own figures pinned to them. */
 .city, .isle-stage { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
-.s3d { position: relative; width: 100%; box-sizing: border-box; border-radius: 22px; background: radial-gradient(120% 90% at 50% 0%, #ffffff, #e7edf6 55%, #cfd9e8); box-shadow: 0 16px 34px rgba(0, 8, 28, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.8); overflow: hidden; }
-.s3d-view { position: relative; }
-.s3d canvas { display: block; width: 100%; height: 260px; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 0.6s ease; }
-.s3d.is-ready canvas { opacity: 1; }
-.s3d--city canvas { height: 340px; }
-.s3d-read { margin: 0; padding: 0 10px 9px; font-size: 0.68rem; color: #66748d; text-align: center; }
-
-/* The label over the chosen object, with a leader line down to it. */
-.s3d-tag { position: absolute; left: 0; top: 0; max-width: 72%; display: none; flex-direction: column; gap: 1px; padding: 7px 12px 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.92); box-shadow: 0 8px 22px rgba(20, 40, 80, 0.22); color: #1b2742; pointer-events: none; }
-.s3d-tag.is-on { display: flex; }
-.s3d-tag span { font-size: 0.66rem; color: #66748d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.s3d-tag b { font-size: 1.02rem; line-height: 1.25; white-space: nowrap; }
-.s3d-tag i { position: relative; display: block; min-width: 96px; height: 4px; margin: 3px 34px 1px 0; border-radius: 9px; background: linear-gradient(90deg, #12c2d6 var(--share), #dfe6f1 var(--share)); }
-.s3d-tag em { position: absolute; left: calc(100% + 7px); top: -5px; font-size: 0.64rem; font-style: normal; color: #0c8798; }
-.s3d-tag::before { content: ''; position: absolute; top: 100%; left: var(--x, 50%); width: 1.5px; height: var(--len, 0px); background: #0aa9c2; }
-.s3d-tag::after { content: ''; position: absolute; top: calc(100% + var(--len, 0px) - 4px); left: calc(var(--x, 50%) - 3.5px); width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #0aa9c2; }
 
 /* The page's one line, on a white glass card. */
 .emp-plaque { position: relative; z-index: 2; width: min(300px, 100%); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 14px 11px; container-type: inline-size; border-radius: 18px; background: linear-gradient(180deg, #ffffff, #edf2fa); box-shadow: 0 12px 26px rgba(0, 8, 28, 0.3); color: #1b2742; }
@@ -26,7 +10,7 @@
 .emp-figure.is-hidden { filter: blur(9px); }
 .emp-figure b { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 
-/* The overview's city: a rendered picture with the person's own figures laid over it. */
+/* The picture, its tap areas, and the label with a leader line to the chosen object. */
 .cart { position: relative; width: 100%; max-width: 420px; margin-top: 8px; }
 .cart > img { display: block; width: 100%; height: auto; }
 .cart-hit { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
@@ -40,8 +24,12 @@
 .cart-tag b { font-size: 1.05rem; line-height: 1.3; white-space: nowrap; }
 .cart-tag em { font-size: 0.62rem; font-style: normal; color: #7fe9ff; }
 .cart-hint { margin: 2px 0 0; font-size: 0.68rem; color: var(--text-2); text-align: center; }
+.cart--lift { margin-top: 62px; }
+.cart--lift .cart-tag { top: -58px; }
+.cart-glow { position: absolute; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(130, 240, 255, 0.65), transparent 65%); mix-blend-mode: screen; animation: cartPulse 1.1s ease-in-out infinite alternate; }
+@keyframes cartPulse { from { opacity: 0.15; } to { opacity: 0.9; } }
 @keyframes cartIn { from { opacity: 0; transform: scale(0.4); } }
-@media (prefers-reduced-motion: reduce) { .cart-dot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cart-dot, .cart-glow { animation: none; } }
 
 .v22-podium.is-pair { justify-content: center; gap: 48px; margin-bottom: 10px; }
 
@@ -49,7 +37,6 @@
 .pg-isle { position: absolute; left: 50%; top: 84px; width: 290px; margin-left: -145px; z-index: 0; pointer-events: none; }
 .pg-hero .emp-plaque { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(280px, calc(100% - 40px)); }
 .pg-hero.is-live { height: auto; flex-direction: column; justify-content: flex-start; padding-bottom: 12px; }
-.pg-hero.is-live .s3d canvas { height: 230px; }
 .pg-hero.is-live .emp-plaque { margin-top: 10px; }
 .pg-hero.is-live .emp-plaque { position: relative; left: auto; bottom: auto; transform: none; }
 
@@ -61,4 +48,3 @@
 :root[data-theme='daylight'] .tb-hex { stroke: rgba(20, 70, 130, 0.13); }
 
 @keyframes s3dTurn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .tb-hex { animation: none; } .s3d canvas { transition: none; } }

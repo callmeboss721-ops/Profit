@@ -1,7 +1,7 @@
 import { Suspense, lazy, useMemo, useRef, useState } from 'react';
 import { formatCardNo, walletNumberLabel } from '../lib/walletNumbers';
 import IsleStage from '../components/IsleStage';
-import Stage3D from '../components/Stage3D';
+import { VaultArt } from '../components/TabArt';
 import { useStore } from '../lib/store';
 import { resolveRateTHB, transferToAmount, walletBalance, walletBalanceTHB } from '../lib/calc';
 import { inferChannelFromWallet } from '../lib/channels';
@@ -147,7 +147,7 @@ export default function V17Wallets({ openWalletManager }) {
           hide={hide}
           sub={`${activeWallets.length} กระเป๋า · ${currencyCount} สกุลเงิน · ${activeTx.length} รายการ`}
         >
-          <Stage3D variant="vault" hint="ลากเพื่อหมุน · แตะกองเหรียญเพื่อดูกระเป๋า" />
+          <VaultArt />
         </IsleStage>
         {rows.length > 0 && <WalletDeck rows={rows} hide={hide} onOpen={setEditing} />}
       </section>

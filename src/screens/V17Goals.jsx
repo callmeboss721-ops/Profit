@@ -1,4 +1,4 @@
-import Stage3D from '../components/Stage3D';
+import { GoalArt } from '../components/TabArt';
 import { useMemo } from 'react';
 import { useStore } from '../lib/store';
 import { budgetLevel, categorySpent } from '../lib/calc';
@@ -60,7 +60,7 @@ export default function V17Goals() {
   return (
     <div className="v17-stack" data-layer="screen/goals">
       <section aria-label="วินัยการเงิน" className="v22-hero">
-        <Stage3D variant="crystal" hint="คริสตัลเติมตามเงินที่ออมได้ · แตะเพื่อดู" />
+        <GoalArt />
         <div className="v22-podium is-pair">
           <div className="v22-side">
             <RingGauge

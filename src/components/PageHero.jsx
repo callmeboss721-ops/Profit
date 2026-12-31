@@ -4,11 +4,11 @@ import { periodTotals, scopeBalance } from '../lib/calc';
 import { splitAppointments, timeText, ymd } from '../lib/appointments';
 import { TH_MONTHS_SHORT, fmtTHB } from '../lib/format';
 import PageFx from './PageFx';
-import Stage3D from './Stage3D';
+import { CityArt, GoalArt, VaultArt } from './TabArt';
 import { SCENES } from './PageScenes';
 
 // Pages that open with a live 3D scene in place of a drawn one.
-const LIVE = { wallets: 'vault', summary: 'vault', goalsFull: 'crystal', account: 'city' };
+const LIVE = { wallets: VaultArt, summary: VaultArt, goalsFull: GoalArt, account: CityArt };
 
 const shortDay = (d) => {
   if (!d) return '';
@@ -166,6 +166,7 @@ export default function PageHero({ page }) {
   const line = useHeroLine(page);
   const data = useSceneData(page);
   const Scene = SCENES[page];
+  const Art = LIVE[page];
   if (page === 'vault') return <PageFx page="vault" />;
   if (!line || !Scene) return null;
   return (
@@ -173,7 +174,7 @@ export default function PageHero({ page }) {
     <PageFx page={page === 'wallets' ? 'walletsPage' : page} />
     <section className={`pg-hero ${LIVE[page] ? 'is-live' : ''}`} data-page={page}>
       {LIVE[page] ? (
-        <Stage3D variant={LIVE[page]} />
+        <Art />
       ) : (
         <>
           {page !== 'life' && <img className="pg-isle" src="/assets/ui/v41/plinth.webp" alt="" draggable={false} />}
