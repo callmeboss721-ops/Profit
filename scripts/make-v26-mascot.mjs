@@ -1,4 +1,4 @@
-// Nong Aom (น้องออม), the CE EMPIRE mascot: a 3D white elephant with a gold crown.
+// Nong Aom (น้องออม), the OS EMPIRE mascot: a 3D white elephant with a gold crown.
 // The picture is one image. The closed eyelids are a small overlay, used for blinking and for hidden balances.
 // Run: node scripts/make-v26-mascot.mjs  -> writes src/components/mascotParts.js and the splash in index.html
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const boot = `<!-- BOOT -->
         <i class="boot-frame"></i><i class="boot-gear"></i><i class="boot-bars"></i><i class="boot-core"></i>
         <span class="ms boot-ms" aria-hidden="true">${markup('b', false)}</span>
       </div>
-      <p class="boot-name">CE EMPIRE</p>
+      <p class="boot-name">OS EMPIRE</p>
       <p class="boot-sub">การเงินส่วนตัว</p>
       <span class="boot-bar" aria-hidden="true"><i></i></span>
     </div>

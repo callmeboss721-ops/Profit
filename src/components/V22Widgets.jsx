@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatAccountNo, formatCardNo, walletNumberLabel } from '../lib/walletNumbers';
 import { WalletLogo, CategoryIcon, Menu26Icon } from './ui';
 import { fmtCurrency, fmtTHB, shortDate } from '../lib/format';
 import { haptic } from '../lib/telegram';
@@ -365,9 +366,16 @@ export function WalletDeck({ rows, hide, onOpen }) {
                   {hide ? '••••' : `${native < 0 ? '−' : ''}${fmtCurrency(native, w.currency || 'THB')}`}
                 </b>
               </span>
-              <span className="v22-metal-foot" aria-hidden="true">
-                <i className="v22-chip" />
-                <span>{w.last4 ? `•••• ${w.last4}` : (w.currency || 'THB').toUpperCase()}</span>
+              {(w.accountNo || w.cardNo) && (
+                <span className="v22-metal-nums">
+                  {w.accountNo && <span><small>{w.group === 'crypto' ? 'ที่อยู่' : 'บัญชี'}</small>{formatAccountNo(w.accountNo, w.group)}</span>}
+                  {w.cardNo && <span><small>บัตร</small>{formatCardNo(w.cardNo)}</span>}
+                </span>
+              )}
+              <span className="v22-metal-foot">
+                <i className="v22-chip" aria-hidden="true" />
+                {w.holderName && <span className="v22-metal-holder">{w.holderName}</span>}
+                <span>{w.cardExp ? `EXP ${w.cardExp}` : (!w.accountNo && !w.cardNo && walletNumberLabel(w)) || (w.currency || 'THB').toUpperCase()}</span>
               </span>
               <span className="v22-holo" aria-hidden="true" />
             </button>

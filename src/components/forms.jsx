@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { findDuplicate, transferToAmount, walletBalance, collectAllTags, txTHB } from '../lib/calc';
-import { fmtTHB, fmtCurrency, toLocalInput, dateTimeLabel, maskLast4, round2, round4 } from '../lib/format';
+import { fmtTHB, fmtCurrency, toLocalInput, dateTimeLabel, round2, round4 } from '../lib/format';
+import { formatAccountNo, formatCardExp, formatCardNo, walletNumberLabel } from '../lib/walletNumbers';
 import { findProvider } from '../lib/logos';
 import { findMerchant, detectMerchantCode, merchantsForCategory, resolveTxMerchant } from '../lib/merchants';
 import { CHANNELS, channelInfo, inferChannelFromWallet } from '../lib/channels';
@@ -722,7 +723,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                 {wallet ? <WalletLogo code={wallet.providerCode} /> : <span className="logo-fallback">—</span>}
                 <span className="col grow">
                   <span className="truncate">{wallet?.name || 'เลือกวอลเล็ทต้นทาง'}</span>
-                  <span className="label-xs num">{wallet?.currency || 'THB'}{wallet?.last4 ? ` · ${maskLast4(wallet.last4)}` : ''}</span>
+                  <span className="label-xs num">{[wallet?.currency || 'THB', walletNumberLabel(wallet)].filter(Boolean).join(' · ')}</span>
                 </span>
                 <PngIcon name="chevron-right" size={18} />
               </button>
@@ -740,7 +741,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                 {toWallet ? <WalletLogo code={toWallet.providerCode} /> : <span className="logo-fallback">—</span>}
                 <span className="col grow">
                   <span className="truncate">{toWallet?.name || 'เลือกวอลเล็ทปลายทาง'}</span>
-                  <span className="label-xs num">{toWallet?.currency || 'THB'}{toWallet?.last4 ? ` · ${maskLast4(toWallet.last4)}` : ''}</span>
+                  <span className="label-xs num">{[toWallet?.currency || 'THB', walletNumberLabel(toWallet)].filter(Boolean).join(' · ')}</span>
                 </span>
                 <PngIcon name="chevron-right" size={18} />
               </button>
@@ -893,7 +894,7 @@ export function TxForm({ initial, defaultType, onClose, onAddWallet }) {
                 {wallet ? <WalletLogo code={wallet.providerCode} /> : <span className="logo-fallback">—</span>}
                 <span className="col grow">
                   <span className="truncate">{wallet?.name || 'เลือกวอลเล็ท'}</span>
-                  <span className="label-xs num">{wallet?.currency || 'THB'}{wallet?.last4 ? ` · ${maskLast4(wallet.last4)}` : ''}</span>
+                  <span className="label-xs num">{[wallet?.currency || 'THB', walletNumberLabel(wallet)].filter(Boolean).join(' · ')}</span>
                 </span>
                 <PngIcon name="chevron-right" size={18} />
               </button>
@@ -1214,7 +1215,7 @@ export function TxDetail({ tx, onClose, onEdit }) {
                   {wallet && <WalletLogo code={wallet.providerCode} mini={false} />}
                   <span className="col" style={{ alignItems: 'flex-end' }}>
                     <span>{wallet?.name || '—'}</span>
-                    {wallet?.last4 && <span className="label-xs num">{maskLast4(wallet.last4)}</span>}
+                    {walletNumberLabel(wallet) && <span className="label-xs num">{walletNumberLabel(wallet)}</span>}
                   </span>
                 </span>
               </Row>
@@ -1288,6 +1289,28 @@ function Row({ label, children }) {
   );
 }
 
+/** Number input with a copy button that copies the bare number. */
+function NumberField({ id, label, value, onChange, placeholder, inputMode = 'numeric' }) {
+  const { toast } = useUi();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value.replace(/[\s-]/g, ''));
+      toast(`คัดลอก${label}แล้ว`);
+    } catch {
+      toast('คัดลอกไม่สำเร็จ');
+    }
+  };
+  return (
+    <div className="field">
+      <label className="label" htmlFor={id}>{label}</label>
+      <div className="wallet-number-input">
+        <input id={id} className="num" inputMode={inputMode} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+        {value && <button type="button" className="btn-ghost" onClick={copy}>คัดลอก</button>}
+      </div>
+    </div>
+  );
+}
+
 /* ======================= Wallet form (supports THB & USDT) ======================= */
 /* ======================= Wallet form (Multi-Coin THB / USDT / USDC / USD / BTC / ETH / SOL / BNB + Read-Only On-Chain Sync) ======================= */
 export function WalletForm({ initial, onClose }) {
@@ -1296,7 +1319,10 @@ export function WalletForm({ initial, onClose }) {
   const [code, setCode] = useState(initial?.providerCode || null);
   const [name, setName] = useState(initial?.name || '');
   const [currency, setCurrency] = useState(initial?.currency || 'THB');
-  const [last4, setLast4] = useState(initial?.last4 || '');
+  const [accountNo, setAccountNo] = useState(initial?.accountNo || '');
+  const [cardNo, setCardNo] = useState(initial?.cardNo || '');
+  const [cardExp, setCardExp] = useState(initial?.cardExp || '');
+  const [holderName, setHolderName] = useState(initial?.holderName || '');
   const [initBal, setInitBal] = useState(initial ? String(initial.initialBalance ?? 0) : '');
   const [pubAddr, setPubAddr] = useState('');
   const [syncingChain, setSyncingChain] = useState(false);
@@ -1327,7 +1353,12 @@ export function WalletForm({ initial, onClose }) {
       group: p?.group || 'cash',
       name: name.trim() || p?.th || code,
       currency,
-      last4: last4 || null,
+      accountNo,
+      cardNo,
+      cardExp,
+      holderName,
+      // Keep an ending saved before full numbers existed; one taken from a number goes away with that number.
+      last4: initial?.accountNo || initial?.cardNo ? null : initial?.last4 || null,
       initialBalance: parseFloat(String(initBal).replace(/,/g, '')) || 0,
     });
     haptic('success');
@@ -1432,18 +1463,41 @@ export function WalletForm({ initial, onClose }) {
           <label className="label" htmlFor="w-name">ชื่อที่แสดง</label>
           <input id="w-name" placeholder={p?.th || 'เช่น พอร์ตหลัก / ออมทรัพย์'} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
-        {p?.group !== 'cash' && (
-          <div className="field">
-            <label className="label" htmlFor="w-last4">เลขท้าย 4 ตัว (ไม่บังคับ)</label>
-            <input
-              id="w-last4"
-              inputMode="numeric"
-              placeholder="เช่น 1234"
-              value={last4}
-              onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(-4))}
-              className="num"
+        {p && p.group !== 'cash' && (
+          <div className="wallet-numbers">
+            <NumberField
+              id="w-account"
+              label={p.group === 'crypto' ? 'ที่อยู่กระเป๋า (Public Address)' : p.group === 'ewallet' ? 'เลขบัญชี / เบอร์โทร' : 'เลขบัญชี'}
+              placeholder={p.group === 'crypto' ? '0x... / bc1... / T...' : p.group === 'ewallet' ? '081-234-5678' : '123-4-56789-0'}
+              inputMode={p.group === 'crypto' ? 'text' : 'numeric'}
+              value={formatAccountNo(accountNo, p.group)}
+              onChange={(v) => setAccountNo(p.group === 'crypto' ? v.trim() : v.replace(/\D/g, '').slice(0, 20))}
             />
-            <span className="label-xs">เก็บเพียง 4 ตัวท้ายเพื่อความปลอดภัย แสดงเป็น {maskLast4(last4 || '1234')}</span>
+            {p.group !== 'crypto' && (
+              <>
+                <NumberField
+                  id="w-card"
+                  label="เลขบัตร"
+                  placeholder="1234 5678 9012 3456"
+                  value={formatCardNo(cardNo)}
+                  onChange={(v) => setCardNo(v.replace(/\D/g, '').slice(0, 19))}
+                />
+                <div className="wallet-numbers-row">
+                  <div className="field">
+                    <label className="label" htmlFor="w-holder">ชื่อบนบัตร / บัญชี</label>
+                    <input id="w-holder" autoComplete="off" maxLength={60} value={holderName} onChange={(e) => setHolderName(e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label className="label" htmlFor="w-exp">หมดอายุ</label>
+                    <input id="w-exp" className="num" inputMode="numeric" autoComplete="off" placeholder="MM/YY" value={formatCardExp(cardExp)} onChange={(e) => setCardExp(e.target.value.replace(/\D/g, '').slice(0, 4))} />
+                  </div>
+                </div>
+              </>
+            )}
+            <span className="label-xs">
+              {initial?.last4 && !initial.accountNo && !initial.cardNo ? `เดิมเก็บไว้แค่ลงท้าย ${initial.last4} ใส่เลขเต็มเพื่อแสดงทั้งหมด · ` : ''}
+              ไม่บังคับ แสดงเต็มทุกหน้า{p.group === 'crypto' ? ' ห้ามใส่ Seed Phrase' : ' ห้ามใส่ CVV หรือ PIN'}
+            </span>
           </div>
         )}
         <div className="field">

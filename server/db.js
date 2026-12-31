@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { DEFAULT_CATEGORIES } from '../src/lib/categories.js';
+import { cleanWalletNumbers } from '../src/lib/walletNumbers.js';
 import { normalizeCounterpartyKey } from '../src/lib/slipIntelligence.js';
 
 const DEFAULT_DATA_DIR = process.env.VERCEL ? '/tmp/ce-money-tracker-data' : './data';
@@ -262,6 +263,7 @@ addColumnIfMissing('transactions', 'slip_hash', 'TEXT');
 addColumnIfMissing('transactions', 'counterparty_name', 'TEXT');
 addColumnIfMissing('recurring_rules', 'merchant_code', 'TEXT');
 addColumnIfMissing('slips', 'data_b64', 'TEXT');
+addColumnIfMissing('wallets', 'numbers_json', 'TEXT');
 
 // Backfill amount_thb on legacy rows where NULL
 db.exec(`UPDATE transactions SET amount_thb = ROUND(amount * COALESCE(fx_rate, 1), 2) WHERE amount_thb IS NULL`);
@@ -273,10 +275,10 @@ export function roundAmount(n, currency = 'THB') {
   return Math.round((Number(n || 0) + Number.EPSILON) * factor) / factor;
 }
 
-export function sanitizeLast4(val) {
-  if (!val) return null;
-  const digits = String(val).replace(/\D/g, '').slice(-4);
-  return digits.length === 4 ? digits : null;
+/** Splits a wallet's numbers into the last4 column and a JSON column for the full ones. */
+export function walletNumberColumns(w) {
+  const { last4, ...full } = cleanWalletNumbers(w);
+  return { last4, numbersJson: Object.values(full).some(Boolean) ? JSON.stringify(full) : null };
 }
 
 export function hashPin(pin) {
@@ -479,6 +481,7 @@ export function getUserBootstrap(userId) {
       group: r.grp,
       name: r.name,
       last4: r.last4,
+      ...JSON.parse(r.numbers_json || '{}'),
       initialBalance: r.initial_balance,
       currency: r.currency || 'THB',
       order: r.sort_order,

@@ -94,7 +94,7 @@ export function generateLifeIcsFeed(userId) {
     'PRODID:-//CE Money Tracker Pro//Life & Tasks OS//TH',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:CE ชีวิต & สิ่งที่ต้องทำ',
+    'X-WR-CALNAME:OS EMPIRE ชีวิต & สิ่งที่ต้องทำ',
     'X-WR-TIMEZONE:Asia/Bangkok',
     'X-PUBLISHED-TTL:PT15M',
     'REFRESH-INTERVAL;VALUE=DURATION:PT15M',
@@ -212,7 +212,7 @@ export async function createNotionDatabaseOnPage(token, rawParentPageInput) {
     method: 'POST',
     body: {
       parent: { type: 'page_id', page_id: pageId },
-      title: [{ type: 'text', text: { content: 'CE Life & Money OS — สิ่งที่ต้องทำ' } }],
+      title: [{ type: 'text', text: { content: 'OS EMPIRE — สิ่งที่ต้องทำ' } }],
       properties: {
         ชื่องาน: { title: {} },
         เสร็จแล้ว: { checkbox: {} },
@@ -242,7 +242,7 @@ export async function createNotionDatabaseOnPage(token, rawParentPageInput) {
       },
     },
   });
-  return { databaseId: created.id, title: created.title?.[0]?.plain_text || 'CE Life & Money OS', url: created.url };
+  return { databaseId: created.id, title: created.title?.[0]?.plain_text || 'OS EMPIRE', url: created.url };
 }
 
 /** Inspect any Notion Database schema dynamically so custom user databases work seamlessly. */

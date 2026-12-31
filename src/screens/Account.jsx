@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { walletBalance, walletBalanceTHB } from '../lib/calc';
-import { fmtTHB, fmtCurrency, HIDDEN, maskLast4, yearOf } from '../lib/format';
+import { fmtTHB, fmtCurrency, HIDDEN, yearOf } from '../lib/format';
+import { walletNumberLabel } from '../lib/walletNumbers';
 import { GROUPS, findProvider } from '../lib/logos';
 import { Sheet, EmptyVisual, WalletLogo, CategoryIcon, BrandMark, Switch, PngBadge, PngIcon, Menu26Icon, useUi } from '../components/ui';
 import { WalletForm, CategoryForm } from '../components/forms';
@@ -109,7 +110,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
     if (choice?.outcome === 'accepted') {
       window.__ceInstallPrompt = null;
       setCanInstall(false);
-      toast('ติดตั้งแอป CE Money สำเร็จ');
+      toast('ติดตั้งแอป OS EMPIRE สำเร็จ');
     }
   };
 
@@ -471,7 +472,7 @@ export default function Account({ go, openProfileStudio, openSoundStudio, openRu
         ไอคอนกาแฟและน้ำมันสร้างด้วย <a href="https://www.meshy.ai" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Meshy</a>{' '}
         (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>CC BY 4.0</a>) ปรับสีและแสงเพิ่มเติม
       </p>
-      <p className="label-xs en" style={{ textAlign: 'center', margin: 0 }}>CE Money Tracker Pro · v35 CE EMPIRE Complete Master v3</p>
+      <p className="label-xs en" style={{ textAlign: 'center', margin: 0 }}>OS EMPIRE · v35 Complete Master v3</p>
 
       {/* Add / Edit FX Rate Sheet */}
       {sub === 'fx' && (
@@ -666,7 +667,7 @@ function PrivacyPolicySheet({ onClose }) {
     {
       n: 1,
       title: 'การใช้งานเฉพาะเจ้าของบัญชี',
-      body: 'CE Money Tracker Pro ออกแบบสำหรับการบันทึกรายรับ-รายจ่ายส่วนบุคคล ตรวจสอบตัวตนด้วยลายเซ็นดิจิทัล Telegram initData (HMAC-SHA256) ที่ฝั่งเซิร์ฟเวอร์ทุกคำขอ และรองรับการล็อกเฉพาะ OWNER_TELEGRAM_ID รวมถึงรหัส PIN ส่วนตัว',
+      body: 'OS EMPIRE ออกแบบสำหรับการบันทึกรายรับ-รายจ่ายส่วนบุคคล ตรวจสอบตัวตนด้วยลายเซ็นดิจิทัล Telegram initData (HMAC-SHA256) ที่ฝั่งเซิร์ฟเวอร์ทุกคำขอ และรองรับการล็อกเฉพาะ OWNER_TELEGRAM_ID รวมถึงรหัส PIN ส่วนตัว',
     },
     {
       n: 2,
@@ -699,7 +700,7 @@ function PrivacyPolicySheet({ onClose }) {
             <span style={{ fontWeight: 600 }}>ข้อมูลส่วนตัวสำหรับคุณเท่านั้น</span>
           </div>
           <p className="label" style={{ margin: 0 }}>
-            CE Money Tracker Pro เป็นแอปบันทึกรายรับ-รายจ่ายส่วนบุคคล ข้อมูลและรูปสลิปทั้งหมดอยู่ภายใต้การควบคุมของคุณ ไม่มีโฆษณาและไม่มีการวิเคราะห์ข้อมูลโดยบุคคลที่สาม
+            OS EMPIRE เป็นแอปบันทึกรายรับ-รายจ่ายส่วนบุคคล ข้อมูลและรูปสลิปทั้งหมดอยู่ภายใต้การควบคุมของคุณ ไม่มีโฆษณาและไม่มีการวิเคราะห์ข้อมูลโดยบุคคลที่สาม
           </p>
         </section>
 
@@ -716,7 +717,7 @@ function PrivacyPolicySheet({ onClose }) {
         <section className="card stack" style={{ gap: 8 }}>
           <h3 className="h2 en">Privacy Policy — English Summary</h3>
           <p className="label" style={{ margin: 0, lineHeight: 1.6 }}>
-            CE Money Tracker Pro is a private personal finance tracker built as a Telegram Mini App. Every request is authenticated on the server via Telegram initData HMAC-SHA256 verification (plus optional PIN lock). All records and attached slip images are stored privately in an isolated SQLite database and private slip storage accessible only to the account owner. There are no ads, no third-party analytics, and full JSON backup & CSV export are available anytime.
+            OS EMPIRE is a private personal finance tracker built as a Telegram Mini App. Every request is authenticated on the server via Telegram initData HMAC-SHA256 verification (plus optional PIN lock). All records and attached slip images are stored privately in an isolated SQLite database and private slip storage accessible only to the account owner. There are no ads, no third-party analytics, and full JSON backup & CSV export are available anytime.
           </p>
         </section>
 
@@ -756,7 +757,7 @@ export function WalletsPage({ onClose }) {
                         <span className="truncate">{w.name}</span>
                         <span className="label-xs">
                           <span className="num">{w.providerCode} · {w.currency || 'THB'}</span>
-                          {w.last4 && <span className="num"> · {maskLast4(w.last4)}</span>}
+                          {walletNumberLabel(w) && <span className="num"> · {walletNumberLabel(w)}</span>}
                         </span>
                       </div>
                       <div className="col" style={{ alignItems: 'flex-end', gap: 0 }}>

@@ -216,7 +216,7 @@ export default function GoalsAndDebts() {
               <div className="col grow" style={{ gap: 4, minWidth: 0 }}>
                 <div className="between" style={{ gap: 8 }}>
                   <span className="label-xs" style={{ fontWeight: 700, letterSpacing: '0.05em', color: 'var(--accent-2)' }}>
-                    CE EMPIRE CITADEL · SINKING FUNDS
+                    OS EMPIRE CITADEL · SINKING FUNDS
                   </span>
                   <span className="num" style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--accent-2)' }}>
                     {goalTotals.pct}%

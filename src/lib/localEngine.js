@@ -3,6 +3,7 @@ import { round2, round4 } from './format';
 import { detectMerchantCode, merchantNameByCode } from './merchantRules';
 import { normalizeCounterpartyKey } from './slipIntelligence';
 import { roundByCurrency } from './cryptoHub';
+import { cleanWalletNumbers } from './walletNumbers';
 import { PRIVATE_SETTING, hashRecord, isUntouched, sortAfterMerge, stampOf } from './cloudMerge';
 import { normalizeImageFile } from './fileIntake';
 
@@ -487,7 +488,6 @@ export const localEngine = {
   saveWallet(w) {
     const st = loadState();
     const now = new Date().toISOString();
-    const last4 = w.last4 ? String(w.last4).replace(/\D/g, '').slice(-4) : null;
     const idx = w.id ? st.wallets.findIndex((x) => x.id === w.id) : -1;
     const prev = idx >= 0 ? st.wallets[idx] : null;
     const cur = String(w.currency || 'THB').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'THB';
@@ -502,7 +502,7 @@ export const localEngine = {
       ...w,
       id: prev?.id || w.id || makeUid(),
       currency: cur,
-      last4: last4 && last4.length === 4 ? last4 : null,
+      ...cleanWalletNumbers({ ...prev, ...w }),
       initialBalance: roundedInit,
       updatedAt: now,
     };
@@ -893,7 +893,7 @@ export const localEngine = {
       'PRODID:-//CE Money Tracker Pro//Life OS//TH',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
-      'X-WR-CALNAME:CE ชีวิต & สิ่งที่ต้องทำ',
+      'X-WR-CALNAME:OS EMPIRE ชีวิต & สิ่งที่ต้องทำ',
       'X-WR-TIMEZONE:Asia/Bangkok',
     ];
     for (const t of st.lifeTasks || []) {

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { inMonth, monthTotals, txTHB, walletBalance, walletBalanceTHB, scopeBalance } from '../lib/calc';
-import { fmtTHB, fmtCurrency, HIDDEN, maskLast4, monthLabel, monthKey, round2, daysInMonth, TH_MONTHS_SHORT } from '../lib/format';
+import { walletNumberLabel } from '../lib/walletNumbers';
+import { fmtTHB, fmtCurrency, HIDDEN, monthLabel, monthKey, round2, daysInMonth, TH_MONTHS_SHORT } from '../lib/format';
 import { GROUPS } from '../lib/logos';
 import { CHANNELS, inferChannelFromWallet } from '../lib/channels';
 import { CategoryIcon, WalletLogo, ExecutiveWalletCard, EmptyVisual, useUi, PngIcon, Menu26Icon } from '../components/ui';
@@ -373,7 +374,7 @@ export default function Summary({ defaultView = 'wallets', openQuickAdd }) {
                         <WalletLogo code={w.providerCode} />
                         <div className="col grow" style={{ gap: 0 }}>
                           <span className="truncate" style={{ fontWeight: 500 }}>{w.name}</span>
-                          <span className="label-xs num">{w.providerCode} · {w.currency || 'THB'}{w.last4 ? ` · ${maskLast4(w.last4)}` : ''}</span>
+                          <span className="label-xs num">{[w.providerCode, w.currency || 'THB', walletNumberLabel(w)].filter(Boolean).join(' · ')}</span>
                         </div>
                         <div className="col" style={{ alignItems: 'flex-end', gap: 0 }}>
                           <span className="num-md" style={{ color: b < 0 ? 'var(--expense)' : 'var(--text)' }}>
