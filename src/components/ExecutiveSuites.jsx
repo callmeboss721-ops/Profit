@@ -461,7 +461,7 @@ export function ExecutiveBriefSheet({ onClose }) {
       // Header Text
       ctx.fillStyle = '#2563EB';
       ctx.font = '700 24px system-ui, -apple-system, sans-serif';
-      ctx.fillText(`CE EXECUTIVE WEALTH BRIEF · ${profile.badgeLabel}`, 108, 128);
+      ctx.fillText(`OS EMPIRE WEALTH BRIEF · ${profile.badgeLabel}`, 108, 128);
 
       ctx.fillStyle = ink;
       ctx.font = '800 46px system-ui, -apple-system, sans-serif';
@@ -559,13 +559,13 @@ export function ExecutiveBriefSheet({ onClose }) {
       ctx.fillStyle = muted;
       ctx.font = '500 20px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('CE Money Tracker Pro · Executive Finance & Life OS', W / 2, H - 78);
+      ctx.fillText('OS EMPIRE · Executive Finance & Life OS', W / 2, H - 78);
 
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `CE-Executive-Brief-${now.toISOString().slice(0, 7)}.png`;
+      a.download = `OS-Empire-Brief-${now.toISOString().slice(0, 7)}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();

@@ -36,14 +36,14 @@ async function runCheck(name, fn) {
   }
 }
 
-await runCheck('dist_bundle_and_sw_v38', async () => {
+await runCheck('dist_bundle_and_sw_v39', async () => {
   const distHtml = path.join(ROOT, 'dist/index.html');
   const distSw = path.join(ROOT, 'dist/sw.js');
   const assetsDir = path.join(ROOT, 'dist/assets');
   assert.ok(fs.existsSync(distHtml), 'Missing dist/index.html — run npm run build first');
   assert.ok(fs.existsSync(distSw), 'Missing dist/sw.js');
   const swText = fs.readFileSync(distSw, 'utf8');
-  assert.match(swText, /ce-money-tracker-v38/, 'Expected CACHE_NAME ce-money-tracker-v38 in dist/sw.js');
+  assert.match(swText, /ce-money-tracker-v39/, 'Expected CACHE_NAME ce-money-tracker-v39 in dist/sw.js');
   const assetFiles = fs.readdirSync(assetsDir);
   const jsFiles = assetFiles.filter((f) => f.endsWith('.js'));
   const cssFiles = assetFiles.filter((f) => f.endsWith('.css'));
@@ -415,6 +415,18 @@ await runCheck('cloud_merge_two_devices', async () => {
   a.state.transactions = [];
   const lost = pendingPush(a.state, a.known);
   assert.ok(lost.needsFullPull && lost.rows.length === 0, 'Lost local data must never delete cloud data');
+});
+
+await runCheck('wallet_full_account_and_card_numbers', async () => {
+  const { cleanWalletNumbers, formatAccountNo, walletHasDigits, walletNumberLabel } = await import('../src/lib/walletNumbers.js');
+  const w = { group: 'bank', ...cleanWalletNumbers({ group: 'bank', accountNo: '123-4-56789-0', cardNo: '4111 1111 1111 1112', cardExp: '1228', holderName: ' A B ' }) };
+  assert.deepEqual(w, { group: 'bank', accountNo: '1234567890', cardNo: '4111111111111112', cardExp: '12/28', holderName: 'A B', last4: '7890' });
+  assert.equal(walletNumberLabel(w), '123-4-56789-0', 'The whole number is shown, never dots');
+  assert.equal(walletNumberLabel({ last4: '1234' }), 'ลงท้าย 1234', 'Older wallets keep their saved ending');
+  assert.equal(formatAccountNo('0812345678', 'ewallet'), '081-234-5678');
+  for (const seen of ['7890', '6789', '1112']) assert.ok(walletHasDigits(w, seen), `Slip digits ${seen} must match`);
+  assert.ok(!walletHasDigits(w, '4567'));
+  assert.equal(cleanWalletNumbers({ group: 'crypto', accountNo: '0xAbC123' }).accountNo, '0xAbC123');
 });
 
 const failed = checks.filter((c) => c.status === 'failed');

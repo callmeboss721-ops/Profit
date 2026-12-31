@@ -79,6 +79,3 @@ export function monthKey(y, m) {
 export function daysInMonth(y, m) {
   return new Date(y, m + 1, 0).getDate();
 }
-export function maskLast4(last4) {
-  return last4 ? `••••${last4}` : '';
-}

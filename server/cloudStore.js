@@ -19,7 +19,7 @@ const TABLES = [
   },
   {
     name: 'wallets',
-    cols: ['user_id', 'id', 'provider_code', 'grp', 'name', 'last4', 'initial_balance', 'currency', 'sort_order', 'deleted_at', 'created_at', 'updated_at'],
+    cols: ['user_id', 'id', 'provider_code', 'grp', 'name', 'last4', 'numbers_json', 'initial_balance', 'currency', 'sort_order', 'deleted_at', 'created_at', 'updated_at'],
     pk: ['user_id', 'id'],
   },
   {

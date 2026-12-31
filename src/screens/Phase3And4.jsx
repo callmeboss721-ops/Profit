@@ -41,7 +41,7 @@ export function PinLockScreen() {
     <div className="pin-screen">
       <VaultDoor size={210}><img src="/assets/ui/png/menu26/menu-security.png" alt="" /></VaultDoor>
       <div className="col" style={{ alignItems: 'center', gap: 4 }}>
-        <span className="en gold" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '0.14em' }}>CE EMPIRE</span>
+        <span className="en gold" style={{ fontWeight: 600, fontSize: 14, letterSpacing: '0.14em' }}>OS EMPIRE</span>
         <h1 className="h1">กรอกรหัส PIN เพื่อปลดล็อก</h1>
         <span className="label-xs" style={{ color: err ? 'var(--expense)' : 'var(--text-3)' }}>
           {err || 'รหัสผ่านตัวเลข 4–6 หลักของคุณ'}
@@ -526,7 +526,7 @@ export function AdvancedReportsPage({ onClose }) {
 <html lang="th">
 <head>
 <meta charset="utf-8" />
-<title>CE Financial Statement (${esc(from)} - ${esc(to)})</title>
+<title>OS EMPIRE Financial Statement (${esc(from)} - ${esc(to)})</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif; color: #0F172A; margin: 28px; line-height: 1.45; }
   .hdr { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0F172A; padding-bottom: 12px; margin-bottom: 18px; }
@@ -553,7 +553,7 @@ export function AdvancedReportsPage({ onClose }) {
   </div>
   <div class="hdr">
     <div>
-      <h1>CE Money Tracker Pro — Executive Statement</h1>
+      <h1>OS EMPIRE — Executive Statement</h1>
       <div class="sub">เจ้าของพอร์ต: ${esc(ownerName)} · ช่วงวันที่ ${esc(from)} ถึง ${esc(to)} (${filtered.length} รายการ)</div>
     </div>
     <div class="sub">พิมพ์เมื่อ ${esc(todayStr)}</div>

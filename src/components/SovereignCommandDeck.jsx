@@ -137,7 +137,7 @@ export default function SovereignCommandDeck({ onOpenSettings, onQuickAdd }) {
       {/* Header */}
       <div className="between">
         <div className="row" style={{ gap: 8 }}>
-          <img src="./icons/mark-192.png" alt="CE" width={28} height={28} style={{ borderRadius: 8 }} />
+          <img src="./icons/os-mark-192.png" alt="OS EMPIRE" width={28} height={28} style={{ borderRadius: 8 }} />
           <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: '-0.01em' }}>ชีวิตวันนี้</span>
         </div>
         <div className="row" style={{ gap: 6 }}>

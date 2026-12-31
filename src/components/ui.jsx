@@ -11,7 +11,8 @@ import {
   opticalIconUrl,
   opticalLogoUrl,
 } from '../lib/uiAssets';
-import { fmtCurrency, fmtTHB, maskLast4, HIDDEN } from '../lib/format';
+import { fmtCurrency, fmtTHB, HIDDEN } from '../lib/format';
+import { walletNumberLabel } from '../lib/walletNumbers';
 import { ICON_MAP } from '../lib/iconSet';
 import { useStore } from '../lib/store';
 import { X } from 'lucide-react';
@@ -125,14 +126,14 @@ export function BrandMark({ size = 40, rounded = 12 }) {
           flexShrink: 0,
         }}
       >
-        CE
+        OS
       </span>
     );
   }
   return (
     <img
       src={src}
-      alt="CE"
+      alt="OS EMPIRE"
       width={size}
       height={size}
       draggable={false}
@@ -291,7 +292,7 @@ export function ExecutiveWalletCard({ wallet, balance, balanceThb, hide, onClick
           <div className="col" style={{ gap: 0, minWidth: 0 }}>
             <span className="truncate" style={{ fontWeight: 600, fontSize: 14, color: 'var(--text)' }}>{wallet.name}</span>
             <span className="label-xs num" style={{ fontSize: 11.5 }}>
-              {cur}{wallet.last4 ? ` · ${maskLast4(wallet.last4)}` : ''}
+              {[cur, walletNumberLabel(wallet)].filter(Boolean).join(' · ')}
             </span>
           </div>
         </div>
