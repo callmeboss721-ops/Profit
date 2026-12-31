@@ -22,6 +22,7 @@ export function useSceneInput(variant) {
       return {
         core: { label: 'ใช้ได้วันนี้', text: fmtTHB(pulse.safePerDay) },
         towers: rows.slice(0, 6).map((r, i) => ({
+          id: r.categoryId,
           label: `${r.cat?.name || 'ไม่ระบุหมวด'} เดือนนี้`,
           text: fmtTHB(r.amount),
           value: r.amount,
@@ -35,7 +36,7 @@ export function useSceneInput(variant) {
         wallets: s.activeWallets
           .map((w) => {
             const value = walletBalanceTHB(w, s.activeTx, s.fxMap);
-            return { label: w.name, text: fmtTHB(value), value };
+            return { id: w.id, label: w.name, text: fmtTHB(value), value };
           })
           .sort((a, b) => b.value - a.value),
       };

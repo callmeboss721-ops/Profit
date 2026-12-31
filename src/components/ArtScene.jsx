@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import IsleSync, { useIsleSync } from './IsleSync';
 
 /**
  * The picture's looping film, cut to its outline by the still. It shows only once it really
  * plays, so where the phone blocks playback (low power mode) the still stays.
  */
-function LiveArt({ art }) {
+function LiveArt({ art, fast }) {
   const film = useRef(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -23,6 +24,10 @@ function LiveArt({ art }) {
       document.removeEventListener('visibilitychange', play);
     };
   }, []);
+  // The world hurries for a moment when something was just recorded.
+  useEffect(() => {
+    if (film.current) film.current.playbackRate = fast ? 2 : 1;
+  }, [fast]);
   return <video ref={film} className={`cart-live ${on ? 'is-on' : ''}`} src={art.live} style={{ '--cut': `url("${art.src}")` }} muted loop playsInline preload="auto" disablePictureInPicture disableRemotePlayback tabIndex={-1} aria-hidden="true" onPlaying={() => setOn(true)} />;
 }
 
@@ -35,9 +40,22 @@ const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').match
  */
 export default function ArtScene({ art, spots, start = 0, hide = false, hint, lift = false, busy = false, fx, focus = false, onPick, children }) {
   const [picked, setPicked] = useState(null);
+  const [synced, setSynced] = useState(false);
+  const box = useRef(null);
+  const play = useIsleSync(box, spots, fx);
+  // An action brings its own building to the label, with the new figure.
+  useEffect(() => {
+    if (!play) return;
+    setPicked(play.at);
+    setSynced(true);
+  }, [play]);
+  const pick = (i) => {
+    setPicked(i);
+    setSynced(false);
+    onPick?.(i);
+  };
   const at = spots[picked ?? start] || spots[0];
   const left = at.x >= 50;
-  const box = useRef(null);
   const tag = useRef(null);
   const [line, setLine] = useState(null);
 
@@ -70,7 +88,7 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
     tilt(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)), Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)));
   };
   // Everything but the tapped building goes soft. The first spot (the bank) clears it.
-  const soft = focus && picked > 0;
+  const soft = focus && picked > 0 && !synced;
   return (
     <div className="city">
       <div
@@ -83,7 +101,7 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
         onPointerCancel={() => tilt(0, 0)}
       >
         <img src={art.src} alt="" width={art.width} height={art.height} draggable={false} />
-        {art.live && !calm() && <LiveArt key={art.live} art={art} />}
+        {art.live && !calm() && <LiveArt key={art.live} art={art} fast={Boolean(play)} />}
         {focus && <img className={`cart-blur ${soft ? 'is-on' : ''}`} src={art.src} alt="" aria-hidden="true" draggable={false} style={{ '--fx': `${at.box[0] + at.box[2] / 2}%`, '--fy': `${at.box[1] + at.box[3] / 2}%` }} />}
         {children}
         {/* Things that circle the island all the time: drones, coins, clouds or data blocks. */}
@@ -96,8 +114,8 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
             aria-label={s.info.label}
             aria-pressed={s === at}
             style={{ left: `${s.box[0]}%`, top: `${s.box[1]}%`, width: `${s.box[2]}%`, height: `${s.box[3]}%`, zIndex: i ? 1 : 2 }}
-            onClick={() => { setPicked(i); onPick?.(i); }}
-            onPointerEnter={(e) => { if (e.pointerType === 'mouse') { setPicked(i); onPick?.(i); } }}
+            onClick={() => pick(i)}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') pick(i); }}
           />
         ))}
         {busy && <span className="cart-glow" style={{ left: `${spots[0].box[0]}%`, top: `${spots[0].box[1]}%`, width: `${spots[0].box[2]}%`, height: `${spots[0].box[3]}%` }} />}
@@ -113,6 +131,7 @@ export default function ArtScene({ art, spots, start = 0, hide = false, hint, li
           <b className="num">{hide ? '••••' : at.info.text}</b>
           {at.info.share > 0 && <em>{Math.round(at.info.share * 100)}% ของรายจ่าย</em>}
         </div>
+        {play && spots[play.at] && <IsleSync key={play.id} play={play} spots={spots} art={art} hide={hide} />}
         <svg className="cart-line" aria-hidden="true">{line && <polyline points={line} />}</svg>
       </div>
       <p className="cart-hint">{hint}</p>

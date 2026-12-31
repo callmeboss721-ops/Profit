@@ -24,7 +24,7 @@ const STACKS = [
 export function VaultArt({ game = false }) {
   const { data, hide } = useSceneInput('vault');
   const { art } = useCity();
-  const spots = [{ x: 57, y: 8.1, box: [26, 2, 57, 38], info: data.core }, ...data.wallets.slice(0, STACKS.length).map((w, i) => ({ ...STACKS[i], info: w }))];
+  const spots = [{ x: 57, y: 8.1, box: [26, 2, 57, 38], id: 'core', info: data.core }, ...data.wallets.slice(0, STACKS.length).map((w, i) => ({ ...STACKS[i], id: w.id, info: w }))];
   const [stack, setStack] = useState(0);
   return (
     <>
@@ -55,8 +55,8 @@ export function GoalArt({ game = false }) {
   const { data, hide } = useSceneInput('crystal');
   const { art } = useCity();
   const spots = [
-    { x: 73.9, y: 15.7, box: [57, 15, 33, 48], info: data.core },
-    { x: 41.2, y: 1.8, box: [38, 0, 21, 22], info: data.target },
+    { x: 73.9, y: 15.7, box: [57, 15, 33, 48], id: 'core', info: data.core },
+    { x: 41.2, y: 1.8, box: [38, 0, 21, 22], id: 'target', info: data.target },
   ];
   return (
     <>
@@ -82,9 +82,9 @@ export function AiArt({ busy = false, game = false }) {
   const { data, hide } = useSceneInput('orb');
   const { art } = useCity();
   const spots = [
-    { x: 49.8, y: 1, box: [30, 0, 39, 45], info: data.core },
-    { x: 13, y: 58, box: [7, 57, 12, 16], info: data.wallets },
-    { x: 86.5, y: 57.6, box: [80, 56, 12, 16], info: data.goals },
+    { x: 49.8, y: 1, box: [30, 0, 39, 45], id: 'core', info: data.core },
+    { x: 13, y: 58, box: [7, 57, 12, 16], id: 'wallets', info: data.wallets },
+    { x: 86.5, y: 57.6, box: [80, 56, 12, 16], id: 'goals', info: data.goals },
   ];
   return (
     <>
@@ -114,6 +114,6 @@ export function CityArt() {
   const { data, hide } = useSceneInput('city');
   const { art, bank, towers: places } = useCity();
   const towers = (data.towers || []).slice(0, places.length);
-  const spots = [{ ...bank, info: data.core }, ...towers.map((info, i) => ({ ...places[i], info }))];
+  const spots = [{ ...bank, id: 'core', info: data.core }, ...towers.map((info, i) => ({ ...places[i], id: info.id, info }))];
   return <ArtScene art={art.city} spots={spots} start={towers.length ? 1 : 0} hide={hide} fx="city" focus hint="แตะตึกเพื่อดูรายจ่ายแต่ละหมวด" />;
 }
