@@ -1,0 +1,31 @@
+.ce-world{position:relative;width:100%;max-width:440px;margin:0 auto 8px;padding:10px 0 8px;color:#d9eaff;isolation:isolate}
+.ce-world-head,.ce-world-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font:700 9px/1.3 'JetBrains Mono',monospace;letter-spacing:.12em;color:#8ca8c9}
+.ce-world-head span,.ce-world-foot span{display:flex;align-items:center;gap:7px}.ce-world-head span{color:#8deeff}.ce-world-head i,.ce-world-pulse{width:6px;height:6px;border-radius:50%;background:#53e9ff;box-shadow:0 0 10px #53e9ff;animation:ceWorldBlink 1.6s ease-in-out infinite}
+.ce-world-stage{position:relative;height:clamp(270px,76vw,340px);margin-top:8px;overflow:hidden;border-radius:24px;background:#06152c;perspective:900px;transform:translateZ(0);box-shadow:inset 0 0 0 1px rgba(101,190,255,.22),0 16px 34px rgba(0,0,0,.22)}
+.ce-world-ocean{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ce-world-horizon{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 25%,rgba(2,8,22,.48) 100%),linear-gradient(180deg,rgba(10,21,47,.12),transparent 38%,rgba(2,8,20,.45));pointer-events:none}
+.ce-world-moon{position:absolute;right:14%;top:9%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#9feaff 50%,rgba(76,165,255,.1) 72%);box-shadow:0 0 34px 12px rgba(87,192,255,.2)}
+.ce-world-cloud{position:absolute;width:80px;height:17px;border-radius:50%;background:rgba(111,192,255,.11);filter:blur(7px);animation:ceWorldCloud 16s linear infinite}
+.ce-world-cloud-a{top:27%;left:-20%}.ce-world-cloud-b{top:56%;left:100%;animation-delay:-8s}
+.ce-world-scene{position:absolute;inset:0;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transform-style:preserve-3d;transition:transform .18s ease-out}
+.ce-world-island{position:absolute;left:var(--x);top:var(--y);width:38%;height:31%;padding:0;border:0;background:none;color:inherit;cursor:pointer;transform-style:preserve-3d;animation:ceIslandFloat 6s ease-in-out var(--delay) infinite;filter:drop-shadow(0 13px 12px rgba(0,0,0,.36))}
+.ce-world-island:focus-visible{outline:2px solid #8deeff;outline-offset:3px;border-radius:14px}
+.ce-island-land{position:absolute;left:3%;right:3%;top:26%;height:62%;border-radius:50%;background:linear-gradient(160deg,#4e7894 0%,#183e60 40%,#071c38 72%);transform:rotateX(62deg) rotateZ(-13deg);box-shadow:inset 0 3px 0 rgba(175,232,255,.75),inset 0 -12px 0 rgba(2,9,23,.7),0 0 22px rgba(61,190,255,.18)}
+.ce-island-ring{position:absolute;inset:9%;border:1px solid rgba(117,232,255,.52);border-radius:50%;box-shadow:0 0 13px rgba(68,210,255,.4)}.ce-island-core{position:absolute;inset:24%;border-radius:50%;background:radial-gradient(ellipse,rgba(100,224,255,.45),transparent 70%)}
+.ce-island-buildings{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:4%;padding-bottom:22%;transform:translateZ(14px)}
+.ce-island-buildings i{width:10%;height:calc(18% + (var(--b)*7%));border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#102b4d,#367ca3 55%,#122744);border:1px solid rgba(135,224,255,.38);box-shadow:0 0 10px rgba(66,205,255,.24);position:relative}
+.ce-island-buildings i:before{content:'';position:absolute;inset:12% 18%;background:repeating-linear-gradient(180deg,rgba(123,235,255,.9) 0 2px,transparent 2px 6px);opacity:.7}
+.tone-mint .ce-island-land{background:linear-gradient(160deg,#4a987f,#1d594d 55%,#092d34)}.tone-mint .ce-island-buildings i{background:linear-gradient(90deg,#17493d,#5dbb9b,#17443e)}
+.tone-gold .ce-island-land{background:linear-gradient(160deg,#a88a4c,#5b4726 55%,#261e1c)}.tone-gold .ce-island-buildings i{background:linear-gradient(90deg,#47341c,#d7ac55,#57401f)}
+.tone-violet .ce-island-land{background:linear-gradient(160deg,#7663a8,#342b68 55%,#151735)}.tone-violet .ce-island-buildings i{background:linear-gradient(90deg,#29234d,#9b82df,#29234d)}
+.ce-island-beacon{position:absolute;left:49%;top:9%;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 5px 3px #69eaff,0 0 18px 8px rgba(67,215,255,.45);animation:ceWorldBlink 1.4s infinite}
+.ce-island-label{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;text-shadow:0 2px 7px #020916}
+.ce-island-label b{font:800 9px/1.3 'JetBrains Mono',monospace;letter-spacing:.08em;color:#f0f8ff}.ce-island-label small{font:500 7px/1.4 'JetBrains Mono',monospace;color:#8deeff;letter-spacing:.08em}
+.ce-world-drone{position:absolute;width:10px;height:4px;border-radius:50%;background:#c9faff;box-shadow:0 0 8px 3px #36d9ff;animation:ceDroneFlight 9s linear infinite}
+.ce-world-drone-a{top:30%;left:5%}.ce-world-drone-b{top:73%;left:78%;animation-delay:-4.5s}
+.ce-world-ship{position:absolute;left:15%;bottom:13%;width:13px;height:5px;border-radius:70% 20% 70% 20%;background:#d9faff;box-shadow:0 0 8px #39dfff;animation:ceShip 13s linear infinite}
+.ce-world-wake{position:absolute;left:14%;bottom:12%;width:40px;height:9px;border-bottom:1px solid rgba(106,227,255,.7);border-radius:50%;animation:ceShip 13s linear infinite}
+.ce-world-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#d8faff;box-shadow:0 0 8px #fff;animation:ceWorldBlink 2s infinite}.ce-world-star-a{left:48%;top:14%}.ce-world-star-b{left:89%;top:46%;animation-delay:-.7s}.ce-world-star-c{left:36%;top:82%;animation-delay:-1.2s}
+.ce-world-foot{font-size:7px;letter-spacing:.08em;margin-top:7px}.ce-world-foot span:first-child{color:#75e8ff}
+@keyframes ceIslandFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}@keyframes ceWorldBlink{0%,100%{opacity:.45}50%{opacity:1}}@keyframes ceWorldCloud{to{transform:translateX(180vw)}}@keyframes ceDroneFlight{0%{transform:translate(0,0)}50%{transform:translate(70px,-18px)}100%{transform:translate(250px,5px);opacity:0}}@keyframes ceShip{0%{transform:translate(0,0)}100%{transform:translate(260px,-20px);opacity:0}}
+@media(max-width:380px){.ce-world-stage{height:270px}.ce-world-island{width:42%;height:32%}.ce-world-foot{font-size:6px}}@media(prefers-reduced-motion:reduce){.ce-world *{animation:none!important;transition:none!important}.ce-world-scene{transform:none}}
