@@ -9,18 +9,29 @@ function subscribe(onChange) {
   return () => media.removeEventListener('change', onChange);
 }
 
-export default function LivingScene({ imageSrc, videoSrc, poster, alt = '', className = '', children }) {
+export default function LivingScene({ imageSrc, videoSrc, videoSrcMp4, poster, alt = '', className = '', children }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const reducedMotion = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => true);
-  const showVideo = Boolean(videoSrc) && failedSrc !== videoSrc && !reducedMotion;
+  const mediaKey = videoSrcMp4 ? JSON.stringify([videoSrc, videoSrcMp4]) : videoSrc;
+  const showVideo = Boolean(videoSrc || videoSrcMp4) && failedSrc !== mediaKey && !reducedMotion;
   const mediaClass = 'w-full h-full object-cover';
-  const onError = () => setFailedSrc(videoSrc);
+  const onError = () => setFailedSrc(mediaKey);
 
   return (
     <div className={twMerge('relative bg-[#07111E] h-[280px] md:h-[340px] rounded-2xl overflow-hidden', className)}>
       {showVideo ? (
-        <video key={videoSrc} autoPlay loop muted playsInline poster={poster} aria-label={alt || undefined} className={mediaClass} onError={onError}>
-          <source src={videoSrc} onError={onError} />
+        <video key={mediaKey} autoPlay loop muted playsInline poster={poster} aria-label={alt || undefined} className={mediaClass} onError={(e) => {
+          if (videoSrcMp4 && e.target.tagName === 'SOURCE' && e.target.getAttribute('src') !== videoSrcMp4) return;
+          onError();
+        }}>
+          {videoSrcMp4 ? (
+            <>
+              {videoSrc && <source src={videoSrc} type="video/webm" />}
+              <source src={videoSrcMp4} type="video/mp4" onError={onError} />
+            </>
+          ) : (
+            <source src={videoSrc} onError={onError} />
+          )}
         </video>
       ) : (
         <img src={imageSrc || poster} alt={alt} className={mediaClass} />

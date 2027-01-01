@@ -9,3 +9,17 @@ results.json
 .env*
 base44/.app.jsonc
 dist-store
+
+# Island media restored from scripts/island-media by Vite.
+/public/assets/ui/city/city-loop.webm
+/public/assets/ui/city/city-loop.mp4
+/public/assets/ui/city/city-poster.webp
+/public/assets/ui/city/vault-loop.webm
+/public/assets/ui/city/vault-loop.mp4
+/public/assets/ui/city/vault-poster.webp
+/public/assets/ui/city/goal-loop.webm
+/public/assets/ui/city/goal-loop.mp4
+/public/assets/ui/city/goal-poster.webp
+/public/assets/ui/city/ai-loop.webm
+/public/assets/ui/city/ai-loop.mp4
+/public/assets/ui/city/ai-poster.webp

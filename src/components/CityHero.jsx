@@ -9,7 +9,14 @@ export default function CityHero({ amount, total, hide, data, go }) {
   return (
     <div className="city">
       <LevelBar track="city" />
-      <LivingScene imageSrc="/assets/ui/v51/gold-city.webp" alt="OS EMPIRE Living Island" className="w-full">
+      <LivingScene
+        imageSrc="/assets/ui/v51/gold-city.webp"
+        videoSrc="/assets/ui/city/city-loop.webm"
+        videoSrcMp4="/assets/ui/city/city-loop.mp4"
+        poster="/assets/ui/city/city-poster.webp"
+        alt="OS EMPIRE Living Island"
+        className="w-full"
+      >
         <LivingIslandOverlay data={data} go={go} city />
       </LivingScene>
       <div className="emp-plaque">
