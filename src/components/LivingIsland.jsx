@@ -1,91 +1,58 @@
 'use client';
 
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Float } from '@react-three/drei';
-import { useRef, useState } from 'react';
-import * as THREE from 'three';
+import { useState } from 'react';
 
-function Zone({ position, color, scale = 1, onClick }) {
-  const ref = useRef(null);
-  const [active, setActive] = useState(false);
-
-  useFrame((state) => {
-    if (!ref.current) return;
-    ref.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * 0.8 + position[0]) * 0.025;
-
-    if (active) {
-      const pulse = 1 + Math.sin((state.clock.elapsedTime % 0.3) * 20) * 0.1;
-      ref.current.scale.setScalar(pulse);
-    } else {
-      ref.current.scale.lerp(new THREE.Vector3(1, 1, 1), 0.15);
-    }
-  });
-
-  return (
-    <mesh
-      ref={ref}
-      position={position}
-      onClick={(e) => {
-        e.stopPropagation();
-        setActive(true);
-        setTimeout(() => setActive(false), 350);
-        onClick?.();
-      }}
-    >
-      <cylinderGeometry args={[0.65 * scale, 0.72 * scale, 0.9, 8]} />
-      <meshStandardMaterial
-        color={active ? '#ffffff' : color}
-        emissive={active ? color : color}
-        emissiveIntensity={active ? 0.5 : 0.08}
-        roughness={0.5}
-        metalness={0.2}
-      />
-    </mesh>
-  );
-}
-
+/**
+ * Premium Living Island — image-based floating island (matches reference quality)
+ * Clickable zones overlay for navigation.
+ * Replace the src below with your final island image (or use a local /public asset).
+ */
 export default function LivingIsland({ data = {}, go }) {
-  const light = 0.4 + Math.min((data.runwayMonths || 1) / 3, 0.5);
-  const coinScale = 0.85 + (data.savingsProgress || 0) * 0.3;
+  const [activeZone, setActiveZone] = useState(null);
+
+  const zones = [
+    { id: 'empire', label: 'Empire', top: '38%', left: '48%', go: 'overview' },
+    { id: 'cyber', label: 'Cyber', top: '42%', left: '22%', go: 'wallets' },
+    { id: 'paradise', label: 'Paradise', top: '55%', left: '72%', go: 'goals' },
+    { id: 'tech', label: 'Tech', top: '62%', left: '38%', go: 'ai' },
+  ];
+
+  const handleZoneClick = (zone) => {
+    setActiveZone(zone.id);
+    setTimeout(() => setActiveZone(null), 400);
+    go?.(zone.go);
+  };
 
   return (
     <div className="relative w-full h-[280px] md:h-[360px] rounded-2xl overflow-hidden bg-[#07111E]">
-      <Canvas camera={{ position: [4.5, 3.2, 4.5], fov: 38 }}>
-        <ambientLight intensity={0.5} />
-        <directionalLight position={[3, 6, 2]} intensity={light} color="#F5B82E" />
+      {/* Premium floating island image */}
+      <img
+        src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80"
+        alt="OS EMPIRE Living Island"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
 
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.35, 0]}>
-          <planeGeometry args={[24, 24]} />
-          <meshStandardMaterial color="#061422" />
-        </mesh>
+      {/* Soft overlay for readability */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#07111E]/60 via-transparent to-[#07111E]/20" />
 
-        <mesh position={[0, -0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[2.4, 24]} />
-          <meshStandardMaterial color="#0c1a2e" />
-        </mesh>
-
-        <Zone position={[0, 0.4, 0]} color="#F5B82E" scale={1.2} onClick={() => go?.('overview')} />
-        <Zone position={[-1.4, 0.3, -0.6]} color="#38bdf8" scale={0.85} onClick={() => go?.('wallets')} />
-        <Zone position={[1.4, 0.3, -0.6]} color="#34d399" scale={0.85} onClick={() => go?.('goals')} />
-        <Zone position={[0, 0.35, 1.2]} color="#a78bfa" scale={0.9} onClick={() => go?.('ai')} />
-
-        <Float speed={1.5} floatIntensity={0.3}>
-          <mesh position={[0, 1.5, 0]} scale={coinScale}>
-            <cylinderGeometry args={[0.32, 0.32, 0.06, 16]} />
-            <meshStandardMaterial color="#F5B82E" metalness={0.7} roughness={0.25} />
-          </mesh>
-        </Float>
-
-        <OrbitControls
-          autoRotate
-          autoRotateSpeed={0.3}
-          enablePan={false}
-          minPolarAngle={Math.PI / 4}
-          maxPolarAngle={Math.PI / 2.1}
+      {/* Clickable zones */}
+      {zones.map((zone) => (
+        <button
+          key={zone.id}
+          type="button"
+          onClick={() => handleZoneClick(zone)}
+          className={`absolute w-12 h-12 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300
+            ${activeZone === zone.id 
+              ? 'scale-125 bg-[#F5B82E]/40 ring-2 ring-[#F5B82E]' 
+              : 'bg-white/10 hover:bg-white/20 ring-1 ring-white/30'
+            }`}
+          style={{ top: zone.top, left: zone.left }}
+          aria-label={zone.label}
         />
-      </Canvas>
+      ))}
 
-      <div className="absolute bottom-2.5 left-3 text-xs text-white/70 bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-lg">
+      {/* Status overlay */}
+      <div className="absolute bottom-2.5 left-3 text-xs text-white/80 bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-lg">
         {data.transactions || 0} รายการ · {(data.runwayMonths || 0).toFixed(1)} เดือน
       </div>
     </div>
