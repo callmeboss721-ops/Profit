@@ -2,9 +2,10 @@ import { CityArt } from './TabArt';
 import LevelBar from './LevelBar';
 import LivingScene from './LivingScene';
 import { LivingIslandOverlay } from './LivingIsland';
+import LivingIslandEffects from './LivingIslandEffects';
 
 /** The overview's centrepiece: this month's money as a city, with today's figure under it. */
-export default function CityHero({ amount, total, hide, data, go }) {
+export default function CityHero({ amount, total, hide, data, go, effects = true }) {
   const blur = `v17-blur ${hide ? 'is-hidden' : ''}`;
   return (
     <div className="city">
@@ -17,7 +18,10 @@ export default function CityHero({ amount, total, hide, data, go }) {
         alt="OS EMPIRE Living Island"
         className="w-full"
       >
-        <LivingIslandOverlay data={data} go={go} city />
+        {effects && <LivingIslandEffects imageSrc="/assets/ui/v51/gold-city.webp" />}
+        <div className="absolute inset-0 z-[1]">
+          <LivingIslandOverlay data={data} go={go} city />
+        </div>
       </LivingScene>
       <div className="emp-plaque">
         <span className="emp-plaque-label">ใช้ได้วันนี้</span>
