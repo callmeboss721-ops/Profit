@@ -8,6 +8,8 @@ import LivingScene from './LivingScene';
 import { LivingIslandOverlay } from './LivingIsland';
 import LivingIslandEffects from './LivingIslandEffects';
 import ZoneLabels from './fx/ZoneLabels';
+import LevelUpFx from './fx/LevelUpFx';
+import TiltCard from './fx/TiltCard';
 
 /** The overview's centrepiece: this month's money as a city, with today's figure under it. */
 export default function CityHero({ amount, total, hide, data, go, effects = true }) {
@@ -19,7 +21,9 @@ export default function CityHero({ amount, total, hide, data, go, effects = true
   const blur = `v17-blur ${hide ? 'is-hidden' : ''}`;
   return (
     <div className="city">
-      <LevelBar track="city" />
+      <TiltCard className="fx-tilt--level">
+        <LevelBar track="city" />
+      </TiltCard>
       <LivingScene
         imageSrc="/assets/ui/v51/gold-city.webp"
         videoSrc="/assets/ui/city/city-loop.webm"
@@ -42,7 +46,9 @@ export default function CityHero({ amount, total, hide, data, go, effects = true
           <LivingIslandOverlay data={data} go={go} city empireBase={useEmpireBase} />
         </div>
         {useEmpireBase && <ZoneLabels go={go} />}
+        {useEmpireBase && <LevelUpFx />}
       </LivingScene>
+      <TiltCard className="fx-tilt--plaque">
       <div className="emp-plaque">
         <span className="emp-plaque-label">ใช้ได้วันนี้</span>
         <span className={`emp-figure ${blur}`} style={{ '--n': Math.max(7, amount.length) }} aria-hidden={hide || undefined}>
@@ -52,6 +58,7 @@ export default function CityHero({ amount, total, hide, data, go, effects = true
           จาก <span className={blur} aria-hidden={hide || undefined}>{total}</span>
         </span>
       </div>
+      </TiltCard>
     </div>
   );
 }
