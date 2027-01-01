@@ -18,6 +18,7 @@ import { useStore } from '../lib/store';
 import { X } from 'lucide-react';
 import { resolveCeAsset } from '../lib/asset-map';
 import PageHero from './PageHero';
+import PageBackground from './PageBackground';
 import { categoryArt } from '../lib/categoryArt';
 
 const ICON_SIZE = 20;
@@ -605,7 +606,9 @@ function unlockPageScroll() {
   pageScrollPrev = null;
 }
 
-export function Sheet({ title, onClose, children, full = false, right, hero }) {
+const FULL_PAGE_BACKGROUNDS = new Set(['categories', 'recurring', 'reports', 'security', 'trash', 'bot']);
+
+export function Sheet({ title, onClose, children, full = false, right, hero, background }) {
   const [zBase] = useState(() => allocOverlayZ(2));
   useEffect(() => {
     lockPageScroll();
@@ -634,6 +637,7 @@ export function Sheet({ title, onClose, children, full = false, right, hero }) {
     <>
       <div className="backdrop" style={{ zIndex: zBase }} onClick={onClose} />
       <m.section {...(full ? PAGE_IN : {})} className={`sheet ce-kit ${full ? 'full' : ''}`} style={{ zIndex: zBase + 1 }} role="dialog" aria-modal="true" aria-label={title}>
+        {(background || (full && FULL_PAGE_BACKGROUNDS.has(hero))) && <PageBackground page={background || hero} />}
         {!full && <div className="sheet-grip" />}
         <header className="sheet-head" style={full ? { paddingTop: 12 } : undefined}>
           <button className="icon-btn plain" onClick={onClose} aria-label="ปิด">

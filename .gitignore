@@ -30,3 +30,6 @@ dist-store
 
 # Empire Base v4 artwork restored from scripts/island-media/empire-v4 by Vite.
 /public/assets/ui/empire-v4/
+
+# Day/night page backgrounds restored from scripts/island-media/page-backgrounds by Vite.
+/public/assets/ui/page-backgrounds/

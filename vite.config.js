@@ -43,6 +43,12 @@ const restoreIslandMedia = {
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.writeFileSync(out, Buffer.from(fs.readFileSync(path.join(empireV4Source, name), 'utf8'), 'base64'));
     }
+    const pageBackgroundTarget = fileURLToPath(new URL('./public/assets/ui/page-backgrounds/', import.meta.url));
+    const pageBackgrounds = pageBackgroundFiles();
+    if (pageBackgrounds.length) fs.mkdirSync(pageBackgroundTarget, { recursive: true });
+    for (const name of pageBackgrounds) {
+      fs.writeFileSync(path.join(pageBackgroundTarget, name.slice(0, -4)), Buffer.from(fs.readFileSync(path.join(pageBackgroundSource, name), 'utf8'), 'base64'));
+    }
   },
 };
 
@@ -71,6 +77,20 @@ const empireV4Version = () => {
   for (const name of empireV4Files()) {
     hash.update(name);
     hash.update(fs.readFileSync(path.join(empireV4Source, name)));
+  }
+  return hash.digest('hex').slice(0, 10);
+};
+
+const pageBackgroundSource = fileURLToPath(new URL('./scripts/island-media/page-backgrounds/', import.meta.url));
+const pageBackgroundFiles = () => fs.existsSync(pageBackgroundSource)
+  ? fs.readdirSync(pageBackgroundSource).filter((name) => name.endsWith('.b64')).sort()
+  : [];
+// /assets is cached as immutable; change page background URLs whenever the artwork changes.
+const pageBackgroundVersion = () => {
+  const hash = createHash('sha256');
+  for (const name of pageBackgroundFiles()) {
+    hash.update(name);
+    hash.update(fs.readFileSync(path.join(pageBackgroundSource, name)));
   }
   return hash.digest('hex').slice(0, 10);
 };
@@ -158,6 +178,7 @@ export default defineConfig(({ mode }) => ({
     __EMPIRE_LOADING_ASSET_VERSION__: JSON.stringify(loadingVersion()),
     __EMPIRE_BASE_ASSET_VERSION__: JSON.stringify(empireBaseVersion()),
     __EMPIRE_V4_ASSET_VERSION__: JSON.stringify(empireV4Version()),
+    __PAGE_BACKGROUND_ASSET_VERSION__: JSON.stringify(pageBackgroundVersion()),
   },
   build: {
     rollupOptions: {
