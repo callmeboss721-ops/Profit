@@ -1,3 +1,4 @@
+import { IS_STORE_APP } from './storeApp';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { cleanWalletNumbers } from './walletNumbers';
 import { getAll, get, getMeta, setMeta, uid, requestPersistence, STORES, DB_VERSION } from './db';
@@ -168,6 +169,7 @@ export function StoreProvider({ children }) {
       typeof window !== 'undefined' &&
       (window.location.protocol === 'file:' ||
         window.__CE_STANDALONE__ ||
+        IS_STORE_APP ||
         window.location.hostname.endsWith('.github.io') ||
         window.location.hostname.endsWith('.base44.app') ||
         window.location.hostname.endsWith('.base44.com'));

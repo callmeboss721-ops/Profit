@@ -49,8 +49,10 @@ import { StoreProvider } from './lib/store';
 import { CloudProvider } from './lib/cloudAccount';
 import { UiProvider } from './components/ui';
 import { initTelegram } from './lib/telegram';
+import { IS_STORE_APP, initStoreApp } from './lib/storeApp';
 
 initTelegram();
+if (IS_STORE_APP) initStoreApp();
 
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -61,6 +63,7 @@ if (typeof window !== 'undefined') {
   if (
     'serviceWorker' in navigator &&
     !window.__CE_STANDALONE__ &&
+    !IS_STORE_APP &&
     (window.location.protocol === 'https:' || window.location.hostname === 'localhost')
   ) {
     window.addEventListener('load', () => {

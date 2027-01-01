@@ -1,3 +1,4 @@
+import { IS_STORE_APP } from '../lib/storeApp';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { periodTotals, scopeBalance, txTHB, inPeriod } from '../lib/calc';
@@ -669,18 +670,20 @@ export function ExecutiveBriefSheet({ onClose }) {
             <PngIcon name="download-dark" size={17} />
             {exporting ? 'กำลังสร้างรูป...' : 'บันทึกรูปการ์ด (PNG)'}
           </button>
-          <button
-            id="btn-print-brief-pdf"
-            type="button"
-            className="btn-ghost"
-            style={{ minHeight: 46, padding: '0 16px' }}
-            onClick={() => {
-              sfx.tap();
-              window.print();
-            }}
-          >
-            พิมพ์ / PDF
-          </button>
+          {!IS_STORE_APP && (
+            <button
+              id="btn-print-brief-pdf"
+              type="button"
+              className="btn-ghost"
+              style={{ minHeight: 46, padding: '0 16px' }}
+              onClick={() => {
+                sfx.tap();
+                window.print();
+              }}
+            >
+              พิมพ์ / PDF
+            </button>
+          )}
         </div>
       </div>
     </Sheet>

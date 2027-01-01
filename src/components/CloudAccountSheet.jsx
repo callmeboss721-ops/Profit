@@ -3,7 +3,7 @@ import { useCloud } from '../lib/cloudAccount';
 import { Sheet, useUi } from './ui';
 
 export default function CloudAccountSheet({ onClose }) {
-  const { user, status, error, lastSyncAt, recovery, linkError, syncNow, signIn, signUp, sendReset, setPassword, signOut } = useCloud();
+  const { user, status, error, lastSyncAt, recovery, linkError, syncNow, signIn, signUp, sendReset, setPassword, signOut, deleteAccount } = useCloud();
   const { toast } = useUi();
   const [mode, setMode] = useState('in'); // in | up
   const [email, setEmail] = useState('');
@@ -11,6 +11,8 @@ export default function CloudAccountSheet({ onClose }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [problem, setProblem] = useState(linkError || '');
+  const [closing, setClosing] = useState(false);
+  const [eraseDevice, setEraseDevice] = useState(false);
 
   const run = async (fn) => {
     setBusy(true);
@@ -70,9 +72,28 @@ export default function CloudAccountSheet({ onClose }) {
     </>
   );
 
+  const removeAccount = (e) => {
+    e.preventDefault();
+    run(() => deleteAccount(pass, { eraseDevice }));
+  };
+
   return (
-    <Sheet title="บัญชีคลาวด์" onClose={onClose}>
-      {user && !recovery ? (
+    <Sheet title={closing ? 'ลบบัญชี' : 'บัญชีคลาวด์'} onClose={onClose}>
+      {user && !recovery && closing ? (
+        <form className="stack" style={{ gap: 14 }} onSubmit={removeAccount}>
+          <p className="c-sub" style={{ margin: 0 }}>
+            บัญชี <b style={{ overflowWrap: 'anywhere' }}>{user.email}</b> รายการทั้งหมดและรูปสลิปบนคลาวด์จะถูกลบถาวร กู้คืนไม่ได้ ถ้าอยากเก็บไว้ ให้สำรองข้อมูลก่อน
+          </p>
+          <label className="row" style={{ gap: 10, alignItems: 'center' }}>
+            <input id="cloud-erase-device" type="checkbox" checked={eraseDevice} onChange={(e) => setEraseDevice(e.target.checked)} style={{ width: 22, height: 22, minHeight: 0, flexShrink: 0 }} />
+            <span>ลบข้อมูลในเครื่องนี้ด้วย</span>
+          </label>
+          <input id="cloud-delete-password" className="c-input" type="password" autoComplete="current-password" required placeholder="ใส่รหัสผ่านเพื่อยืนยัน" aria-label="รหัสผ่านเพื่อยืนยันการลบ" value={pass} onChange={(e) => setPass(e.target.value)} />
+          {messages}
+          <button id="btn-delete-account" type="submit" className="btn-danger" disabled={busy}>{busy ? 'กำลังลบ…' : 'ลบบัญชีถาวร'}</button>
+          <button type="button" className="c-btn c-btn-soft" disabled={busy} onClick={() => { setClosing(false); setPass(''); setProblem(''); }}>ยกเลิก</button>
+        </form>
+      ) : user && !recovery ? (
         <div className="stack" style={{ gap: 14 }}>
           <div className="c-soft">
             <div className="c-label">ล็อกอินอยู่</div>
@@ -83,6 +104,7 @@ export default function CloudAccountSheet({ onClose }) {
           {messages}
           <button type="button" className="c-btn c-btn-primary" disabled={status === 'syncing'} onClick={syncNow}>ซิงก์ตอนนี้</button>
           <button type="button" className="c-btn c-btn-soft" disabled={busy} onClick={() => run(signOut)}>ออกจากระบบ (ข้อมูลในเครื่องยังอยู่)</button>
+          <button id="btn-open-delete-account" type="button" className="c-link" disabled={busy} onClick={() => { setClosing(true); setProblem(''); }} style={{ alignSelf: 'center', minHeight: 44, color: '#ff8a95' }}>ลบบัญชีและข้อมูล</button>
         </div>
       ) : (
         <form className="stack" style={{ gap: 14 }} onSubmit={submit}>

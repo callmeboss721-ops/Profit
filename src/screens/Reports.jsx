@@ -1,3 +1,4 @@
+import { IS_STORE_APP, shareText } from '../lib/storeApp';
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { PngIcon, useUi } from '../components/ui';
@@ -142,26 +143,35 @@ export default function Reports() {
       </section>
 
       <section className="c-section">
-        <div className="c-split">
-          <button type="button" className="c-btn c-btn-primary" onClick={shareLine}>
-            ส่งเข้า LINE
-          </button>
-          <button type="button" className="c-btn c-btn-soft" onClick={shareTelegram}>
-            ส่งเข้า Telegram
-          </button>
-        </div>
-        <div className="c-split">
-          <button type="button" className="c-btn c-btn-line c-btn-sm" style={{ width: '100%' }} onClick={copy}>
-            คัดลอก
-          </button>
-          {botConfigured ? (
-            <button type="button" className="c-btn c-btn-line c-btn-sm" style={{ width: '100%' }} onClick={sendToBot}>
-              ส่งเข้า Telegram ทันที
-            </button>
-          ) : (
-            <span className="c-sub" style={{ alignSelf: 'center', textAlign: 'center' }}>ผูกบอทเพื่อส่งอัตโนมัติ</span>
-          )}
-        </div>
+        {IS_STORE_APP ? (
+          <div className="c-split">
+            <button type="button" className="c-btn c-btn-primary" onClick={() => { markSent(); shareText(text); }}>แชร์สรุป</button>
+            <button type="button" className="c-btn c-btn-soft" onClick={copy}>คัดลอก</button>
+          </div>
+        ) : (
+          <>
+            <div className="c-split">
+              <button type="button" className="c-btn c-btn-primary" onClick={shareLine}>
+                ส่งเข้า LINE
+              </button>
+              <button type="button" className="c-btn c-btn-soft" onClick={shareTelegram}>
+                ส่งเข้า Telegram
+              </button>
+            </div>
+            <div className="c-split">
+              <button type="button" className="c-btn c-btn-line c-btn-sm" style={{ width: '100%' }} onClick={copy}>
+                คัดลอก
+              </button>
+              {botConfigured ? (
+                <button type="button" className="c-btn c-btn-line c-btn-sm" style={{ width: '100%' }} onClick={sendToBot}>
+                  ส่งเข้า Telegram ทันที
+                </button>
+              ) : (
+                <span className="c-sub" style={{ alignSelf: 'center', textAlign: 'center' }}>ผูกบอทเพื่อส่งอัตโนมัติ</span>
+              )}
+            </div>
+          </>
+        )}
       </section>
     </main>
   );

@@ -1,3 +1,4 @@
+import { IS_STORE_APP } from '../lib/storeApp';
 import { useRef, useState } from 'react';
 import { useStore } from '../lib/store';
 import { telegramUser } from '../lib/telegram';
@@ -765,7 +766,7 @@ export function SoundStudioSheet({ onClose }) {
         <div className="card between">
           <div className="col" style={{ gap: 1 }}>
             <span style={{ fontWeight: 500 }}>สั่นตอบสนองเบาๆ (Haptic Feedback)</span>
-            <span className="label-xs">ซิงก์การสั่นกับ Telegram Mini App และสมาร์ตโฟน</span>
+            <span className="label-xs">{IS_STORE_APP ? 'สั่นเบา ๆ เมื่อแตะปุ่ม บนเครื่องที่รองรับ' : 'ซิงก์การสั่นกับ Telegram Mini App และสมาร์ตโฟน'}</span>
           </div>
           <Switch on={haptics} onChange={(v) => patchSound({ haptics: v })} label="สั่นตอบสนอง" />
         </div>
