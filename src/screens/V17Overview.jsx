@@ -63,6 +63,8 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
 
   return (
     <div className="v17-stack" data-layer="screen/overview">
+      <DailyQuote />
+
       <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
         <CityHero
           hide={hide}
@@ -107,8 +109,6 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           </button>
         ))}
       </section>
-
-      <DailyQuote />
 
       <section aria-label="ยอดเงินรวม 14 วัน" className="v17-card v22-flow">
         <BalanceScrubber points={trend} hide={hide} yearFormat={settings?.yearFormat} />
