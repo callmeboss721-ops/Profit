@@ -1,25 +1,41 @@
 import { useState } from 'react';
-import { QUOTES } from '../lib/movieQuotes';
+import { QUOTES, QUOTE_CATEGORIES } from '../lib/growthQuotes';
+
+const LAST_KEY = 'os-empire:last-quote';
+
+/** Random quote index for this visit, never the same as the last one shown. */
+function pickStart() {
+  let last = -1;
+  try { last = Number(localStorage.getItem(LAST_KEY) ?? -1); } catch { /* storage blocked */ }
+  let idx = Math.floor(Math.random() * QUOTES.length);
+  if (QUOTES.length > 1 && idx === last) idx = (idx + 1 + Math.floor(Math.random() * (QUOTES.length - 1))) % QUOTES.length;
+  return idx;
+}
+
+function remember(idx) {
+  try { localStorage.setItem(LAST_KEY, String(idx)); } catch { /* storage blocked */ }
+}
 
 /**
- * Today's film line, spoken by the elephant in the header above it. It changes at local midnight.
+ * A quote on self-improvement, discipline, finance or business, spoken by the elephant in the header above it. A new line on every visit.
  * Tapping the line shows the original words; the round button shows another line.
  */
 export default function DailyQuote() {
+  const [start] = useState(() => { const i = pickStart(); remember(i); return i; });
   const [extra, setExtra] = useState(0);
   const [open, setOpen] = useState(false);
-  const now = new Date();
-  const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
-  const [th, original, who, film, year] = QUOTES[(day + extra) % QUOTES.length];
+  const idx = (start + extra) % QUOTES.length;
+  const { th, original, author, source, category, note } = QUOTES[idx];
+  const next = () => { setOpen(false); setExtra((n) => { remember((start + n + 1) % QUOTES.length); return n + 1; }); };
   return (
     <section className="say" aria-label="กำลังใจวันนี้" data-layer="card/daily-quote">
-      <div key={day + extra} className="say-bubble" aria-live="polite">
+      <div key={idx} className="say-bubble" aria-live="polite">
         <button type="button" className="say-line" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <span className="say-th">{th}</span>
           {open && <span className="say-original" lang="en">“{original}”</span>}
-          <span className="say-by"><b>{who}</b> {film} ({year})</span>
+          <span className="say-by"><b>{author}</b> {[source, note, QUOTE_CATEGORIES[category]].filter(Boolean).join(' · ')}</span>
         </button>
-        <button type="button" className="say-next" aria-label="อีกคำคม" onClick={() => setExtra((n) => n + 1)}>
+        <button type="button" className="say-next" aria-label="อีกคำคม" onClick={next}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5" /></svg>
         </button>
       </div>
