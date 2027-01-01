@@ -1,5 +1,6 @@
 /* Level-up: spring scale on the island image, gold sparkle burst. */
-.city > .empire-base-scene.is-level-up .empire-base-island {
+.city > .empire-base-scene.is-level-up .empire-base-island,
+.city > .empire-base-scene.is-level-up .empire-parallax {
   animation: levelup-spring 1.1s cubic-bezier(0.22, 1.4, 0.36, 1) both;
   transform-origin: 50% 60%;
 }
@@ -85,5 +86,20 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .levelup-fx { display: none; }
-  .city > .empire-base-scene.is-level-up .empire-base-island { animation: none; }
+  .city > .empire-base-scene.is-level-up .empire-base-island,
+.city > .empire-base-scene.is-level-up .empire-parallax { animation: none; }
+}
+
+/* v4 level-up art replaces the CSS sparkle burst. */
+.levelup-fx__frames {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: translate3d(
+    calc(var(--epi-x, 0) * 0.5 * var(--epi-u, 0px)),
+    calc(var(--epi-y, 0) * 0.5 * var(--epi-u, 0px)),
+    0
+  );
 }

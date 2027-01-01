@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../lib/store';
 import { levelOf } from '../../lib/levels';
 import { getSoundFxState } from '../../lib/soundFx';
+import { emitEmpireFx } from './empireFxBus';
+import { v4Asset } from './EmpireParallaxIsland';
 import './LevelUpFx.css';
 
 // Own key: LevelBar already writes os_level_city on mount, which would hide the increase.
 const SEEN_KEY = 'os_empire_fx_city_level_seen';
-const BURST_MS = 1600;
+const BURST_MS = 2200;
+const LEVELUP_FRAMES = [1, 2, 3, 4, 5];
 
 function readSeen() {
   try {
@@ -58,17 +61,6 @@ function playChime() {
   }
 }
 
-const SPARKS = Array.from({ length: 18 }, (_, i) => {
-  const angle = (i / 18) * Math.PI * 2 + (i % 2) * 0.17;
-  const dist = 34 + (i % 3) * 9;
-  return {
-    dx: `${(Math.cos(angle) * dist).toFixed(1)}%`,
-    dy: `${(Math.sin(angle) * dist * 0.8).toFixed(1)}%`,
-    delay: `${(i % 4) * 40}ms`,
-    size: 4 + (i % 3) * 2,
-  };
-});
-
 /**
  * Fires a gold sparkle burst + spring scale on the island, a short chime and a light
  * haptic only when the city level really goes up. The last seen level is kept in
@@ -104,6 +96,7 @@ export default function LevelUpFx() {
       observer = null;
       writeSeen(level);
       setBurst((n) => n + 1);
+      emitEmpireFx('levelup');
       playChime();
       try {
         if (getSoundFxState().haptics !== false) navigator.vibrate?.(30);
@@ -134,17 +127,28 @@ export default function LevelUpFx() {
 
   if (!burst) return null;
   return (
-    <div className="levelup-fx" aria-hidden="true" data-levelup="">
-      <span className="levelup-fx__ring" />
-      <span className="levelup-fx__flash" />
-      {SPARKS.map((s, i) => (
-        <i
-          key={`${burst}-${i}`}
-          className="levelup-fx__spark"
-          style={{ '--dx': s.dx, '--dy': s.dy, '--d': s.delay, width: s.size, height: s.size }}
-        />
-      ))}
+    <div className="levelup-fx levelup-fx--v4" aria-hidden="true" data-levelup="">
+      <LevelUpFrames key={burst} />
       <span className="levelup-fx__text">เลเวลอัป! Lv.{level}</span>
     </div>
+  );
+}
+
+/** v4 level-up frames (5 frames at 10 fps), held on the last frame until the effect ends. */
+function LevelUpFrames() {
+  const [frame, setFrame] = useState(1);
+  useEffect(() => {
+    const t = window.setInterval(() => setFrame((f) => (f < 5 ? f + 1 : 5)), 100);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <img
+      className="levelup-fx__frames"
+      src={v4Asset(`fx/level-up/frame-0${frame}.webp`)}
+      alt=""
+      draggable={false}
+      decoding="async"
+      data-frame={frame}
+    />
   );
 }
