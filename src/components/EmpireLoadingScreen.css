@@ -113,31 +113,55 @@
   background: radial-gradient(ellipse, rgba(0,4,12,.75), transparent 70%);
   z-index: -1;
 }
-.empire-loading__mascot img {
-  display: block;
-  width: 100%;
+/* Crop the transparent padding of the polished 480px square export. */
+.empire-loading__mascot-frame {
+  position: relative;
   height: 100%;
-  object-fit: contain;
+  width: auto;
+  aspect-ratio: 486 / 650;
+  overflow: clip;
   transform-origin: 50% 95%;
   filter: drop-shadow(0 4px 10px rgba(0,4,12,.6));
   animation: empire-lion-idle 2.8s ease-in-out infinite;
 }
+.empire-loading__mascot-frame img {
+  display: block;
+  position: absolute;
+  max-width: none;
+  left: -23.6196%;
+  top: -5.0575%;
+  width: 147.2393%;
+  height: 110.3448%;
+}
 .empire-loading__progress {
+  position: relative;
   flex: none;
   width: min(220px, 56.41%);
   height: 8px;
   box-sizing: border-box;
-  border: 1px solid #415065;
   border-radius: 999px;
-  background: #17273e;
   overflow: hidden;
 }
+.empire-loading__track {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .empire-loading__fill {
+  position: relative;
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #f5b82e, #3fe0ff);
+  border-radius: 999px;
+  overflow: hidden;
   transition: width .3s ease;
+}
+.empire-loading__fill-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
 }
 .empire-loading__progress:not([aria-valuenow]) .empire-loading__fill {
   width: 65%;
@@ -179,6 +203,72 @@
 @media (max-width: 350px) {
   .empire-loading .empire-loading__title { font-size: 28px; }
 }
+
+/* Match loading-layout.json on portrait phones: the island spans nearly the full width. */
+@media (min-height: 601px) and (max-width: 767px) {
+  .empire-loading__content {
+    display: block;
+    padding: 0;
+  }
+  .empire-loading__header {
+    position: absolute;
+    top: 9.9%;
+    top: max(9.9%, env(safe-area-inset-top, 0px));
+    left: 0;
+    right: 0;
+  }
+  .empire-loading__island {
+    position: absolute;
+    left: .42735%;
+    top: 21.327%;
+    width: 99.1453%;
+    margin: 0;
+  }
+  .empire-loading__island img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+  }
+  .empire-loading__mascot {
+    position: absolute;
+    left: 0;
+    bottom: 14.6919%;
+    width: 100%;
+    height: 25.6714%;
+    margin: 0;
+  }
+  .empire-loading__progress {
+    position: absolute;
+    left: 21.7949%;
+    top: 89.2575%;
+    width: 56.4103%;
+  }
+}
+
+html[data-boot-theme="day"] #boot { background: #EAF4FB; }
+.empire-loading[data-loading-theme="day"] {
+  background: #EAF4FB;
+  color: #061020;
+}
+.empire-loading[data-loading-theme="day"] .empire-loading__glow {
+  background: radial-gradient(ellipse 65% 28% at 50% 44%, rgba(255,255,255,.43), transparent 75%);
+}
+.empire-loading .empire-loading__title { color: #f7d377; }
+.empire-loading[data-loading-theme="day"] .empire-loading__title { color: #061020; }
+.empire-loading[data-loading-theme="day"] .empire-loading__ornament path:nth-child(1) { stroke: #927d51; }
+.empire-loading[data-loading-theme="day"] .empire-loading__ornament path:nth-child(2) { fill: #d4a023; }
+.empire-loading[data-loading-theme="day"] .empire-loading__ornament path:nth-child(3) { fill: #149bbe; }
+.empire-loading[data-loading-theme="day"] .empire-loading__island img {
+  filter: drop-shadow(0 4px 6px rgba(6,30,55,.12));
+}
+.empire-loading[data-loading-theme="day"] .empire-loading__mascot::after {
+  background: radial-gradient(ellipse, rgba(6,25,45,.25), transparent 70%);
+}
+.empire-loading[data-loading-theme="day"] .empire-loading__mascot-frame {
+  filter: drop-shadow(0 4px 8px rgba(6,25,45,.22));
+}
+
 @media (prefers-reduced-motion: reduce) {
   #boot, #boot *, .empire-loading, .empire-loading * {
     animation: none !important;

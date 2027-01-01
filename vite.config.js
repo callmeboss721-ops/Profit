@@ -88,12 +88,33 @@ const empireLoadingHtml = {
     });
     const mod = { exports: {} };
     new Function('require', 'module', 'exports', result.outputFiles[0].text)(require, mod, mod.exports);
-    const markup = renderToStaticMarkup(React.createElement(mod.exports.default, { progress: 0 }));
+    const markup = renderToStaticMarkup(React.createElement(mod.exports.default, { progress: 0, deferred: true }));
     const css = fs.readFileSync(new URL('./src/components/EmpireLoadingScreen.css', import.meta.url), 'utf8');
     const progress = fs.readFileSync(new URL('./src/components/empireLoadingProgress.js', import.meta.url), 'utf8');
-    const preloads = loadingFiles().map((name) =>
-      '<link rel="preload" as="image" href="/assets/ui/loading/' + name.slice(0, -4) + '?v=' + version + '" />'
-    ).join('\n    ');
+    const theme = fs.readFileSync(new URL('./src/components/empireLoadingTheme.js', import.meta.url), 'utf8');
+    const shared = [];
+    const themedAssets = { day: [], night: [] };
+    for (const name of loadingFiles()) {
+      const file = name.slice(0, -4);
+      const url = '/assets/ui/loading/' + file + '?v=' + version;
+      if (file.includes('day')) themedAssets.day.push(url);
+      else if (file.includes('night') || file === 'progress-track.png') themedAssets.night.push(url);
+      else shared.push(url);
+    }
+    const preloads = '<script>\n' + theme + '</script>\n    <script>' + `
+(() => {
+  const assets = ${JSON.stringify(themedAssets)};
+  const shared = ${JSON.stringify(shared)};
+  const theme = document.documentElement.dataset.bootTheme === 'day' ? 'day' : 'night';
+  for (const href of assets[theme].concat(shared)) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+})();
+</script>`;
     return html
       .replace('<!-- EMPIRE LOADING CSS -->', () => '<style>\n' + css + '</style>')
       .replace('<!-- EMPIRE LOADING PRELOAD -->', () => preloads)

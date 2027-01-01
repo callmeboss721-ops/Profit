@@ -21,6 +21,7 @@ import V17AiCfo from './screens/V17AiCfo';
 import Transactions, { TxRow } from './screens/Transactions';
 import QuickAddSheet from './components/QuickAddSheet';
 import EmpireLoadingScreen, { useEmpireLoadingScreen } from './components/EmpireLoadingScreen';
+import { skinFor } from './lib/skins';
 import Mascot from './components/Mascot';
 import TabBackdrop from './components/TabBackdrop';
 import PageHero from './components/PageHero';
@@ -184,11 +185,11 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, []);
 
-  useEmpireLoadingScreen(ready);
+  useEmpireLoadingScreen(ready, skinFor(settings).theme === 'daylight' ? 'day' : 'night');
 
   if (!ready) {
     const hasBoot = typeof document !== 'undefined' && Boolean(document.getElementById('boot'));
-    return hasBoot ? null : <EmpireLoadingScreen />;
+    return hasBoot ? null : <EmpireLoadingScreen theme={typeof document !== 'undefined' && document.documentElement.dataset.bootTheme === 'day' ? 'day' : 'night'} />;
   }
 
   if (authError) {

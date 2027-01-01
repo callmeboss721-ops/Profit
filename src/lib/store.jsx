@@ -75,6 +75,15 @@ export function StoreProvider({ children }) {
     window.Telegram?.WebApp?.setHeaderColor?.(bg);
     window.Telegram?.WebApp?.setBackgroundColor?.(bg);
   }, [settings.theme, settings.skin, settings.city]);
+  // Let the prerendered loading screen choose the same theme on the next launch.
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.localStorage.setItem('os_empire_loading_theme', skinFor(settings).theme);
+    } catch {
+      // The loading screen can also read the app's existing local data.
+    }
+  }, [ready, settings.theme, settings.skin]);
 
   useEffect(() => {
     configureSoundFx(settings?.soundPrefs || {});
