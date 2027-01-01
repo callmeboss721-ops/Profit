@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   AddEquation, BufferAttribute, BufferGeometry, DataTexture, LinearFilter,
   OneFactor, PlaneGeometry, Points, RGBAFormat, ShaderMaterial,
-  UnsignedByteType, Vector2, Vector3, CustomBlending, ZeroFactor,
+  UnsignedByteType, Vector2, Vector3, CustomBlending, ZeroFactor, LinearSRGBColorSpace,
 } from 'three';
 
 
@@ -144,6 +144,7 @@ const particleFragment = `
 ${maskChunk}
 uniform float uTime;
 uniform float uFade;
+uniform float uBloom;
 uniform vec3 uGold;
 uniform vec3 uCyan;
 varying vec4 vSeed;
@@ -158,7 +159,13 @@ void main() {
   float alpha = sprite * twinkle * (vSeed.z > 8.0 ? 0.30 : 0.78);
   alpha *= (1.0 - mask.r) * edgeFade(screen) * uFade;
   vec3 color = vSeed.w > 0.30 ? uGold : uCyan;
-  gl_FragColor = vec4(color * alpha, 0.0);
+  vec3 light = color * alpha;
+  if (uBloom > 0.5 && vSeed.y > 0.5) {
+    float core = exp(-r * r * 12.0) * (1.0 - smoothstep(0.55, 1.0, r));
+    core *= twinkle * (1.0 - mask.r) * edgeFade(screen) * uFade;
+    light = max(light, mix(color, vec3(1.0), 0.3) * core * 0.95);
+  }
+  gl_FragColor = vec4(light, 0.0);
 }
 `;
 
@@ -230,6 +237,7 @@ function Atmosphere({ data, count }) {
       uSway: { value: new Vector2(0, 0) },
       uTime: { value: 0 },
       uFade: { value: 0 },
+      uBloom: { value: count > 120 ? 1 : 0 },
       uDpr: { value: 1 },
       uGold: { value: GOLD },
       uCyan: { value: CYAN },
@@ -320,6 +328,8 @@ function Atmosphere({ data, count }) {
   );
 }
 
+const LivingIslandBloom = lazy(() => import('./LivingIslandBloom'));
+
 export default function LivingIslandWebGL({ imageSrc = '/assets/ui/v51/gold-city.webp' }) {
   const host = useRef(null);
   const [data, setData] = useState(null);
@@ -371,7 +381,7 @@ export default function LivingIslandWebGL({ imageSrc = '/assets/ui/v51/gold-city
   }, []);
 
   return (
-    <div ref={host} data-island-webgl="" data-particles={count} data-active={inView && visible ? 'true' : 'false'}
+    <div ref={host} data-island-webgl="" data-particles={count} data-bloom={count > 120 ? 'true' : 'false'} data-active={inView && visible ? 'true' : 'false'}
       aria-hidden="true" className="absolute inset-0 pointer-events-none" style={{ pointerEvents: 'none' }}>
       {data && !lost && (
         <Canvas
@@ -379,10 +389,19 @@ export default function LivingIslandWebGL({ imageSrc = '/assets/ui/v51/gold-city
           dpr={[1, 1.5]}
           frameloop={inView && visible ? 'always' : 'never'}
           gl={{ alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }}
-          onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+          onCreated={({ gl }) => {
+            gl.setClearColor(0x000000, 0);
+            // These shaders already output display-referred colors.
+            gl.outputColorSpace = LinearSRGBColorSpace;
+          }}
           style={{ background: 'transparent', pointerEvents: 'none' }}
         >
           <Atmosphere data={data} count={count} />
+          {count > 120 && (
+            <Suspense fallback={null}>
+              <LivingIslandBloom />
+            </Suspense>
+          )}
         </Canvas>
       )}
     </div>
