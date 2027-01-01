@@ -53,6 +53,12 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
     { tone: 'gold', label: 'เก็บได้', value: saved === null ? 'รอรายรับ' : `${Math.round(saved)}%`, pct: saved },
   ];
 
+  const islandData = {
+    transactions: activeTx.length,
+    savingsProgress: saved ? saved / 100 : 0,
+    runwayMonths: pulse.runwayMonths || 1,
+  };
+
   const quick = [
     { icon: 'act-income-in', label: 'รายรับ', tone: 'emerald', run: () => openQuickAdd('income') },
     { icon: 'act-expense-out', label: 'รายจ่าย', tone: 'ruby', run: () => openQuickAdd('expense') },
@@ -69,6 +75,8 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           hide={hide}
           amount={fmtTHB(pulse.safePerDay).replace(/\.\d+$/, '')}
           total={fmtTHB(Math.round(pulse.liquid)).replace(/\.\d+$/, '')}
+          data={islandData}
+          go={go}
         />
         <ul className="v22-legend emp-bars">
           {legend.map((l) => (
@@ -89,7 +97,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
       {activeTx.length === 0 && (
         <section aria-label="เริ่มต้นใช้งาน" className="v17-card v17-starter" data-layer="card/first-steps">
           <h3 className="v17-h">เริ่มจากบันทึกรายการแรก</h3>
-          <p className="v17-note">แตะปุ่มด้านล่าง แล้วระบบจะคำนวณ "ใช้ได้วันนี้" ให้เอง</p>
+          <p className="v17-note">แตะปุ่มด้านล่าง แล้วระบบจะคำนวณ \"ใช้ได้วันนี้\" ให้เอง</p>
           <div className="v17-starter-actions">
             <button type="button" className="c-btn c-btn-primary c-btn-sm" onClick={() => openQuickAdd('income')}>+ บันทึกรายรับ</button>
             <button type="button" className="c-btn c-btn-soft c-btn-sm" onClick={() => openQuickAdd('expense')}>− บันทึกรายจ่าย</button>
