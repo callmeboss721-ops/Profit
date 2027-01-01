@@ -7,6 +7,7 @@ import LevelBar from './LevelBar';
 import LivingScene from './LivingScene';
 import { LivingIslandOverlay } from './LivingIsland';
 import LivingIslandEffects from './LivingIslandEffects';
+import ZoneLabels from './fx/ZoneLabels';
 
 /** The overview's centrepiece: this month's money as a city, with today's figure under it. */
 export default function CityHero({ amount, total, hide, data, go, effects = true }) {
@@ -40,6 +41,7 @@ export default function CityHero({ amount, total, hide, data, go, effects = true
         <div className="absolute inset-0 z-[1]">
           <LivingIslandOverlay data={data} go={go} city empireBase={useEmpireBase} />
         </div>
+        {useEmpireBase && <ZoneLabels go={go} />}
       </LivingScene>
       <div className="emp-plaque">
         <span className="emp-plaque-label">ใช้ได้วันนี้</span>

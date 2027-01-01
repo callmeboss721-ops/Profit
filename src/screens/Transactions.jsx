@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { takeHistoryFilter } from '../components/fx/useZoneStats';
 import { useStore } from '../lib/store';
 import {
   inPeriod,
@@ -109,12 +110,14 @@ const PERIODS = [
 
 export default function Transactions({ openTx, openQuickAdd, openBatchSlips }) {
   const { activeWallets, activeTx, settings, categories, fxMap } = useStore();
-  const [period, setPeriod] = useState('month');
+  // One-shot filter handed over by the Empire island zone labels (read-only navigation).
+  const [zoneSeed] = useState(() => takeHistoryFilter());
+  const [period, setPeriod] = useState(() => (['day', 'week', 'month', 'all'].includes(zoneSeed?.period) ? zoneSeed.period : 'month'));
   const [anchor, setAnchor] = useState(() => new Date());
   const [scope, setScope] = useState('all');
   const [q, setQ] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [catFilter, setCatFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState(() => (['income', 'expense', 'transfer'].includes(zoneSeed?.type) ? zoneSeed.type : 'all'));
+  const [catFilter, setCatFilter] = useState(() => (typeof zoneSeed?.categoryId === 'string' ? zoneSeed.categoryId : 'all'));
   const [chFilter, setChFilter] = useState('all');
   const [merchantFilter, setMerchantFilter] = useState('all');
   const [slipOnly, setSlipOnly] = useState(false);
