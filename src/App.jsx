@@ -24,6 +24,7 @@ import EmpireLoadingScreen, { useEmpireLoadingScreen } from './components/Empire
 import { skinFor } from './lib/skins';
 import Mascot from './components/Mascot';
 import TabBackdrop from './components/TabBackdrop';
+import PageBackground from './components/PageBackground';
 import PageHero from './components/PageHero';
 import { EmptyScene } from './components/PageScenes';
 import TxBurst from './components/TxBurst';
@@ -254,6 +255,7 @@ export default function App() {
       data-layer="frame/ce-empire-v17-flagship"
     >
       <TabBackdrop tab={tab} paused={Boolean(page || legacy)} />
+      <PageBackground page={tab} paused={Boolean(page || legacy || budgetOpen)} />
       <header className="v17-top" data-layer="header/top-bar">
         <div className="v26-brand">
           <Mascot tab={tab} paused={Boolean(page || legacy)} />
@@ -333,6 +335,7 @@ export default function App() {
         <AnimatePresence>
         {legacy && (
           <m.div key={legacy} className="legacy-overlay ce-kit" data-page={legacy} {...PAGE_IN} exit={PAGE_OUT}>
+            <PageBackground page={legacy} paused={Boolean(page || budgetOpen)} />
             <div className="legacy-bar">
               <button type="button" className="c-icon-btn" onClick={() => setLegacy(null)} aria-label="ย้อนกลับ">
                 <PngIcon name="chevron-left" size={18} />

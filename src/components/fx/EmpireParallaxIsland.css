@@ -1,0 +1,109 @@
+/* Empire Base v4 layered parallax island (tilt-shift diorama). */
+.empire-parallax {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+  touch-action: pan-y;
+}
+.empire-parallax__stack {
+  position: absolute;
+  inset: 0;
+}
+.empire-parallax__stack.is-entering {
+  animation: empire-parallax-in .45s ease both;
+}
+@keyframes empire-parallax-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.empire-parallax__layer {
+  position: absolute;
+  /* Overscan so parallax shifts never reveal an edge. */
+  inset: -3.5%;
+  /* max shift 28px at 1024 = var(--epi-u, 0px) of the canvas width */
+  transform: translate3d(
+    calc(var(--epi-x, 0) * var(--depth, 0.5) * var(--epi-u, 0px)),
+    calc(var(--epi-y, 0) * var(--depth, 0.5) * var(--epi-u, 0px)),
+    0
+  );
+  will-change: transform;
+  pointer-events: none;
+}
+.empire-parallax__layer > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+ * Idle loops from motion-spec-final.json. Amplitudes are px at 1024, scaled with cqw.
+ * The shared island float uses the independent "translate" property so it composes
+ * with each layer's own transform animation.
+ */
+.epi-float,
+.empire-parallax__layer--island-base > img,
+.empire-parallax__layer--buildings > img,
+.empire-parallax__layer--water > img,
+.empire-parallax__layer--glow-fx > img,
+.empire-parallax__layer--hover-pads > img,
+.empire-parallax__layer--shield-fx > img,
+.empire-parallax__layer--coin-sparkle > img {
+  animation: epi-float 5.3s ease-in-out infinite;
+}
+.empire-parallax__layer--far-clouds > img { animation: epi-drift-far 11.3s ease-in-out infinite alternate; }
+.empire-parallax__layer--glow-fx > img { animation: epi-float 5.3s ease-in-out infinite, epi-glow 2.9s ease-in-out infinite; }
+.empire-parallax__layer--water > img {
+  /*
+   * The layer holds only the waterfalls, so a plain vertical shift reads as flow.
+   * The shift stays inside the waterfall art; nothing else is on this layer.
+   */
+  animation: epi-float 5.3s ease-in-out infinite, epi-flow 3.7s linear infinite;
+}
+.empire-parallax__layer--hover-pads > img { animation: epi-float 5.3s ease-in-out infinite, epi-bob 3.1s ease-in-out infinite; }
+.empire-parallax__layer--shield-fx > img { animation: epi-float 5.3s ease-in-out infinite, epi-shield 6.1s ease-in-out infinite; }
+.empire-parallax__layer--coin-sparkle > img { animation: epi-float 5.3s ease-in-out infinite, epi-twinkle 2.3s ease-in-out infinite; transform-origin: 50% 42%; }
+.empire-parallax__layer--near-clouds > img { animation: epi-drift-near 7.9s ease-in-out infinite alternate; }
+.empire-parallax__layer--foreground-particles > img { animation: epi-particles 4.3s linear infinite, epi-particles-fade 3.3s ease-in-out infinite; }
+
+@keyframes epi-drift-far { from { transform: translateX(-1.76cqw); } to { transform: translateX(1.76cqw); } }
+@keyframes epi-drift-near { from { transform: translateX(-2.54cqw); } to { transform: translateX(2.54cqw); } }
+@keyframes epi-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.49cqw; } }
+@keyframes epi-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes epi-flow { 0% { transform: translateY(-0.3cqw); opacity: 0.82; } 50% { opacity: 1; } 100% { transform: translateY(0.3cqw); opacity: 0.82; } }
+@keyframes epi-bob { 0%, 100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-0.29cqw); opacity: 0.75; } }
+@keyframes epi-shield { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes epi-twinkle { 0%, 100% { opacity: 1; scale: 1.08; } 50% { opacity: 0.15; scale: 0.92; } }
+@keyframes epi-particles { from { transform: translateY(0); } to { transform: translateY(-2.15cqw); } }
+@keyframes epi-particles-fade { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.35; } }
+
+/* Zone labels ride with the building layer (depth 0.5). */
+.empire-base-scene .zone-labels {
+  container-type: inline-size;
+  transform: translate3d(
+    calc(var(--epi-x, 0) * 0.5 * var(--epi-u, 0px)),
+    calc(var(--epi-y, 0) * 0.5 * var(--epi-u, 0px)),
+    0
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empire-parallax__layer,
+  .empire-parallax__layer > img,
+  .empire-parallax__stack,
+  .empire-base-scene .zone-labels {
+    animation: none !important;
+    transition: none !important;
+  }
+  .empire-parallax__layer { transform: none; }
+  .empire-base-scene .zone-labels { transform: none; }
+}
+
+/* Dragging the island for parallax must not select the labels or status text. */
+.city > .empire-base-scene { -webkit-user-select: none; user-select: none; }

@@ -1,0 +1,105 @@
+/* Level-up: spring scale on the island image, gold sparkle burst. */
+.city > .empire-base-scene.is-level-up .empire-base-island,
+.city > .empire-base-scene.is-level-up .empire-parallax {
+  animation: levelup-spring 1.1s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  transform-origin: 50% 60%;
+}
+@keyframes levelup-spring {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.07); }
+  55% { transform: scale(0.985); }
+  75% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+.levelup-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.levelup-fx__spark {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6cf 0%, #d4af37 55%, rgba(212, 175, 55, 0) 75%);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.9);
+  animation: levelup-spark 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) both;
+}
+@keyframes levelup-spark {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx) * 3.2cqw), calc(-50% + var(--dy) * 3.2cqw)) scale(0.2); opacity: 0; }
+}
+.levelup-fx__ring {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 55, 0.9);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.6);
+  animation: levelup-ring 1s ease-out both;
+}
+@keyframes levelup-ring {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+}
+.levelup-fx__flash {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.55) 0%, rgba(212, 175, 55, 0.18) 40%, rgba(212, 175, 55, 0) 70%);
+  animation: levelup-flash 0.9s ease-out both;
+}
+@keyframes levelup-flash {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+}
+.levelup-fx__text {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(6, 16, 32, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  color: #d4af37;
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+  animation: levelup-text 1.6s ease both;
+}
+@keyframes levelup-text {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
+  20% { opacity: 1; transform: translate(-50%, 0) scale(1.05); }
+  75% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -6px) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelup-fx { display: none; }
+  .city > .empire-base-scene.is-level-up .empire-base-island,
+.city > .empire-base-scene.is-level-up .empire-parallax { animation: none; }
+}
+
+/* v4 level-up art replaces the CSS sparkle burst. */
+.levelup-fx__frames {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: translate3d(
+    calc(var(--epi-x, 0) * 0.5 * var(--epi-u, 0px)),
+    calc(var(--epi-y, 0) * 0.5 * var(--epi-u, 0px)),
+    0
+  );
+}

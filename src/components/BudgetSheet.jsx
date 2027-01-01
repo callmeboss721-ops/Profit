@@ -24,7 +24,7 @@ export default function BudgetSheet({ onClose }) {
   };
 
   return (
-    <Sheet title="งบรายเดือน" onClose={onClose}>
+    <Sheet title="งบรายเดือน" onClose={onClose} background="budgets">
       <div className="stack" style={{ gap: 16 }}>
         <div className="c-soft">
           <div className="between">

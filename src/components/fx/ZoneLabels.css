@@ -1,0 +1,101 @@
+/* Floating zone numbers on the Empire island (digital twin dashboard). */
+.zone-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.zone-labels__leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.zone-labels__leaders line {
+  stroke: rgba(212, 175, 55, 0.75);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.zone-labels__dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: #d4af37;
+  box-shadow: 0 0 0 2px rgba(6, 16, 32, 0.7), 0 0 8px rgba(212, 175, 55, 0.9);
+}
+.zone-labels__dot--cyan {
+  background: #3fe0ff;
+  box-shadow: 0 0 0 2px rgba(6, 16, 32, 0.7), 0 0 8px rgba(63, 224, 255, 0.9);
+}
+.zone-label {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 34%;
+  padding: 4px 7px 5px;
+  border-radius: 9px;
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  background: rgba(6, 16, 32, 0.72);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #e8eef7;
+  font: inherit;
+  text-align: left;
+  line-height: 1.15;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.zone-label--tr { transform: translateX(-100%); align-items: flex-end; text-align: right; }
+.zone-label--br { transform: translate(-100%, -100%); align-items: flex-end; text-align: right; }
+.zone-label--bl { transform: translateY(-100%); }
+.zone-label__title {
+  font-size: clamp(8.5px, 2.6cqw, 11px);
+  font-weight: 500;
+  color: rgba(232, 238, 247, 0.78);
+  white-space: nowrap;
+}
+.zone-label__row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.zone-label__value {
+  font-size: clamp(12px, 3.8cqw, 16px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.zone-label--gold .zone-label__value { color: #d4af37; }
+.zone-label--cyan .zone-label__value { color: #3fe0ff; }
+.zone-label__delta {
+  font-size: clamp(8px, 2.4cqw, 10px);
+  font-weight: 700;
+}
+.zone-label__delta.is-good { color: #44d895; }
+.zone-label__delta.is-bad { color: #ff8a8a; }
+.zone-label__sub {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(8.5px, 2.6cqw, 11px);
+  color: rgba(232, 238, 247, 0.85);
+}
+.zone-label:focus-visible {
+  outline: 2px solid #3fe0ff;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zone-label { transition: none; }
+}
