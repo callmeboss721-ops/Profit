@@ -7,12 +7,17 @@ import './ZoneLabels.css';
  * ax/ay: the building the leader points at. lx/ly: where the card is pinned.
  * place: which corner of the card sits on (lx, ly).
  */
+/*
+ * Anchors are % of the aligned 1:1 v4 island canvas. The v4 buildings share one
+ * layout across Lv1-4 (checked on the exported layers), so one set is used.
+ * ax/ay: the building the leader points at. lx/ly: where the card is pinned.
+ */
 const ZONES = [
-  { id: 'ai', title: 'ใช้ได้วันนี้', ax: 53, ay: 9, lx: 3, ly: 3, place: 'tl', tone: 'cyan' },
-  { id: 'bank', title: 'รายรับเดือนนี้', ax: 50, ay: 31, lx: 97, ly: 17, place: 'tr', tone: 'gold' },
-  { id: 'market', title: 'รายจ่ายเดือนนี้', ax: 18, ay: 50, lx: 2, ly: 31, place: 'tl', tone: 'cyan' },
-  { id: 'vault', title: 'ยอดเงินคงเหลือ', ax: 76, ay: 45, lx: 98, ly: 60, place: 'br', tone: 'gold' },
-  { id: 'perimeter', title: 'เงินอยู่ได้', ax: 60, ay: 67, lx: 98, ly: 90, place: 'br', tone: 'cyan' },
+  { id: 'ai', title: 'ใช้ได้วันนี้', ax: 52, ay: 8, lx: 3, ly: 3, place: 'tl', tone: 'cyan' },
+  { id: 'bank', title: 'รายรับเดือนนี้', ax: 50, ay: 33, lx: 97, ly: 17, place: 'tr', tone: 'gold' },
+  { id: 'market', title: 'รายจ่ายเดือนนี้', ax: 17, ay: 46, lx: 2, ly: 30, place: 'tl', tone: 'cyan' },
+  { id: 'vault', title: 'ยอดเงินคงเหลือ', ax: 78, ay: 50, lx: 98, ly: 62, place: 'br', tone: 'gold' },
+  { id: 'perimeter', title: 'เงินอยู่ได้', ax: 62, ay: 70, lx: 98, ly: 90, place: 'br', tone: 'cyan' },
 ];
 
 function prefersReducedMotion() {
