@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -24,13 +26,116 @@ const restoreIslandMedia = {
       const data = fs.readFileSync(path.join(source, name), 'utf8');
       fs.writeFileSync(path.join(target, name.slice(0, -4)), Buffer.from(data, 'base64'));
     }
+    const empireTarget = fileURLToPath(new URL('./public/assets/ui/empire-base/', import.meta.url));
+    fs.mkdirSync(empireTarget, { recursive: true });
+    for (const name of empireBaseFiles()) {
+      fs.writeFileSync(path.join(empireTarget, name.slice(0, -4)), Buffer.from(fs.readFileSync(path.join(empireBaseSource, name), 'utf8'), 'base64'));
+    }
+    const loadingTarget = fileURLToPath(new URL('./public/assets/ui/loading/', import.meta.url));
+    fs.mkdirSync(loadingTarget, { recursive: true });
+    for (const name of loadingFiles()) {
+      fs.writeFileSync(path.join(loadingTarget, name.slice(0, -4)), Buffer.from(fs.readFileSync(path.join(loadingSource, name), 'utf8'), 'base64'));
+    }
+  },
+};
+
+
+const empireBaseSource = fileURLToPath(new URL('./scripts/island-media/empire-base/', import.meta.url));
+const empireBaseFiles = () => fs.existsSync(empireBaseSource)
+  ? fs.readdirSync(empireBaseSource).filter((name) => name.endsWith('.b64')).sort()
+  : [];
+const empireBaseVersion = () => {
+  const hash = createHash('sha256');
+  for (const name of empireBaseFiles()) {
+    hash.update(name);
+    hash.update(fs.readFileSync(path.join(empireBaseSource, name)));
+  }
+  return hash.digest('hex').slice(0, 10);
+};
+
+const loadingSource = fileURLToPath(new URL('./scripts/island-media/loading/', import.meta.url));
+const loadingFiles = () => fs.existsSync(loadingSource)
+  ? fs.readdirSync(loadingSource).filter((name) => name.endsWith('.b64')).sort()
+  : [];
+
+// /assets is cached as immutable; change loading image URLs whenever the artwork changes.
+const loadingVersion = () => {
+  const hash = createHash('sha256');
+  for (const name of loadingFiles()) {
+    hash.update(name);
+    hash.update(fs.readFileSync(path.join(loadingSource, name)));
+  }
+  return hash.digest('hex').slice(0, 10);
+};
+
+const empireLoadingHtml = {
+  name: 'empire-loading-html',
+  async transformIndexHtml(html) {
+    const require = createRequire(import.meta.url);
+    const esbuild = require('esbuild');
+    const React = require('react');
+    const { renderToStaticMarkup } = require('react-dom/server');
+    const version = loadingVersion();
+    const result = await esbuild.build({
+      entryPoints: [fileURLToPath(new URL('./src/components/EmpireLoadingScreen.jsx', import.meta.url))],
+      bundle: true,
+      write: false,
+      format: 'cjs',
+      platform: 'node',
+      packages: 'external',
+      jsx: 'automatic',
+      define: { __EMPIRE_LOADING_ASSET_VERSION__: JSON.stringify(version) },
+    });
+    const mod = { exports: {} };
+    new Function('require', 'module', 'exports', result.outputFiles[0].text)(require, mod, mod.exports);
+    const markup = renderToStaticMarkup(React.createElement(mod.exports.default, { progress: 0, deferred: true }));
+    const css = fs.readFileSync(new URL('./src/components/EmpireLoadingScreen.css', import.meta.url), 'utf8');
+    const progress = fs.readFileSync(new URL('./src/components/empireLoadingProgress.js', import.meta.url), 'utf8');
+    const theme = fs.readFileSync(new URL('./src/components/empireLoadingTheme.js', import.meta.url), 'utf8');
+    const shared = [];
+    const themedAssets = { day: [], night: [] };
+    for (const name of loadingFiles()) {
+      const file = name.slice(0, -4);
+      const url = '/assets/ui/loading/' + file + '?v=' + version;
+      if (file.includes('day')) themedAssets.day.push(url);
+      else if (file.includes('night') || file === 'progress-track.png') themedAssets.night.push(url);
+      else shared.push(url);
+    }
+    const preloads = '<script>\n' + theme + '</script>\n    <script>' + `
+(() => {
+  const assets = ${JSON.stringify(themedAssets)};
+  const shared = ${JSON.stringify(shared)};
+  const theme = document.documentElement.dataset.bootTheme === 'day' ? 'day' : 'night';
+  for (const href of assets[theme].concat(shared)) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+})();
+</script>`;
+    return html
+      .replace('<!-- EMPIRE LOADING CSS -->', () => '<style>\n' + css + '</style>')
+      .replace('<!-- EMPIRE LOADING PRELOAD -->', () => preloads)
+      .replace('<!-- EMPIRE LOADING SCREEN -->', () => markup + '<script>\n' + progress + '</script>');
+  },
+  handleHotUpdate({ file, server }) {
+    if (/EmpireLoadingScreen\.(jsx|css)$/.test(file)) {
+      server.ws.send({ type: 'full-reload' });
+      return [];
+    }
   },
 };
 
 export default defineConfig(({ mode }) => ({
-  plugins: [restoreIslandMedia, react(), tailwindcss(), mode === 'store' && storeHtml],
+  plugins: [restoreIslandMedia, empireLoadingHtml, react(), tailwindcss(), mode === 'store' && storeHtml],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   base: './',
+  define: {
+    __EMPIRE_LOADING_ASSET_VERSION__: JSON.stringify(loadingVersion()),
+    __EMPIRE_BASE_ASSET_VERSION__: JSON.stringify(empireBaseVersion()),
+  },
   build: {
     rollupOptions: {
       output: {

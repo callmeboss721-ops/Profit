@@ -23,3 +23,7 @@ dist-store
 /public/assets/ui/city/ai-loop.webm
 /public/assets/ui/city/ai-loop.mp4
 /public/assets/ui/city/ai-poster.webp
+
+# Loading screen artwork restored from scripts/island-media/loading by Vite.
+/public/assets/ui/loading/
+/public/assets/ui/empire-base/

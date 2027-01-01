@@ -20,7 +20,8 @@ import V17Goals from './screens/V17Goals';
 import V17AiCfo from './screens/V17AiCfo';
 import Transactions, { TxRow } from './screens/Transactions';
 import QuickAddSheet from './components/QuickAddSheet';
-import CeLoader from './components/CeLoader';
+import EmpireLoadingScreen, { useEmpireLoadingScreen } from './components/EmpireLoadingScreen';
+import { skinFor } from './lib/skins';
 import Mascot from './components/Mascot';
 import TabBackdrop from './components/TabBackdrop';
 import PageHero from './components/PageHero';
@@ -184,26 +185,11 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, []);
 
-  // The boot splash from index.html covers the app until data is ready, and stays long enough to be seen.
-  useEffect(() => {
-    const boot = document.getElementById('boot');
-    if (!ready || !boot) return undefined;
-    const id = window.setTimeout(() => {
-      boot.classList.add('boot-done');
-      window.setTimeout(() => boot.remove(), 400);
-    }, Math.max(0, 900 - performance.now()));
-    return () => window.clearTimeout(id);
-  }, [ready]);
+  useEmpireLoadingScreen(ready, skinFor(settings).theme === 'daylight' ? 'day' : 'night');
 
   if (!ready) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
-        <div style={{ display: 'grid', justifyItems: 'center', gap: 14 }}>
-          <CeLoader tier="hard" />
-          <span className="en gold" style={{ letterSpacing: '0.16em', fontWeight: 700 }}>OS EMPIRE</span>
-        </div>
-      </div>
-    );
+    const hasBoot = typeof document !== 'undefined' && Boolean(document.getElementById('boot'));
+    return hasBoot ? null : <EmpireLoadingScreen theme={typeof document !== 'undefined' && document.documentElement.dataset.bootTheme === 'day' ? 'day' : 'night'} />;
   }
 
   if (authError) {
