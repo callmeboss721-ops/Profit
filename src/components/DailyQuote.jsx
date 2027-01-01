@@ -18,7 +18,7 @@ function remember(idx) {
 
 /**
  * A quote on self-improvement, discipline, finance or business, spoken by the elephant in the header above it. A new line on every visit.
- * Tapping the line shows the original words; the round button shows another line.
+ * Tapping the line expands or collapses the full quote, the original words and the source; the round button shows another line.
  */
 export default function DailyQuote() {
   const [start] = useState(() => { const i = pickStart(); remember(i); return i; });
@@ -33,7 +33,8 @@ export default function DailyQuote() {
         <button type="button" className="say-line" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           <span className="say-th">{th}</span>
           {open && <span className="say-original" lang="en">“{original}”</span>}
-          <span className="say-by"><b>{author}</b> {[source, note, QUOTE_CATEGORIES[category]].filter(Boolean).join(' · ')}</span>
+          <span className="say-by"><b>{author}</b> · {QUOTE_CATEGORIES[category]}</span>
+          {open && (source || note) && <span className="say-source">{[source, note].filter(Boolean).join(' · ')}</span>}
         </button>
         <button type="button" className="say-next" aria-label="อีกคำคม" onClick={next}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5" /></svg>
