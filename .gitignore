@@ -26,3 +26,4 @@ dist-store
 
 # Loading screen artwork restored from scripts/island-media/loading by Vite.
 /public/assets/ui/loading/
+/public/assets/ui/empire-base/

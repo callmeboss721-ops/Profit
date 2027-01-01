@@ -2,6 +2,13 @@
 
 import { useState } from 'react';
 
+const empirePositions = {
+  empire: 'top-[32%] left-[50%]',
+  cyber: 'top-[52%] left-[25%]',
+  paradise: 'top-[54%] left-[76%]',
+  tech: 'top-[28%] left-[66%]',
+};
+
 const cityPositions = {
   empire: 'top-[42%] left-[54%] md:top-[45%]',
   cyber: 'top-[60%] left-[26%] md:top-[58%] md:left-[30%]',
@@ -9,7 +16,7 @@ const cityPositions = {
   tech: 'top-[35%] left-[37%] md:top-[25%] md:left-[38%]',
 };
 
-export function LivingIslandOverlay({ data = {}, go, city = false }) {
+export function LivingIslandOverlay({ data = {}, go, city = false, empireBase = false }) {
   const [activeZone, setActiveZone] = useState(null);
 
   const zones = [
@@ -27,8 +34,8 @@ export function LivingIslandOverlay({ data = {}, go, city = false }) {
 
   const content = (
     <>
-      {/* Soft overlay for readability */}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#07111E]/60 via-transparent to-[#07111E]/20" />
+      {/* Soft overlay for readability; preserve the colors of the day and night island artwork. */}
+      {!empireBase && <div className="absolute inset-0 bg-gradient-to-t from-[#07111E]/60 via-transparent to-[#07111E]/20" />}
 
       {/* Clickable zones */}
       {zones.map((zone) => (
@@ -36,12 +43,12 @@ export function LivingIslandOverlay({ data = {}, go, city = false }) {
           key={zone.id}
           type="button"
           onClick={() => handleZoneClick(zone)}
-          className={`absolute w-12 h-12 ${city ? cityPositions[zone.id] : ''} -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300
+          className={`absolute w-12 h-12 ${empireBase ? empirePositions[zone.id] : city ? cityPositions[zone.id] : ''} -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300
             ${activeZone === zone.id 
               ? 'scale-125 bg-[#F5B82E]/40 ring-2 ring-[#F5B82E]' 
               : 'bg-white/10 hover:bg-white/20 ring-1 ring-white/30'
             }`}
-          style={city ? undefined : { top: zone.top, left: zone.left }}
+          style={city || empireBase ? undefined : { top: zone.top, left: zone.left }}
           aria-label={zone.label}
         />
       ))}

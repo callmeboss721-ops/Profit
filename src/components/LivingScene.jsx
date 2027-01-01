@@ -9,7 +9,7 @@ function subscribe(onChange) {
   return () => media.removeEventListener('change', onChange);
 }
 
-export default function LivingScene({ imageSrc, videoSrc, videoSrcMp4, poster, alt = '', className = '', children }) {
+export default function LivingScene({ imageSrc, videoSrc, videoSrcMp4, poster, alt = '', className = '', children, baseLayer, day, islandLevel }) {
   const [failedSrc, setFailedSrc] = useState(null);
   const reducedMotion = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => true);
   const mediaKey = videoSrcMp4 ? JSON.stringify([videoSrc, videoSrcMp4]) : videoSrc;
@@ -18,8 +18,14 @@ export default function LivingScene({ imageSrc, videoSrc, videoSrcMp4, poster, a
   const onError = () => setFailedSrc(mediaKey);
 
   return (
-    <div className={twMerge('relative bg-[#07111E] h-[280px] md:h-[340px] rounded-2xl overflow-hidden', className)}>
-      {showVideo ? (
+    <div
+      className={twMerge('relative bg-[#07111E] h-[280px] md:h-[340px] rounded-2xl overflow-hidden', className)}
+      data-day={day}
+      data-island-level={islandLevel}
+    >
+      {baseLayer ? (
+        baseLayer
+      ) : showVideo ? (
         <video key={mediaKey} autoPlay loop muted playsInline poster={poster} aria-label={alt || undefined} className={mediaClass} onError={(e) => {
           if (videoSrcMp4 && e.target.tagName === 'SOURCE' && e.target.getAttribute('src') !== videoSrcMp4) return;
           onError();

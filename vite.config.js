@@ -26,6 +26,11 @@ const restoreIslandMedia = {
       const data = fs.readFileSync(path.join(source, name), 'utf8');
       fs.writeFileSync(path.join(target, name.slice(0, -4)), Buffer.from(data, 'base64'));
     }
+    const empireTarget = fileURLToPath(new URL('./public/assets/ui/empire-base/', import.meta.url));
+    fs.mkdirSync(empireTarget, { recursive: true });
+    for (const name of empireBaseFiles()) {
+      fs.writeFileSync(path.join(empireTarget, name.slice(0, -4)), Buffer.from(fs.readFileSync(path.join(empireBaseSource, name), 'utf8'), 'base64'));
+    }
     const loadingTarget = fileURLToPath(new URL('./public/assets/ui/loading/', import.meta.url));
     fs.mkdirSync(loadingTarget, { recursive: true });
     for (const name of loadingFiles()) {
@@ -34,6 +39,19 @@ const restoreIslandMedia = {
   },
 };
 
+
+const empireBaseSource = fileURLToPath(new URL('./scripts/island-media/empire-base/', import.meta.url));
+const empireBaseFiles = () => fs.existsSync(empireBaseSource)
+  ? fs.readdirSync(empireBaseSource).filter((name) => name.endsWith('.b64')).sort()
+  : [];
+const empireBaseVersion = () => {
+  const hash = createHash('sha256');
+  for (const name of empireBaseFiles()) {
+    hash.update(name);
+    hash.update(fs.readFileSync(path.join(empireBaseSource, name)));
+  }
+  return hash.digest('hex').slice(0, 10);
+};
 
 const loadingSource = fileURLToPath(new URL('./scripts/island-media/loading/', import.meta.url));
 const loadingFiles = () => fs.existsSync(loadingSource)
@@ -93,7 +111,10 @@ export default defineConfig(({ mode }) => ({
   plugins: [restoreIslandMedia, empireLoadingHtml, react(), tailwindcss(), mode === 'store' && storeHtml],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   base: './',
-  define: { __EMPIRE_LOADING_ASSET_VERSION__: JSON.stringify(loadingVersion()) },
+  define: {
+    __EMPIRE_LOADING_ASSET_VERSION__: JSON.stringify(loadingVersion()),
+    __EMPIRE_BASE_ASSET_VERSION__: JSON.stringify(empireBaseVersion()),
+  },
   build: {
     rollupOptions: {
       output: {
