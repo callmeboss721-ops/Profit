@@ -12,6 +12,7 @@ const TxForm = lazy(() => import('./components/forms').then((m) => ({ default: m
 const TxDetail = lazy(() => import('./components/forms').then((m) => ({ default: m.TxDetail })));
 const WalletForm = lazy(() => import('./components/forms').then((m) => ({ default: m.WalletForm })));
 import CeV17Dock, { V17_TABS } from './components/CeV17Dock';
+import VoicePop from './components/VoicePop';
 import { IS_STORE_APP } from './lib/storeApp';
 import V17Overview from './screens/V17Overview';
 import V17Wallets from './screens/V17Wallets';
@@ -159,7 +160,7 @@ export default function App() {
 
   useEffect(() => {
     const onPointerClick = (e) => {
-      const btn = e.target?.closest?.('.v17-dock-tab, .v17-fab, .v17-quick-btn, .v17-btn-gold, .v17-btn-soft, .v17-chip, .v17-tx, .c-btn, .c-row, .seg button, .inset-row');
+      const btn = e.target?.closest?.('.v17-dock-tab, .v17-fab, .vp-fab, .v17-quick-btn, .v17-btn-gold, .v17-btn-soft, .v17-chip, .v17-tx, .c-btn, .c-row, .seg button, .inset-row');
       if (btn) sfx.tap();
     };
     document.addEventListener('click', onPointerClick, { passive: true });
@@ -323,6 +324,8 @@ export default function App() {
           </TabPane>
         )}
       </main>
+
+      <VoicePop openBatchSlips={openBatchSlips} />
 
       <CeV17Dock
         tab={tab}

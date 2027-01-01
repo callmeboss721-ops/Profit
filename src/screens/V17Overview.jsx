@@ -8,7 +8,6 @@ import { CeIcon3D } from '../components/ui/icon-3d';
 import DailyQuote from '../components/DailyQuote';
 import CityHero from '../components/CityHero';
 import { BalanceScrubber, CategoryRing, ForecastArc, SpendBars, StreakWidget } from '../components/V22Widgets';
-import V17QuickCapture from '../components/V17QuickCapture';
 
 const FILTERS = [
   { id: 'all', label: 'ทั้งหมด' },
@@ -63,6 +62,8 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
 
   return (
     <div className="v17-stack" data-layer="screen/overview">
+      <DailyQuote />
+
       <section data-layer="card/safe-to-spend" aria-label="เงินที่ใช้ได้วันนี้" className="v22-hero">
         <CityHero
           hide={hide}
@@ -108,8 +109,6 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
         ))}
       </section>
 
-      <DailyQuote />
-
       <section aria-label="ยอดเงินรวม 14 วัน" className="v17-card v22-flow">
         <BalanceScrubber points={trend} hide={hide} yearFormat={settings?.yearFormat} />
         <div className="v22-split">
@@ -132,8 +131,6 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
       <SlipWidget activeTx={activeTx} hide={hide} onOpen={() => openBatchSlips('album')} />
       <MonthHeat activeTx={activeTx} hide={hide} yearFormat={settings?.yearFormat} />
       <UpcomingBills recurring={recurring} hide={hide} onOpen={() => go('recurring')} />
-
-      <V17QuickCapture openBatchSlips={openBatchSlips} onOpenAi={() => go('ai')} />
 
       <section data-layer="section/recent-ledger" aria-label="รายการล่าสุด">
         <div className="v17-card-head">
@@ -160,7 +157,7 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
           <div className="v17-card v17-empty">
             <Menu26Icon name="empty-transactions" size={112} />
             <h3 className="v17-h">ยังไม่มีรายการในมุมมองนี้</h3>
-            <p className="v17-note">พิมพ์บรรทัดเดียวด้านบน หรือแตะปุ่ม + เพื่อเริ่มบันทึก</p>
+            <p className="v17-note">แตะปุ่มไมค์เพื่อพูดรายการ หรือแตะปุ่ม + เพื่อเริ่มบันทึก</p>
           </div>
         ) : (
           <div className="v17-rows">

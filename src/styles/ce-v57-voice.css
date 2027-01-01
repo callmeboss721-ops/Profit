@@ -1,0 +1,72 @@
+/* Floating voice entry: a round mic above the dock that stretches into a panel. */
+.vp {
+  position: fixed;
+  left: 50%;
+  bottom: max(calc(92px + var(--safe-b, 0px)), calc(var(--kb, 0px) + 10px));
+  z-index: 49;
+  display: flex;
+  justify-content: flex-end;
+  width: calc(100% - 32px);
+  max-width: 428px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.vp--open { z-index: 56; }
+.vp-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(3, 8, 18, 0.45);
+  animation: vpShade 0.18s ease-out;
+}
+@keyframes vpShade { from { opacity: 0; } }
+.vp-box {
+  position: relative;
+  overflow: hidden;
+  pointer-events: auto;
+  border: 1.5px solid rgba(236, 196, 104, 0.75);
+  background: linear-gradient(160deg, #14294a, #081224 70%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 18px rgba(236, 196, 104, 0.22);
+}
+:root[data-theme='daylight'] .vp-box {
+  background: linear-gradient(160deg, #ffffff, #eef4fb 70%);
+  box-shadow: 0 14px 30px rgba(20, 45, 85, 0.24);
+}
+.vp-fab {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.vp-fab img { width: 36px; height: 36px; object-fit: contain; }
+.vp-fab:focus-visible { outline: 2px solid var(--cyan); outline-offset: -4px; border-radius: 50%; }
+/* The full width from the first frame, so the words do not reflow while the box stretches. */
+.vp-panel {
+  display: grid;
+  gap: 10px;
+  width: min(calc(100vw - 35px), 425px);
+  padding: 12px 14px 14px;
+}
+.vp-panel > * { min-width: 0; }
+.vp-panel .v17-parsed { margin-top: 0; }
+.vp-head { display: flex; align-items: center; justify-content: space-between; }
+.vp-x { display: grid; place-items: center; width: 44px; height: 36px; margin-right: -10px; }
+.vp-panel .v17-mic { flex-basis: 44px; width: 44px; height: 44px; }
+.vp-live { animation: vpLive 1.2s ease-out infinite; }
+@keyframes vpLive {
+  from { box-shadow: 0 0 0 0 rgba(240, 110, 134, 0.55); }
+  to { box-shadow: 0 0 0 12px rgba(240, 110, 134, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vp-live, .vp-shade { animation: none; }
+}
+/* The row is the field; the kit's own input box would draw a second one inside it. */
+.v17-shell.ce-kit .vp-panel input.v17-cmd-input.v17-cmd-input {
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+}
