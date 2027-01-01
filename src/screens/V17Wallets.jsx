@@ -11,6 +11,7 @@ import { Menu26Icon, WalletLogo, useUi } from '../components/ui';
 import MiniIcon from '../components/MiniIcon';
 import { CeIcon3D } from '../components/ui/icon-3d';
 import { WalletDeck } from '../components/V22Widgets';
+import { VaultPlan } from '../components/SummaryCharts';
 const WalletForm = lazy(() => import('../components/forms').then((m) => ({ default: m.WalletForm })));
 
 /* fmtCurrency/fmtTHB return absolute values — prefix the sign so debts stay unambiguous */
@@ -168,6 +169,8 @@ export default function V17Wallets({ openWalletManager }) {
           </button>
         ))}
       </section>
+
+      <VaultPlan rows={rows} activeTx={activeTx} fxMap={fxMap} hide={hide} />
 
       <section
         ref={transferRef}

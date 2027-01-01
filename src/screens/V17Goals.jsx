@@ -5,6 +5,7 @@ import { budgetLevel, categorySpent } from '../lib/calc';
 import { computeCashflowPulse, spendingStreak } from '../lib/cashflowPulse';
 import { daysInMonth, fmtTHB } from '../lib/format';
 import { RingGauge } from '../components/V22Kit';
+import { GoalPeaks } from '../components/SummaryCharts';
 import GoalsAndDebts from './GoalsAndDebts';
 import Budgets from './Budgets';
 
@@ -93,6 +94,8 @@ export default function V17Goals() {
           </span>
         </div>
       </section>
+
+      <GoalPeaks goals={moneyGoals} hide={hide} yearFormat={settings?.yearFormat} />
 
       <section aria-label="งบเดือนนี้" className="v17-card v17-card--gold">
         <div className="v22-split v22-split--flush">
