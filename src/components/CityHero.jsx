@@ -1,7 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { CityArt } from './TabArt';
 import LevelBar from './LevelBar';
 import LivingScene from './LivingScene';
 import { LivingIslandOverlay } from './LivingIsland';
+
+const IsoHeroLayer = lazy(() => import('./isometric/IsoHeroLayer'));
 
 /** The overview's centrepiece: this month's money as a city, with today's figure under it. */
 export default function CityHero({ amount, total, hide, data, go }) {
@@ -10,6 +13,9 @@ export default function CityHero({ amount, total, hide, data, go }) {
     <div className="city">
       <LevelBar track="city" />
       <LivingScene imageSrc="/assets/ui/v51/gold-city.webp" alt="OS EMPIRE Living Island" className="w-full">
+        <Suspense fallback={null}>
+          <IsoHeroLayer scene="city" zoom={40} />
+        </Suspense>
         <LivingIslandOverlay data={data} go={go} city />
       </LivingScene>
       <div className="emp-plaque">
