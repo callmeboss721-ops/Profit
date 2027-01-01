@@ -3,10 +3,11 @@ import IsleStage from '../components/IsleStage';
 import { AiArt } from '../components/TabArt';
 import { useStore } from '../lib/store';
 import { balanceTrend } from '../lib/cashflowPulse';
+import { recordedDays } from '../lib/summaryCharts';
 import { answerCfo, buildCfoData, CFO_BASIS, CFO_GROUPS } from '../lib/cfoQA';
 import { fmtTHB } from '../lib/format';
 import { Menu26Icon } from '../components/ui';
-import { Curve } from '../components/V22Kit';
+import { RoadAhead } from '../components/SummaryCharts';
 
 // The next step an answer can offer.
 const ACTIONS = { add: 'บันทึกรายการ', budget: 'ตั้งงบเดือนนี้', goals: 'เปิดหน้าเป้าหมายและงบ' };
@@ -49,7 +50,7 @@ export default function V17AiCfo({ openCloudHub, openQuickAdd, openBudget, go })
   };
 
   const trend = useMemo(
-    () => balanceTrend({ activeTx, activeWallets, fxMap, balance: pulse.liquid, now }),
+    () => balanceTrend({ activeTx, activeWallets, fxMap, balance: pulse.liquid, days: recordedDays(activeTx, 30, now), now }),
     [activeTx, activeWallets, fxMap, pulse.liquid, now],
   );
 
@@ -77,28 +78,17 @@ export default function V17AiCfo({ openCloudHub, openQuickAdd, openBudget, go })
         <p className="v17-note">คำตอบคิดจากรายการที่บันทึกไว้ ยิ่งบันทึกมาก คำตอบยิ่งตรง</p>
       </section>
 
-      <section aria-label="ตัวเลขสำคัญ" className="v22-duo">
-        <div className="v17-card">
-          <span className="v17-note">เงินอยู่ได้</span>
-          <b className="v22-stat">{!data.canSpendToday || !data.hasMoney ? '–' : `${pulse.runwayMonths >= 24 ? '24+' : pulse.runwayMonths.toFixed(1)} เดือน`}</b>
-          <Curve points={trend} height={56} tone="violet" label="กราฟยอดเงิน 14 วัน" />
-        </div>
-        <div className="v17-card">
-          <span className="v17-note">เดือนนี้เหลือสุทธิ</span>
-          <b className="v22-stat">{hide ? '••••' : `${pulse.netThisMonth < 0 ? '−' : ''}${fmtTHB(pulse.netThisMonth).replace(/\.\d+$/, '')}`}</b>
-          <div className="v22-bars" aria-hidden="true">
-            {[
-              ['emerald', 'รับ', pulse.monthIncome],
-              ['ruby', 'จ่าย', pulse.monthExpense],
-            ].map(([tone, label, v]) => (
-              <span key={tone}>
-                <i className={`v22-tone--${tone}`} style={{ width: `${(v / Math.max(1, pulse.monthIncome, pulse.monthExpense)) * 100}%` }} />
-                <em>{label}</em>
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
+      <RoadAhead
+        past={trend}
+        balance={pulse.liquid}
+        perDay={data.canSpendToday ? pulse.burn / 30 : 0}
+        runway={!data.canSpendToday || !data.hasMoney ? '–' : `${pulse.runwayMonths >= 24 ? '24+' : pulse.runwayMonths.toFixed(1)} เดือน`}
+        net={pulse.netThisMonth}
+        hide={hide}
+        basis={CFO_BASIS}
+        yearFormat={settings?.yearFormat}
+        onFix={doNext.add}
+      />
 
       <section aria-label="ถาม AI CFO" className="v17-card">
         <div className="cfo-groups" role="group" aria-label="เรื่องที่อยากถาม">

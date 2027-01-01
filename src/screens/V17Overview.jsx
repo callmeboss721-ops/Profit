@@ -2,12 +2,13 @@ import { MonthHeat, SlipWidget, UpcomingBills } from '../components/SlipWidgets'
 import { useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
 import { fmtTHB, fmtCurrency, shortDate } from '../lib/format';
-import { balanceTrend, computeCashflowPulse, dailyActivity, expenseByCategory, spendingStreak } from '../lib/cashflowPulse';
+import { balanceTrend, computeCashflowPulse, dailyActivity, expenseByCategory } from '../lib/cashflowPulse';
 import { CategoryIcon, Menu26Icon } from '../components/ui';
 import { CeIcon3D } from '../components/ui/icon-3d';
 import DailyQuote from '../components/DailyQuote';
 import CityHero from '../components/CityHero';
-import { BalanceScrubber, CategoryRing, ForecastArc, SpendBars, StreakWidget } from '../components/V22Widgets';
+import { MoneyRiver } from '../components/SummaryCharts';
+import { BalanceScrubber, ForecastArc, SpendBars } from '../components/V22Widgets';
 
 const FILTERS = [
   { id: 'all', label: 'ทั้งหมด' },
@@ -41,7 +42,6 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
     [activeTx, activeWallets, fxMap, pulse.liquid],
   );
   const activity = useMemo(() => dailyActivity({ activeTx }), [activeTx]);
-  const streak = useMemo(() => spendingStreak(activeTx), [activeTx]);
   const byCat = useMemo(() => expenseByCategory(activeTx, categories, fxMap), [activeTx, categories, fxMap]);
 
   const budgetLeft = pulse.monthlyBudget > 0 ? Math.max(0, 100 - (pulse.monthExpense / pulse.monthlyBudget) * 100) : null;
@@ -117,23 +117,15 @@ export default function V17Overview({ go, openTx, openQuickAdd, openBatchSlips }
         ))}
       </section>
 
+      {activeTx.length > 0 && <MoneyRiver income={pulse.monthIncome} byCat={byCat} hide={hide} onAdd={() => openQuickAdd('expense')} />}
+
       <section aria-label="ยอดเงินรวม 14 วัน" className="v17-card v22-flow">
         <BalanceScrubber points={trend} hide={hide} yearFormat={settings?.yearFormat} />
-        <div className="v22-split">
-          <span>
-            รับเดือนนี้ <b className={`v17-amt v17-amt--inc v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(pulse.monthIncome)}</b>
-          </span>
-          <span>
-            จ่ายเดือนนี้ <b className={`v17-amt v17-amt--exp v17-blur ${hide ? 'is-hidden' : ''}`}>{fmtTHB(pulse.monthExpense)}</b>
-          </span>
-        </div>
       </section>
 
       <div className="v22-bento">
         <SpendBars days={activity.spend} hide={hide} />
-        <CategoryRing byCat={byCat} hide={hide} />
         <ForecastArc spent={pulse.monthExpense} budget={pulse.monthlyBudget} hide={hide} onOpen={() => go('budgets')} />
-        <StreakWidget streak={streak} logged={activity.logged} onOpen={() => go('goals')} />
       </div>
 
       <SlipWidget activeTx={activeTx} hide={hide} onOpen={() => openBatchSlips('album')} />

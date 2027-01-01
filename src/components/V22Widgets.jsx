@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatAccountNo, formatCardNo, walletNumberLabel } from '../lib/walletNumbers';
-import { WalletLogo, CategoryIcon, Menu26Icon } from './ui';
+import { WalletLogo, Menu26Icon } from './ui';
 import { fmtCurrency, fmtTHB, shortDate } from '../lib/format';
 import { haptic } from '../lib/telegram';
 
-/* Interactive v22 widgets: odometer, balance scrubber, spend bars, category ring,
-   month forecast, streak, swipeable wallet deck and the hologram stage. */
+/* Interactive v22 widgets: odometer, balance scrubber, spend bars,
+   month forecast, swipeable wallet deck and the hologram stage. */
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const whole = (v) => fmtTHB(Math.round(v)).replace(/\.\d+$/, '');
@@ -182,61 +182,6 @@ export function SpendBars({ days, hide }) {
   );
 }
 
-const SLICE_TONES = ['cyan', 'gold', 'violet', 'ruby'];
-
-/** Segmented ring of this month's spending; each tap spotlights the next category. */
-export function CategoryRing({ byCat, hide }) {
-  const [sel, setSel] = useState(0);
-  const top = byCat.rows.slice(0, 4);
-  const n = top.length;
-  const cur = top[n ? sel % n : 0];
-  const r = 40;
-  const len = 2 * Math.PI * r;
-  let offset = 0;
-  return (
-    <button
-      type="button"
-      className="v17-card v22-w v22-w--tap"
-      aria-label={cur ? `หมวดที่ใช้มาก ${cur.cat?.name || 'อื่น ๆ'} ${Math.round(cur.share * 100)}% แตะเพื่อดูหมวดถัดไป` : 'ยังไม่มีรายจ่ายเดือนนี้'}
-      onClick={() => {
-        if (n < 2) return;
-        haptic('light');
-        setSel((s) => (s + 1) % n);
-      }}
-    >
-      <span className="v22-donut">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle className="v22-gauge-track" cx="50" cy="50" r={r} fill="none" strokeWidth="9" />
-          {top.map((row, i) => {
-            const size = row.share * len;
-            const at = offset;
-            offset += size;
-            return (
-              <circle
-                key={row.categoryId}
-                className={`v22-slice v22-tone--${SLICE_TONES[i]} ${row === cur ? 'is-on' : ''}`}
-                cx="50"
-                cy="50"
-                r={r}
-                fill="none"
-                strokeDasharray={`${Math.max(1, size - (n > 1 ? 3 : 0))} ${len}`}
-                strokeDashoffset={-at}
-              />
-            );
-          })}
-        </svg>
-        <span key={cur?.categoryId || 'none'} className="v22-donut-core">
-          {cur ? <CategoryIcon cat={cur.cat} size={40} /> : <Menu26Icon name="stat-budget-ring" size={36} />}
-        </span>
-      </span>
-      <span className="v22-w-foot">
-        <span className="truncate">{cur ? cur.cat?.name || 'อื่น ๆ' : 'ยังไม่มีรายจ่าย'}</span>
-        <b>{cur ? (hide ? '••••' : `${Math.round(cur.share * 100)}%`) : '–'}</b>
-      </span>
-    </button>
-  );
-}
-
 /** Where this month's spending lands if the daily pace holds. */
 export function ForecastArc({ spent, budget, hide, onOpen }) {
   const now = new Date();
@@ -266,20 +211,6 @@ export function ForecastArc({ spent, budget, hide, onOpen }) {
       </span>
       <span className="v17-note">
         {budget <= 0 ? 'แตะเพื่อตั้งงบ' : !ready ? 'ยังไม่มีข้อมูลเดือนนี้' : hide ? 'เทียบกับงบ' : over ? `เกินงบ ${whole(projected - budget)}` : `ต่ำกว่างบ ${whole(budget - projected)}`}
-      </span>
-    </button>
-  );
-}
-
-/** Logging streak with the last seven days as lit cells. */
-export function StreakWidget({ streak, logged, onOpen }) {
-  return (
-    <button type="button" className="v17-card v22-w v22-w--tap" onClick={onOpen}>
-      <span className="v22-flame"><Menu26Icon name="badge-streak-flame" size={62} /></span>
-      <b className="v22-stat">{streak} วัน</b>
-      <span className="v17-note">{streak > 0 ? 'บันทึกต่อเนื่อง' : 'เริ่มนับจากวันนี้'}</span>
-      <span className="v22-cells" aria-hidden="true">
-        {logged.map((on, i) => <i key={i} className={on ? 'is-on' : ''} />)}
       </span>
     </button>
   );
