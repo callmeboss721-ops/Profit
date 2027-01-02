@@ -1,0 +1,277 @@
+{
+  "version": "4.1",
+  "name": "CE Optical Icon Set v4.1",
+  "project": "CE Money Tracker Pro v19.1",
+  "basePath": "/assets/ui/optical-v41",
+  "formats": {
+    "png": 512,
+    "webp": 256
+  },
+  "notes": "Transparent 32-bit RGBA optical glyphs (gold/cyan optical palette, #3fe0ff cyan only). Rendered from vector sources; do not flatten onto an opaque background.",
+  "count": 32,
+  "groups": {
+    "actions": 8,
+    "badges": 6,
+    "categories": 8,
+    "nav": 6,
+    "wallets": 4
+  },
+  "icons": [
+    {
+      "id": "act-add-plus",
+      "group": "actions",
+      "label": "เพิ่มรายการ",
+      "accent": "#d4af37",
+      "png": "/assets/ui/optical-v41/actions/act-add-plus.png",
+      "webp": "/assets/ui/optical-v41/actions/act-add-plus.webp"
+    },
+    {
+      "id": "act-income-in",
+      "group": "actions",
+      "label": "รายรับเข้า",
+      "accent": "#44d895",
+      "png": "/assets/ui/optical-v41/actions/act-income-in.png",
+      "webp": "/assets/ui/optical-v41/actions/act-income-in.webp"
+    },
+    {
+      "id": "act-expense-out",
+      "group": "actions",
+      "label": "รายจ่ายออก",
+      "accent": "#f06e86",
+      "png": "/assets/ui/optical-v41/actions/act-expense-out.png",
+      "webp": "/assets/ui/optical-v41/actions/act-expense-out.webp"
+    },
+    {
+      "id": "act-scan-slip",
+      "group": "actions",
+      "label": "สแกนสลิป",
+      "accent": "#3fe0ff",
+      "png": "/assets/ui/optical-v41/actions/act-scan-slip.png",
+      "webp": "/assets/ui/optical-v41/actions/act-scan-slip.webp"
+    },
+    {
+      "id": "act-transfer",
+      "group": "actions",
+      "label": "โอนเงิน",
+      "accent": "#3fe0ff",
+      "png": "/assets/ui/optical-v41/actions/act-transfer.png",
+      "webp": "/assets/ui/optical-v41/actions/act-transfer.webp"
+    },
+    {
+      "id": "act-voice-mic",
+      "group": "actions",
+      "label": "สั่งด้วยเสียง",
+      "accent": "#a855f7",
+      "png": "/assets/ui/optical-v41/actions/act-voice-mic.png",
+      "webp": "/assets/ui/optical-v41/actions/act-voice-mic.webp"
+    },
+    {
+      "id": "act-budget-target",
+      "group": "actions",
+      "label": "เป้างบประมาณ",
+      "accent": "#f0b429",
+      "png": "/assets/ui/optical-v41/actions/act-budget-target.png",
+      "webp": "/assets/ui/optical-v41/actions/act-budget-target.webp"
+    },
+    {
+      "id": "act-cloud-sync",
+      "group": "actions",
+      "label": "ซิงก์คลาวด์",
+      "accent": "#3fe0ff",
+      "png": "/assets/ui/optical-v41/actions/act-cloud-sync.png",
+      "webp": "/assets/ui/optical-v41/actions/act-cloud-sync.webp"
+    },
+    {
+      "id": "badge-streak-flame",
+      "group": "badges",
+      "label": "สตรีคต่อเนื่อง",
+      "accent": "#f06e86",
+      "png": "/assets/ui/optical-v41/badges/badge-streak-flame.png",
+      "webp": "/assets/ui/optical-v41/badges/badge-streak-flame.webp"
+    },
+    {
+      "id": "badge-goal-diamond",
+      "group": "badges",
+      "label": "เป้าหมายเพชร",
+      "accent": "#3fe0ff",
+      "png": "/assets/ui/optical-v41/badges/badge-goal-diamond.png",
+      "webp": "/assets/ui/optical-v41/badges/badge-goal-diamond.webp"
+    },
+    {
+      "id": "badge-sovereign-crest",
+      "group": "badges",
+      "label": "ตราอธิปไตย",
+      "accent": "#d4af37",
+      "png": "/assets/ui/optical-v41/badges/badge-sovereign-crest.png",
+      "webp": "/assets/ui/optical-v41/badges/badge-sovereign-crest.webp"
+    },
+    {
+      "id": "badge-ai-spark",
+      "group": "badges",
+      "label": "ประกาย AI",
+      "accent": "#a855f7",
+      "png": "/assets/ui/optical-v41/badges/badge-ai-spark.png",
+      "webp": "/assets/ui/optical-v41/badges/badge-ai-spark.webp"
+    },
+    {
+      "id": "badge-shield-lock",
+      "group": "badges",
+      "label": "โล่ป้องกัน",
+      "accent": "#44d895",
+      "png": "/assets/ui/optical-v41/badges/badge-shield-lock.png",
+      "webp": "/assets/ui/optical-v41/badges/badge-shield-lock.webp"
+    },
+    {
+      "id": "badge-star-verified",
+      "group": "badges",
+      "label": "ดาวยืนยัน",
+      "accent": "#f0b429",
+      "png": "/assets/ui/optical-v41/badges/badge-star-verified.png",
+      "webp": "/assets/ui/optical-v41/badges/badge-star-verified.webp"
+    },
+    {
+      "id": "cat-food-meal",
+      "group": "categories",
+      "label": "อาหาร",
+      "accent": "#f0b429",
+      "png": "/assets/ui/optical-v41/categories/cat-food-meal.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-food-meal.webp"
+    },
+    {
+      "id": "cat-coffee-cup",
+      "group": "categories",
+      "label": "กาแฟ/เครื่องดื่ม",
+      "accent": "#d4af37",
+      "png": "/assets/ui/optical-v41/categories/cat-coffee-cup.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-coffee-cup.webp"
+    },
+    {
+      "id": "cat-fuel-pump",
+      "group": "categories",
+      "label": "น้ำมัน",
+      "accent": "#f06e86",
+      "png": "/assets/ui/optical-v41/categories/cat-fuel-pump.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-fuel-pump.webp"
+    },
+    {
+      "id": "cat-transport-cyan",
+      "group": "categories",
+      "label": "เดินทาง",
+      "accent": "#3fe0ff",
+      "png": "/assets/ui/optical-v41/categories/cat-transport-cyan.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-transport-cyan.webp"
+    },
+    {
+      "id": "cat-bills-utility",
+      "group": "categories",
+      "label": "บิล/ค่าสาธารณูปโภค",
+      "accent": "#f0b429",
+      "png": "/assets/ui/optical-v41/categories/cat-bills-utility.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-bills-utility.webp"
+    },
+    {
+      "id": "cat-shopping-magenta",
+      "group": "categories",
+      "label": "ช้อปปิ้ง",
+      "accent": "#e05fd0",
+      "png": "/assets/ui/optical-v41/categories/cat-shopping-magenta.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-shopping-magenta.webp"
+    },
+    {
+      "id": "cat-health-mint",
+      "group": "categories",
+      "label": "สุขภาพ",
+      "accent": "#5fe3b0",
+      "png": "/assets/ui/optical-v41/categories/cat-health-mint.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-health-mint.webp"
+    },
+    {
+      "id": "cat-salary-emerald",
+      "group": "categories",
+      "label": "เงินเดือน",
+      "accent": "#44d895",
+      "png": "/assets/ui/optical-v41/categories/cat-salary-emerald.png",
+      "webp": "/assets/ui/optical-v41/categories/cat-salary-emerald.webp"
+    },
+    {
+      "id": "nav-overview-chart",
+      "group": "nav",
+      "label": "ภาพรวม",
+      "accent": "#3fe0ff",
+      "png": "/assets/ui/optical-v41/nav/nav-overview-chart.png",
+      "webp": "/assets/ui/optical-v41/nav/nav-overview-chart.webp"
+    },
+    {
+      "id": "nav-portfolio-emerald",
+      "group": "nav",
+      "label": "พอร์ตการลงทุน",
+      "accent": "#44d895",
+      "png": "/assets/ui/optical-v41/nav/nav-portfolio-emerald.png",
+      "webp": "/assets/ui/optical-v41/nav/nav-portfolio-emerald.webp"
+    },
+    {
+      "id": "nav-goals-trophy",
+      "group": "nav",
+      "label": "เป้าหมาย",
+      "accent": "#d4af37",
+      "png": "/assets/ui/optical-v41/nav/nav-goals-trophy.png",
+      "webp": "/assets/ui/optical-v41/nav/nav-goals-trophy.webp"
+    },
+    {
+      "id": "nav-ai-robot",
+      "group": "nav",
+      "label": "AI ผู้ช่วย",
+      "accent": "#a855f7",
+      "png": "/assets/ui/optical-v41/nav/nav-ai-robot.png",
+      "webp": "/assets/ui/optical-v41/nav/nav-ai-robot.webp"
+    },
+    {
+      "id": "nav-bills-calendar",
+      "group": "nav",
+      "label": "นัดหมาย/บิล",
+      "accent": "#f06e86",
+      "png": "/assets/ui/optical-v41/nav/nav-bills-calendar.png",
+      "webp": "/assets/ui/optical-v41/nav/nav-bills-calendar.webp"
+    },
+    {
+      "id": "nav-settings-gear",
+      "group": "nav",
+      "label": "ตั้งค่า",
+      "accent": "#4f8bff",
+      "png": "/assets/ui/optical-v41/nav/nav-settings-gear.png",
+      "webp": "/assets/ui/optical-v41/nav/nav-settings-gear.webp"
+    },
+    {
+      "id": "wallet-bank-cobalt",
+      "group": "wallets",
+      "label": "บัญชีธนาคาร",
+      "accent": "#4f8bff",
+      "png": "/assets/ui/optical-v41/wallets/wallet-bank-cobalt.png",
+      "webp": "/assets/ui/optical-v41/wallets/wallet-bank-cobalt.webp"
+    },
+    {
+      "id": "wallet-credit-obsidian",
+      "group": "wallets",
+      "label": "บัตรเครดิต",
+      "accent": "#d4af37",
+      "png": "/assets/ui/optical-v41/wallets/wallet-credit-obsidian.png",
+      "webp": "/assets/ui/optical-v41/wallets/wallet-credit-obsidian.webp"
+    },
+    {
+      "id": "wallet-promptpay-qr",
+      "group": "wallets",
+      "label": "พร้อมเพย์/QR",
+      "accent": "#3fe0ff",
+      "png": "/assets/ui/optical-v41/wallets/wallet-promptpay-qr.png",
+      "webp": "/assets/ui/optical-v41/wallets/wallet-promptpay-qr.webp"
+    },
+    {
+      "id": "wallet-crypto-cyan",
+      "group": "wallets",
+      "label": "คริปโต",
+      "accent": "#44d895",
+      "png": "/assets/ui/optical-v41/wallets/wallet-crypto-cyan.png",
+      "webp": "/assets/ui/optical-v41/wallets/wallet-crypto-cyan.webp"
+    }
+  ]
+}

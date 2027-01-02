@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="th" data-theme="slate">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#061020" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="OS EMPIRE — ภาพรวมการเงิน กระเป๋าเงิน เป้าหมายการออม งบรายจ่าย และ AI CFO ส่วนตัว" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/brand/os-app-icon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/brand/os-app-icon-180.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-startup-image" href="./assets/brand/os-splash-v39-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" />
+    <style>
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  transition: opacity .35s ease, visibility .35s;
+}
+#boot.boot-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.empire-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  isolation: isolate;
+  overflow: hidden;
+  background: #061020;
+  color: #f7d377;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#boot > .empire-loading { position: absolute; }
+.empire-loading__background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.empire-loading__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 28% at 50% 44%, rgba(15,100,140,.25), transparent 75%),
+    radial-gradient(ellipse 45% 14% at 50% 69%, rgba(160,110,25,.12), transparent 75%);
+}
+.empire-loading__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 480px);
+  height: 100%;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 10vh 0 9.8vh;
+  padding-top: max(9.9vh, env(safe-area-inset-top, 0px));
+  padding-bottom: max(9.8vh, calc(env(safe-area-inset-bottom, 0px) + 20px));
+  box-sizing: border-box;
+}
+.empire-loading__header {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.empire-loading__ornament {
+  display: block;
+  width: 104px;
+  height: 24px;
+}
+.empire-loading .empire-loading__title {
+  margin: 12px 0 0;
+  font-family: 'Albert Sans', 'Bricolage Grotesque', 'IBM Plex Sans Thai', Arial, sans-serif;
+  font-size: 34.67px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: .09em;
+  text-indent: .09em;
+  white-space: nowrap;
+  color: #f7d377;
+}
+.empire-loading__island {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin-top: 22px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.empire-loading__island img {
+  display: block;
+  width: 99.15%;
+  height: 100%;
+  max-height: calc(min(100vw, 480px) * .981);
+  object-fit: contain;
+  object-position: center bottom;
+  animation: empire-island-float 3.6s ease-in-out infinite;
+}
+.empire-loading__mascot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: min(55.6vw, 25.67vh, 267px);
+  width: 100%;
+  margin: -3.8vh 0 3.9vh;
+  display: flex;
+  justify-content: center;
+}
+.empire-loading__mascot::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 34%;
+  height: 16px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(0,4,12,.75), transparent 70%);
+  z-index: -1;
+}
+/* Crop the transparent padding of the polished 480px square export. */
+.empire-loading__mascot-frame {
+  position: relative;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 486 / 650;
+  overflow: clip;
+  transform-origin: 50% 95%;
+  filter: drop-shadow(0 4px 10px rgba(0,4,12,.6));
+  animation: empire-lion-idle 2.8s ease-in-out infinite;
+}
+.empire-loading__mascot-frame img {
+  display: block;
+  position: absolute;
+  max-width: none;
+  left: -23.6196%;
+  top: -5.0575%;
+  width: 147.2393%;
+  height: 110.3448%;
+}
+.empire-loading__progress {
+  position: relative;
+  flex: none;
+  width: min(220px, 56.41%);
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.empire-loading__track {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.empire-loading__fill {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  transition: width .3s ease;
+}
+.empire-loading__fill-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.empire-loading__progress:not([aria-valuenow]) .empire-loading__fill {
+  width: 65%;
+  animation: empire-loading-indeterminate 1.4s ease-in-out infinite;
+}
+@keyframes empire-island-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes empire-lion-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(-1.6deg); }
+  50% { transform: translateY(0) rotate(1.6deg); }
+  75% { transform: translateY(-1px) rotate(-.7deg); }
+}
+@keyframes empire-loading-indeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(160%); }
+}
+@media (min-width: 768px) {
+  .empire-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .empire-loading__content {
+    height: min(100dvh, 1000px);
+    width: min(480px, 100%);
+  }
+}
+@media (max-height: 600px) {
+  .empire-loading__content {
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  .empire-loading__island { margin-top: 8px; }
+  .empire-loading__mascot { margin-bottom: 12px; }
+}
+@media (max-width: 350px) {
+  .empire-loading .empire-loading__title { font-size: 28px; }
+}
+
+/* Match loading-layout.json on portrait phones: the island spans nearly the full width. */
+@media (min-height: 601px) and (max-width: 767px) {
+  .empire-loading__content {
+    display: block;
+    padding: 0;
+  }
+  .empire-loading__header {
+    position: absolute;
+    top: 9.9%;
+    top: max(9.9%, env(safe-area-inset-top, 0px));
+    left: 0;
+    right: 0;
+  }
+  .empire-loading__island {
+    position: absolute;
+    left: .42735%;
+    top: 21.327%;
+    width: 99.1453%;
+    margin: 0;
+  }
+  .empire-loading__island img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    object-fit: contain;
+  }
+  .empire-loading__mascot {
+    position: absolute;
+    left: 0;
+    bottom: 14.6919%;
+    width: 100%;
+    height: 25.6714%;
+    margin: 0;
+  }
+  .empire-loading__progress {
+    position: absolute;
+    left: 21.7949%;
+    top: 89.2575%;
+    width: 56.4103%;
+  }
+}
+
+html[data-boot-theme="day"] #boot { background: #EAF4FB; }
+.empire-loading[data-loading-theme="day"] {
+  background: #EAF4FB;
+  color: #061020;
+}
+.empire-loading[data-loading-theme="day"] .empire-loading__glow {
+  background: radial-gradient(ellipse 65% 28% at 50% 44%, rgba(255,255,255,.43), transparent 75%);
+}
+.empire-loading .empire-loading__title { color: #f7d377; }
+.empire-loading[data-loading-theme="day"] .empire-loading__title { color: #061020; }
+.empire-loading[data-loading-theme="day"] .empire-loading__ornament path:nth-child(1) { stroke: #927d51; }
+.empire-loading[data-loading-theme="day"] .empire-loading__ornament path:nth-child(2) { fill: #d4a023; }
+.empire-loading[data-loading-theme="day"] .empire-loading__ornament path:nth-child(3) { fill: #149bbe; }
+.empire-loading[data-loading-theme="day"] .empire-loading__island img {
+  filter: drop-shadow(0 4px 6px rgba(6,30,55,.12));
+}
+.empire-loading[data-loading-theme="day"] .empire-loading__mascot::after {
+  background: radial-gradient(ellipse, rgba(6,25,45,.25), transparent 70%);
+}
+.empire-loading[data-loading-theme="day"] .empire-loading__mascot-frame {
+  filter: drop-shadow(0 4px 8px rgba(6,25,45,.22));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #boot, #boot *, .empire-loading, .empire-loading * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+    <title>OS EMPIRE — การเงินส่วนตัว &amp; AI CFO</title>
+    <meta name="apple-mobile-web-app-title" content="OS EMPIRE" />
+    <script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+    <meta property="og:title" content="OS EMPIRE — การเงินส่วนตัว &amp; AI CFO" />
+    <meta property="og:image" content="/assets/brand/os-og-1200x630.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+// Runs in <head> before the prerendered loading screen, using the app's saved theme.
+(() => {
+  const parse = (key) => {
+    try { return JSON.parse(window.localStorage.getItem(key) || 'null'); }
+    catch { return null; }
+  };
+  let theme;
+  try {
+    let telegramId;
+    try {
+      let init = new URLSearchParams(window.location.hash.slice(1)).get('tgWebAppData');
+      if (!init) {
+        const params = JSON.parse(window.sessionStorage.getItem('__telegram__initParams') || 'null');
+        if (params && typeof params.tgWebAppData === 'string') init = params.tgWebAppData;
+      }
+      if (init) {
+        const user = JSON.parse(new URLSearchParams(init).get('user') || 'null');
+        telegramId = user && user.id;
+      }
+    } catch { /* Not opened from Telegram. */ }
+
+    const cached = window.localStorage.getItem('os_empire_loading_theme');
+    const local = parse('ce_money_tracker_standalone_v4');
+    const telegram = telegramId ? parse('ce_money_tracker_tg_' + telegramId + '_v4') : null;
+
+    if (telegram && telegram.settings && telegram.settings.theme) theme = telegram.settings.theme;
+    else if (cached === 'daylight' || cached === 'slate') theme = cached;
+    else if (local && local.settings && local.settings.theme) theme = local.settings.theme;
+    else {
+      const mirrors = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i);
+        if (key && (key.startsWith('ce_settings_mirror_') || /^ce_money_tracker_tg_.*_v4$/.test(key))) {
+          const value = parse(key);
+          const candidate = key.startsWith('ce_settings_mirror_') ? value && value.theme : value && value.settings && value.settings.theme;
+          if (candidate) mirrors.push(candidate);
+        }
+      }
+      if (mirrors.length === 1) theme = mirrors[0];
+    }
+  } catch { /* Default to night when storage is unavailable. */ }
+  document.documentElement.dataset.bootTheme = theme === 'daylight' ? 'day' : 'night';
+})();
+</script>
+    <script>
+(() => {
+  const assets = {"day":["/assets/ui/loading/background-day.webp?v=4c7e876f12","/assets/ui/loading/island-day.webp?v=4c7e876f12","/assets/ui/loading/progress-track-day.png?v=4c7e876f12"],"night":["/assets/ui/loading/background-night.webp?v=4c7e876f12","/assets/ui/loading/island-night.webp?v=4c7e876f12","/assets/ui/loading/progress-track.png?v=4c7e876f12"]};
+  const shared = ["/assets/ui/loading/mascot-lion.webp?v=4c7e876f12","/assets/ui/loading/progress-fill.png?v=4c7e876f12"];
+  const theme = document.documentElement.dataset.bootTheme === 'day' ? 'day' : 'night';
+  for (const href of assets[theme].concat(shared)) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+})();
+</script>
+    <!-- Preload the icon set painted on the first frame (dock tabs, FAB, header, quick actions) -->
+    <link rel="preload" as="image" href="./assets/ui/nav/nav-overview-chart.png" />
+    <link rel="preload" as="image" href="./assets/ui/nav/nav-portfolio-emerald.png" />
+    <link rel="preload" as="image" href="./assets/ui/nav/nav-goals-trophy.png" />
+    <link rel="preload" as="image" href="./assets/ui/nav/nav-ai-robot.png" />
+    <link rel="preload" as="image" href="./assets/ui/actions/act-add-plus.png" />
+    <link rel="preload" as="image" href="./assets/ui/actions/act-income-in.png" />
+    <link rel="preload" as="image" href="./assets/ui/actions/act-expense-out.png" />
+    <link rel="preload" as="image" href="./assets/ui/actions/act-scan-slip.png" />
+    <link rel="preload" as="image" href="./assets/ui/actions/act-bolt-fast.png" />
+    <link rel="preload" as="image" href="./assets/ui/actions/act-voice-mic.png" />
+    <link rel="preload" as="image" href="./assets/ui/nav/hdr-eye-aqua.png" />
+    <link rel="preload" as="image" href="./assets/ui/png/glyph/sliders.png" />
+    <!-- v21 3D payment tiles painted when the quick-capture sheet opens -->
+    <link rel="preload" as="image" href="./assets/ui/png/v21/mini/truemoney.webp" />
+    <link rel="preload" as="image" href="./assets/ui/png/v21/mini/promptpay_qr.webp" />
+    <link rel="preload" as="image" href="./assets/ui/png/v21/mini/visa_chip.webp" />
+    <link rel="preload" as="image" href="./assets/ui/png/v21/mini/mastercard.webp" />
+    <link rel="preload" as="image" href="./assets/ui/png/v21/mini/kbank.webp" />
+    <link rel="preload" as="image" href="./assets/ui/png/v21/mini/cash_stack.webp" />
+    <script type="module" crossorigin src="./assets/index-B65Sr9C3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dpe-g5a7.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- BOOT -->
+    <div id="boot" role="status" aria-label="กำลังเปิดแอป"><div class="empire-loading" data-loading-theme="night"><img class="empire-loading__background" data-night="/assets/ui/loading/background-night.webp?v=4c7e876f12" data-day="/assets/ui/loading/background-day.webp?v=4c7e876f12" alt="" draggable="false" width="780" height="1387"/><div class="empire-loading__glow" aria-hidden="true"></div><div class="empire-loading__content"><div class="empire-loading__header"><svg class="empire-loading__ornament" viewBox="0 0 104 24" aria-hidden="true"><path d="M2 12h31m38 0h31" stroke="#7e652b" stroke-width="1"></path><path d="m52 1 9 11-9 11-9-11z" fill="#f5b82e"></path><path d="m52 7 4.5 5-4.5 5-4.5-5z" fill="#3fe0ff"></path></svg><p class="empire-loading__title">OS EMPIRE</p></div><div class="empire-loading__island"><img data-night="/assets/ui/loading/island-night.webp?v=4c7e876f12" data-day="/assets/ui/loading/island-day.webp?v=4c7e876f12" alt="" draggable="false" width="780" height="768"/></div><div class="empire-loading__mascot"><div class="empire-loading__mascot-frame"><img data-night="/assets/ui/loading/mascot-lion.webp?v=4c7e876f12" data-day="/assets/ui/loading/mascot-lion.webp?v=4c7e876f12" alt="" draggable="false" width="480" height="480"/></div></div><div class="empire-loading__progress" role="progressbar" aria-label="กำลังเปิดแอป" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><img class="empire-loading__track" data-night="/assets/ui/loading/progress-track.png?v=4c7e876f12" data-day="/assets/ui/loading/progress-track-day.png?v=4c7e876f12" alt="" draggable="false" width="660" height="24"/><span class="empire-loading__fill" style="width:0%"><img class="empire-loading__fill-image" data-night="/assets/ui/loading/progress-fill.png?v=4c7e876f12" data-day="/assets/ui/loading/progress-fill.png?v=4c7e876f12" alt="" draggable="false" width="660" height="24"/></span></div></div></div><script>
+// Inlined into index.html: select themed artwork and track actual startup progress.
+(() => {
+  const boot = document.getElementById('boot');
+  if (!boot) return;
+  boot.dataset.startedAt = String(performance.now());
+  const screen = boot.querySelector('.empire-loading');
+  const bar = boot.querySelector('[role="progressbar"]');
+  const fill = boot.querySelector('.empire-loading__fill');
+  const images = Array.from(boot.querySelectorAll('img'));
+  const settled = new Set();
+  let mounted = false;
+  let ready = false;
+  let previous = 0;
+  const update = () => {
+    previous = ready ? 100 : Math.max(previous, (mounted ? 20 : 0) + Math.round(60 * settled.size / Math.max(1, images.length)));
+    bar.setAttribute('aria-valuenow', String(previous));
+    fill.style.width = previous + '%';
+  };
+  const setTheme = (theme) => {
+    theme = theme === 'day' ? 'day' : 'night';
+    screen.dataset.loadingTheme = theme;
+    document.documentElement.dataset.bootTheme = theme;
+    images.forEach((img) => {
+      const next = img.getAttribute(theme === 'day' ? 'data-day' : 'data-night');
+      if (next && img.getAttribute('src') !== next) img.setAttribute('src', next);
+    });
+  };
+  images.forEach((img, index) => {
+    const finish = () => { settled.add(index); update(); };
+    img.addEventListener('load', finish);
+    img.addEventListener('error', finish);
+  });
+  setTheme(document.documentElement.dataset.bootTheme);
+  images.forEach((img, index) => {
+    if (img.complete && img.currentSrc) settled.add(index);
+  });
+  boot.addEventListener('empire-loading', (event) => {
+    mounted = true;
+    ready = ready || Boolean(event.detail && event.detail.ready);
+    if (event.detail && event.detail.theme && event.detail.theme !== screen.dataset.loadingTheme) {
+      setTheme(event.detail.theme);
+    }
+    update();
+  });
+  update();
+})();
+</script></div>
+    <!-- /BOOT -->
+  </body>
+</html>

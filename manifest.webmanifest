@@ -1,0 +1,42 @@
+{
+  "name": "OS EMPIRE",
+  "short_name": "OS EMPIRE",
+  "description": "การเงินส่วนตัว กระเป๋าเงิน เป้าหมาย และ AI CFO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061020",
+  "theme_color": "#061020",
+  "icons": [
+    {
+      "src": "/assets/brand/os-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/os-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/os-app-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/",
+  "lang": "th",
+  "dir": "ltr",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}
